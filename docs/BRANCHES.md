@@ -266,4 +266,6 @@ user-requested task without changing classifications of unrelated work.
 
 | Branch | Ref type | Known status | Purpose |
 | --- | --- | --- | --- |
-| `codex/magic-eye-visualizer` | Local | Active task; own worktree present | Optional 6E5C magic-eye audio visualization for capable graphical displays, preserving the recovered v7 reference. |
+| `codex/magic-eye-visualizer` | Local | Completed and integrated into main; task worktree retained | Optional color-TFT 6E5C audio visualization, including bright high-signal overlap. Monochrome builds exclude the renderer. Recovered v7 reference retained. |
+
+Completion check on 2026-12-02: all 224 known local and remote-tracking ref names remain covered; no fetch was performed. The task tip `46b27ccf8d27990efd9f1005e14bbe85e2225f68` is an ancestor of `main` (verified locally). Implementation and development firmware are committed locally; this task did not push to a remote.
