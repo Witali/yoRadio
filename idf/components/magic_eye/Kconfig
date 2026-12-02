@@ -1,0 +1,10 @@
+menu "Magic eye visualization"
+config YORADIO_MAGIC_EYE
+    bool "Build the 6E5C magic-eye visualizer for a color display"
+    depends on IDF_TARGET_ESP32
+    default y
+    help
+        Adds the optional runtime-controlled color visualization. Its runtime
+        setting is off by default. Disable this option to omit its renderer,
+        PCM peak collector and NVS state. Monochrome ESP32-C3 builds exclude it.
+endmenu

@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Эмуляция лампы 6Е5С — 128×128 (v6)</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #111;
+    color: #eee;
+  }
+
+  .panel {
+    width: min(92vw, 580px);
+    padding: 18px;
+    border: 1px solid #333;
+    border-radius: 18px;
+    background: #1a1a1a;
+    box-shadow: 0 12px 40px #0008;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 20px;
+  }
+
+  .hint {
+    margin: 0 0 16px;
+    color: #aaa;
+    font-size: 13px;
+  }
+
+  .display-wrap {
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    border-radius: 14px;
+    background: #080808;
+    border: 1px solid #2b2b2b;
+  }
+
+  canvas {
+    width: min(72vw, 384px);
+    height: auto;
+    aspect-ratio: 1;
+    image-rendering: pixelated;
+    background: #000;
+    border-radius: 4px;
+    box-shadow:
+      0 0 0 1px #222,
+      0 0 28px rgba(50,255,90,.14);
+  }
+
+  .controls {
+    margin-top: 16px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 130px 1fr 52px;
+    gap: 10px;
+    align-items: center;
+  }
+
+  label {
+    font-size: 14px;
+    color: #ddd;
+  }
+
+  input[type="range"] {
+    width: 100%;
+  }
+
+  .value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: #9f9;
+    font-size: 13px;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .meta {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #303030;
+    color: #999;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <main class="panel">
+    <h1>Эмуляция «магического глаза» 6Е5С</h1>
+    <p class="hint">
+      Версия v7: чёрные горизонтальные линии удлинены до самого края зелёной области
+      и сделаны немного тоньше, сохранив мягкий размытый вид.
+    </p>
+
+    <div class="display-wrap">
+      <canvas id="eye" width="128" height="128"></canvas>
+    </div>
+
+    <div class="controls">
+      <div class="row">
+        <label for="signal">Уровень сигнала</label>
+        <input id="signal" type="range" min="0" max="100" value="35">
+        <span class="value" id="signalValue">35%</span>
+      </div>
+
+      <div class="row">
+        <label for="glow">Свечение</label>
+        <input id="glow" type="range" min="20" max="140" value="100">
+        <span class="value" id="glowValue">100%</span>
+      </div>
+
+      <label class="check">
+        <input id="auto" type="checkbox">
+        Автоматически менять уровень сигнала
+      </label>
+    </div>
+
+    <div class="meta">
+      Canvas имеет физическое разрешение 128×128. Тёмный сектор направлен вниз.
+      Горизонтальные тёмные линии идут от центрального круга по всей зелёной области
+      и теперь выглядят мягче, без лишнего яркого зелёного пикселя у краёв.
+    </div>
+  </main>
+
+<script>
+"use strict";
+
+const canvas = document.getElementById("eye");
+const ctx = canvas.getContext("2d", { alpha: false });
+
+const signalSlider = document.getElementById("signal");
+const glowSlider = document.getElementById("glow");
+const autoBox = document.getElementById("auto");
+const signalValue = document.getElementById("signalValue");
+const glowValue = document.getElementById("glowValue");
+
+const W = 128;
+const H = 128;
+const CX = 64;
+const CY = 64;
+
+function deg(v) {
+  return v * Math.PI / 180;
+}
+
+function annulusPath(cx, cy, rOuter, rInner) {
+  ctx.beginPath();
+  ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
+  ctx.arc(cx, cy, rInner, 0, Math.PI * 2, true);
+}
+
+function drawSideLines(innerR, outerR) {
+  // Две длинные, более блеклые и слегка "размытые" горизонтальные линии.
+  // Рисуем их с запасом по длине, а clip по кольцу сам обрежет по краю зелёной области.
+  const y = CY;
+
+  const leftX1 = Math.floor(CX - outerR - 2);
+  const leftX2 = Math.ceil(CX - innerR);
+  const rightX1 = Math.floor(CX + innerR);
+  const rightX2 = Math.ceil(CX + outerR + 2);
+
+  ctx.save();
+  annulusPath(CX, CY, outerR, innerR);
+  ctx.clip();
+
+  // Более тонкий мягкий тёмный "ореол".
+  ctx.fillStyle = "rgba(4,10,4,0.16)";
+  ctx.fillRect(leftX1, y - 1, leftX2 - leftX1, 3);
+  ctx.fillRect(rightX1, y - 1, rightX2 - rightX1, 3);
+
+  // Основная линия теперь фактически 1 пиксель,
+  // а соседние пиксели только дают лёгкое размытие.
+  ctx.fillStyle = "rgba(2,5,2,0.46)";
+  ctx.fillRect(leftX1, y, leftX2 - leftX1, 1);
+  ctx.fillRect(rightX1, y, rightX2 - rightX1, 1);
+
+  // Очень слабая светлая кайма сверху и снизу.
+  ctx.fillStyle = "rgba(110,255,110,0.035)";
+  ctx.fillRect(leftX1, y - 1, leftX2 - leftX1, 1);
+  ctx.fillRect(rightX1, y - 1, rightX2 - rightX1, 1);
+  ctx.fillRect(leftX1, y + 1, leftX2 - leftX1, 1);
+  ctx.fillRect(rightX1, y + 1, rightX2 - rightX1, 1);
+
+  ctx.restore();
+}
+
+function drawArcGlint(brightness) {
+  // Большой дуговой блик по стеклу лампы от источника света сверху-слева.
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  ctx.lineCap = "round";
+
+  ctx.beginPath();
+  ctx.arc(CX, CY, 49, deg(206), deg(320), false);
+  ctx.strokeStyle = `rgba(255,255,255,${0.12 * brightness})`;
+  ctx.lineWidth = 5;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(CX, CY, 49, deg(214), deg(304), false);
+  ctx.strokeStyle = `rgba(255,255,255,${0.20 * brightness})`;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(CX, CY, 53, deg(232), deg(276), false);
+  ctx.strokeStyle = `rgba(255,255,255,${0.10 * brightness})`;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(CX - 24, CY - 29, 7, 3.4, deg(-28), 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(255,255,255,${0.13 * brightness})`;
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawEye(signal = 35, glow = 100) {
+  signal = Math.max(0, Math.min(100, signal));
+  glow = Math.max(20, Math.min(140, glow));
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#020402";
+  ctx.fillRect(0, 0, W, H);
+
+  const brightness = glow / 100;
+  const innerR = 20;
+  const outerR = 55;
+
+  const glass = ctx.createRadialGradient(CX - 6, CY - 8, 8, CX, CY, 61);
+  glass.addColorStop(0.00, "#081208");
+  glass.addColorStop(0.58, "#061006");
+  glass.addColorStop(0.88, "#0b180b");
+  glass.addColorStop(1.00, "#010201");
+
+  ctx.beginPath();
+  ctx.arc(CX, CY, 60, 0, Math.PI * 2);
+  ctx.fillStyle = glass;
+  ctx.fill();
+
+  const maxOpening = 104;
+  const minOpening = 8;
+  const openingDeg = maxOpening + (minOpening - maxOpening) * (signal / 100);
+  const half = deg(openingDeg / 2);
+  const sectorCenter = Math.PI / 2;
+
+  const phosphor = ctx.createRadialGradient(CX, CY, innerR, CX, CY, outerR);
+  phosphor.addColorStop(0.00, `rgba(60,255,82,${0.64 * brightness})`);
+  phosphor.addColorStop(0.16, `rgba(69,255,92,${0.92 * brightness})`);
+  phosphor.addColorStop(0.78, `rgba(22,235,63,${0.90 * brightness})`);
+  phosphor.addColorStop(0.97, `rgba(10,160,45,${0.82 * brightness})`);
+  phosphor.addColorStop(1.00, `rgba(0,70,20,${0.52 * brightness})`);
+
+  annulusPath(CX, CY, outerR, innerR);
+  ctx.fillStyle = phosphor;
+  ctx.fill();
+
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  ctx.shadowColor = `rgba(40,255,70,${0.50 * brightness})`;
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.arc(CX, CY, 44, 0, Math.PI * 2);
+  ctx.strokeStyle = `rgba(35,255,70,${0.18 * brightness})`;
+  ctx.lineWidth = 14;
+  ctx.stroke();
+  ctx.restore();
+
+  // Нижний тёмный сектор
+  ctx.beginPath();
+  ctx.moveTo(
+    CX + Math.cos(sectorCenter - half) * innerR,
+    CY + Math.sin(sectorCenter - half) * innerR
+  );
+  ctx.lineTo(
+    CX + Math.cos(sectorCenter - half) * outerR,
+    CY + Math.sin(sectorCenter - half) * outerR
+  );
+  ctx.arc(CX, CY, outerR, sectorCenter - half, sectorCenter + half, false);
+  ctx.lineTo(
+    CX + Math.cos(sectorCenter + half) * innerR,
+    CY + Math.sin(sectorCenter + half) * innerR
+  );
+  ctx.arc(CX, CY, innerR, sectorCenter + half, sectorCenter - half, true);
+  ctx.closePath();
+
+  const shadow = ctx.createRadialGradient(CX, CY, innerR, CX, CY, outerR);
+  shadow.addColorStop(0, "#071007");
+  shadow.addColorStop(0.70, "#061006");
+  shadow.addColorStop(1, "#020402");
+  ctx.fillStyle = shadow;
+  ctx.fill();
+
+  drawSideLines(innerR, outerR);
+
+  // Светящиеся границы тёмного сектора
+  ctx.save();
+  ctx.globalAlpha = 0.28 * brightness;
+  ctx.strokeStyle = "#65ff76";
+  ctx.lineWidth = 1.2;
+  for (const a of [sectorCenter - half, sectorCenter + half]) {
+    ctx.beginPath();
+    ctx.moveTo(
+      CX + Math.cos(a) * (innerR + 1),
+      CY + Math.sin(a) * (innerR + 1)
+    );
+    ctx.lineTo(
+      CX + Math.cos(a) * (outerR - 1),
+      CY + Math.sin(a) * (outerR - 1)
+    );
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  const centerGrad = ctx.createRadialGradient(CX - 5, CY - 6, 2, CX, CY, 21);
+  centerGrad.addColorStop(0, "#101510");
+  centerGrad.addColorStop(0.65, "#050705");
+  centerGrad.addColorStop(1, "#010201");
+
+  ctx.beginPath();
+  ctx.arc(CX, CY, 20, 0, Math.PI * 2);
+  ctx.fillStyle = centerGrad;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(CX, CY, 20.5, 0, Math.PI * 2);
+  ctx.strokeStyle = `rgba(70,255,90,${0.26 * brightness})`;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  drawArcGlint(brightness);
+}
+
+function redraw() {
+  const signal = Number(signalSlider.value);
+  const glow = Number(glowSlider.value);
+  signalValue.textContent = `${signal}%`;
+  glowValue.textContent = `${glow}%`;
+  drawEye(signal, glow);
+}
+
+signalSlider.addEventListener("input", redraw);
+glowSlider.addEventListener("input", redraw);
+
+let startTime = performance.now();
+function animate(now) {
+  if (autoBox.checked) {
+    const t = (now - startTime) / 1000;
+    const v = 50 + 48 * Math.sin(t * 1.25);
+    signalSlider.value = Math.round(v);
+    redraw();
+  }
+  requestAnimationFrame(animate);
+}
+
+redraw();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
