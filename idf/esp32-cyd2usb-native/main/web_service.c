@@ -10,6 +10,7 @@
 #include "esp_log.h"
 #include "esp_netif.h"
 #include "native_audio_output.h"
+#include "magic_eye_service.h"
 #include "network_service.h"
 
 static const char *const TAG = "web";
@@ -92,11 +93,18 @@ static esp_err_t stop_handler(httpd_req_t *request) {
 
 static esp_err_t settings_handler(httpd_req_t *request) {
     if (request->method == HTTP_POST) {
-        char query[80];
+        char query[96];
         char value[16];
         if (httpd_req_get_url_query_str(request, query, sizeof(query)) != ESP_OK) {
             return httpd_resp_send_err(request, HTTPD_400_BAD_REQUEST,
                                        "Missing settings query");
+        }
+
+        if (httpd_query_key_value(query,"magic_eye",value,sizeof(value))==ESP_OK) {
+            if(strcmp(value,"0")!=0 && strcmp(value,"1")!=0)
+                return httpd_resp_send_err(request,HTTPD_400_BAD_REQUEST,"magic_eye must be 0 or 1");
+            if(magic_eye_service_set_enabled(value[0]=='1')!=ESP_OK)
+                return httpd_resp_send_err(request,HTTPD_500_INTERNAL_SERVER_ERROR,"Cannot save visualizer setting");
         }
         if (httpd_query_key_value(query, "volume", value, sizeof(value)) == ESP_OK) {
             unsigned long volume = strtoul(value, NULL, 10);
@@ -111,12 +119,34 @@ static esp_err_t settings_handler(httpd_req_t *request) {
         }
     }
 
-    char body[64];
-    snprintf(body, sizeof(body), "{\"volume\":%u,\"balance\":%d}",
-             native_audio_output_get_volume(), native_audio_output_get_balance());
+
+    char body[128];
+    snprintf(body,sizeof(body),"{\"volume\":%u,\"balance\":%d,\"magic_eye\":%s,\"magic_eye_supported\":%s}",
+             native_audio_output_get_volume(),native_audio_output_get_balance(),
+             magic_eye_service_enabled() ? "true" : "false",
+             magic_eye_service_supported() ? "true" : "false");
     httpd_resp_set_type(request, "application/json; charset=utf-8");
     httpd_resp_set_hdr(request, "Cache-Control", "no-store");
     return httpd_resp_sendstr(request, body);
+}
+
+
+static esp_err_t visualizer_handler(httpd_req_t *request) {
+    httpd_resp_set_type(request,"text/html; charset=utf-8");
+    httpd_resp_set_hdr(request,"Cache-Control","no-store");
+    return httpd_resp_sendstr(request,
+        "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
+        "<title>yoRadio visualizer</title><h1>Magic eye (6E5C)</h1>"
+        "<label><input type=checkbox id=eye disabled> Enable audio visualization</label>"
+        "<p id=status>Loading settings...</p><script>"
+        "const eye=document.getElementById('eye'),status=document.getElementById('status');"
+        "async function sync(url,method='GET'){const r=await fetch(url,{method,cache:'no-store'});"
+        "if(!r.ok)throw Error('Settings could not be saved');const s=await r.json();"
+        "eye.checked=s.magic_eye;eye.disabled=!s.magic_eye_supported;"
+        "status.textContent=s.magic_eye_supported?'Saved. The lamp appears during playback.':'Display unavailable';}"
+        "eye.onchange=async()=>{eye.disabled=true;try{await sync('/api/native/settings?magic_eye='+(eye.checked?1:0),'POST')}"
+        "catch(e){status.textContent=e.message;eye.disabled=false;}};"
+        "sync('/api/native/settings').catch(e=>status.textContent=e.message);</script>");
 }
 
 static const char *content_type(const char *path) {
@@ -211,6 +241,9 @@ esp_err_t web_service_start(native_state_t *state) {
         .method = HTTP_POST,
         .handler = settings_handler,
     };
+    httpd_uri_t visualizer = {
+        .uri="/api/native/visualizer", .method=HTTP_GET, .handler=visualizer_handler,
+    };
     httpd_uri_t files = {
         .uri = "/*",
         .method = HTTP_GET,
@@ -228,6 +261,8 @@ esp_err_t web_service_start(native_state_t *state) {
                         "Settings GET route registration failed");
     ESP_RETURN_ON_ERROR(httpd_register_uri_handler(server, &settings_post), TAG,
                         "Settings POST route registration failed");
+    ESP_RETURN_ON_ERROR(httpd_register_uri_handler(server, &visualizer), TAG,
+                        "Visualizer route registration failed");
     ESP_RETURN_ON_ERROR(httpd_register_uri_handler(server, &files), TAG,
                         "Static route registration failed");
     if (state->lock && xSemaphoreTake(state->lock, pdMS_TO_TICKS(100))) {

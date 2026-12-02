@@ -1,6 +1,7 @@
 #include "audio_level_led.h"
 
 #include "sdkconfig.h"
+#include "magic_eye_service.h"
 
 #if CONFIG_YORADIO_AUDIO_LEVEL_LED
 
@@ -92,6 +93,7 @@ esp_err_t audio_level_led_init(void) {
 }
 
 void audio_level_led_update_peak(uint16_t peak) {
+    magic_eye_service_update_peak(peak);
     if (!s_ready || !update_due()) return;
     if (peak > 32768U) peak = 32768U;
     apply_peak(peak);
@@ -99,6 +101,7 @@ void audio_level_led_update_peak(uint16_t peak) {
 
 void audio_level_led_update_pcm(const uint8_t *data, size_t size,
                                 uint8_t bits_per_sample, uint8_t channels) {
+    magic_eye_service_update_pcm(data,size,bits_per_sample,channels);
     if (!s_ready || !update_due()) return;
     if (!data || bits_per_sample != 16 || channels == 0) {
         apply_peak(0);
@@ -120,14 +123,11 @@ void audio_level_led_update_pcm(const uint8_t *data, size_t size,
 
 esp_err_t audio_level_led_init(void) { return ESP_OK; }
 
-void audio_level_led_update_peak(uint16_t peak) { (void)peak; }
+void audio_level_led_update_peak(uint16_t peak) { magic_eye_service_update_peak(peak); }
 
 void audio_level_led_update_pcm(const uint8_t *data, size_t size,
                                 uint8_t bits_per_sample, uint8_t channels) {
-    (void)data;
-    (void)size;
-    (void)bits_per_sample;
-    (void)channels;
+    magic_eye_service_update_pcm(data,size,bits_per_sample,channels);
 }
 
 #endif
