@@ -1,3 +1,4 @@
+#include "../displays/tools/magic_eye_build.h"
 #include "../core/options.h"
 #if I2S_DOUT==255 && !I2S_INTERNAL
 /*
@@ -1706,7 +1707,8 @@ void Audio::computeVUlevel() {
 
 uint16_t Audio::get_VUlevel(uint16_t dimension){
   if(!VS_PATCH_ENABLE) return 0;
-  if(!_vuInitalized || !config.store.vumeter/* || config.vuThreshold==0*/) return 0;
+  if(!_vuInitalized || (!config.store.vumeter && !(YORADIO_MAGIC_EYE_AVAILABLE && config.store.magicEye)) || config.vuThreshold==0)
+    return (uint16_t)((dimension << 8) | dimension);
   computeVUlevel();
   uint8_t L = map(vuLeft, config.vuThreshold, 0, 0, dimension);
   uint8_t R = map(vuRight, config.vuThreshold, 0, 0, dimension);

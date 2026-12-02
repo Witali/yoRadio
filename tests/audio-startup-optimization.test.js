@@ -22,7 +22,8 @@ test("I2S audio buffer defaults and migrates to fourteen blocks", () => {
   const header = read("yoRadio", "src", "core", "config.h");
   const source = read("yoRadio", "src", "core", "config.cpp");
 
-  assert.match(header, /#define CONFIG_VERSION\s+13/);
+  const version = Number(header.match(/#define CONFIG_VERSION\s+(\d+)/)[1]);
+  assert.ok(version >= 13, "audio-buffer migration must remain available");
   assert.match(header, /#define DEFAULT_AUDIO_BUFFER_BLOCKS 14/);
   assert.match(source, /case 9:[\s\S]*store\.abuff < DEFAULT_AUDIO_BUFFER_BLOCKS/);
   assert.match(source, /case 10:[\s\S]*store\.abuff < DEFAULT_AUDIO_BUFFER_BLOCKS/);

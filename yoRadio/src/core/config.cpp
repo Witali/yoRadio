@@ -165,6 +165,9 @@ void Config::_setupVersion(){
     case 12:
       saveValue(&store.stationUppercase, false);
       break;
+    case 13:
+      saveValue(&store.magicEye, false);
+      break;
     default:
       break;
   }
@@ -546,6 +549,7 @@ void Config::resetSystem(const char *val, uint8_t clientId){
     display.setContrast();
     saveValue(&store.numplaylist, false);
     saveValue(&store.stationUppercase, false);
+    saveValue(&store.magicEye, false);
     saveValue(&store.screensaverEnabled, false);
     saveValue(&store.screensaverTimeout, (uint16_t)20);
     saveValue(&store.screensaverBlank, false);
@@ -668,6 +672,7 @@ void Config::setDefaults() {
   store.normalizationTargetDbfs = -3;
   store.normalizationTimeMs = 5000;
   store.stationUppercase = false;
+  store.magicEye = false;
   eepromWrite(EEPROM_START, store);
 }
 

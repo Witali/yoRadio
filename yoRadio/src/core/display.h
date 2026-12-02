@@ -1,6 +1,7 @@
 #ifndef display_h
 #define display_h
 #include "common.h"
+#include "../displays/tools/magic_eye_build.h"
 
 #if DSP_MODEL==DSP_DUMMY
 #define DUMMYDISPLAY
@@ -44,6 +45,7 @@ class Display {
     void unlock() { _locked=false; }
     uint16_t width();
     uint16_t height();
+    bool magicEyeSupported();
   private:
     ScrollWidget *_meta, *_title1, *_plcurrent, *_weather, *_title2;
     PlayListWidget *_plwidget;
@@ -58,6 +60,11 @@ class Display {
     Page *_boot;
     TextWidget *_bootstring, *_volip, *_voltxt, *_rssi, *_bitrate, *_streaminfo;
     bool _locked = false;
+    #if YORADIO_MAGIC_EYE_AVAILABLE
+    bool _magicEyeActive = false;
+    uint32_t _magicEyeLastMs = 0;
+    void _drawMagicEye();
+    #endif
     uint8_t _bootStep;
     void _time(bool redraw = false);
     void _apScreen();
@@ -104,6 +111,7 @@ class Display {
     void unlock() {}
     uint16_t width(){ return 0; }
     uint16_t height(){ return 0; }
+    bool magicEyeSupported(){ return false; }
   private:
     void _createDspTask();
 };

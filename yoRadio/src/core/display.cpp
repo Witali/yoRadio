@@ -13,8 +13,12 @@
 #include "../displays/widgets/widgets.h"
 #include "../displays/widgets/pages.h"
 #include "../displays/tools/l10n.h"
+#include "../displays/tools/magic_eye.h"
 
 Display display;
+#if YORADIO_MAGIC_EYE_AVAILABLE
+static Page magicEyePage;
+#endif
 #ifdef USE_NEXTION
 #include "../displays/nextion.h"
 Nextion nextion;
@@ -155,6 +159,9 @@ void Display::_bootScreen(){
 }
 
 void Display::_buildPager(){
+  #if YORADIO_MAGIC_EYE_AVAILABLE
+  _pager->addPage(&magicEyePage);
+  #endif
   _meta->init("*", metaConf, config.theme.meta, config.theme.metabg);
   _title1->init("*", title1Conf, config.theme.title1, config.theme.background);
   _clock->init(clockConf, 0, 0);
@@ -270,7 +277,7 @@ void Display::_apScreen() {
       #endif
     #endif
     ScrollWidget *bootTitle = (ScrollWidget*) &_boot->addWidget(new ScrollWidget("*", apTitleConf, config.theme.meta, config.theme.metabg));
-    bootTitle->setText("ёRadio AP Mode");
+    bootTitle->setText("Ñ‘Radio AP Mode");
     TextWidget *apname = (TextWidget*) &_boot->addWidget(new TextWidget(apNameConf, 30, false, config.theme.title1, config.theme.background));
     apname->setText(LANG::apNameTxt);
     TextWidget *apname2 = (TextWidget*) &_boot->addWidget(new TextWidget(apName2Conf, 30, false, config.theme.clock, config.theme.background));
@@ -457,6 +464,52 @@ void Display::_layoutChange(bool played){
   }
 }
 
+
+bool Display::magicEyeSupported() {
+#if !YORADIO_MAGIC_EYE_AVAILABLE || (I2S_DOUT==255 && !I2S_INTERNAL && !VS_PATCH_ENABLE)
+  return false;
+#else
+  return magic_eye_supported(width(),height());
+#endif
+}
+
+#if YORADIO_MAGIC_EYE_AVAILABLE
+void Display::_drawMagicEye() {
+  const bool wanted = config.store.magicEye && magicEyeSupported() &&
+      _mode == PLAYER && config.store.dspon && player.isRunning();
+  if(wanted != _magicEyeActive) {
+    _magicEyeActive = wanted;
+    if(wanted) {
+      // setPage deactivates every existing page; the empty page has no widgets.
+      _pager->setPage(&magicEyePage, true);
+      _magicEyeLastMs = millis()-50U;
+    } else if(_mode == PLAYER) {
+      _pager->setPage(pages[PG_PLAYER]);
+    }
+  }
+  if(!wanted) return;
+  const uint32_t now=millis();
+  if(now-_magicEyeLastMs < 50U) return;
+  _magicEyeLastMs=now;
+  unsigned level=0;
+  if(config.vuThreshold) {
+    const uint16_t packed=player.get_VUlevel(100);
+    const unsigned left=packed>>8, right=packed&255U;
+    const unsigned inverse=left < right ? left : right;
+    level=inverse < 100U ? 100U-inverse : 0U;
+  }
+  unsigned size=width() < height() ? width() : height();
+  if(size > MAGIC_EYE_MAX_SIZE) size=MAGIC_EYE_MAX_SIZE;
+  const int left=(width()-size)/2, top=(height()-size)/2;
+  dsp.clearClipping();
+  uint16_t row[MAGIC_EYE_MAX_SIZE];
+  for(unsigned y=0;y<size;++y) {
+    magic_eye_row(row,size,y,level);
+    dsp.drawRGBBitmap(left,top+y,row,size,1);
+  }
+}
+#endif
+
 void Display::loop() {
   if(_bootStep==0) {
     _pager->begin();
@@ -464,7 +517,10 @@ void Display::loop() {
     return;
   }
   if(displayQueue==NULL || _locked) return;
-  _pager->loop();
+  #if YORADIO_MAGIC_EYE_AVAILABLE
+  if(!_magicEyeActive)
+  #endif
+    _pager->loop();
 #ifdef USE_NEXTION
   nextion.loop();
 #endif
@@ -583,6 +639,10 @@ void Display::loop() {
       }
   }
 
+
+  #if YORADIO_MAGIC_EYE_AVAILABLE
+  _drawMagicEye();
+  #endif
   dsp.loop();
 /*
   #if I2S_DOUT==255
