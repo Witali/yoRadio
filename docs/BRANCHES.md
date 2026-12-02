@@ -256,3 +256,14 @@ Names in this table are relative to `refs/remotes/`. Server activity is unknown 
 ## Refreshing this catalog
 
 Regenerate from all locally known `refs/heads/` and `refs/remotes/` entries, record the snapshot scope/date, and review purpose/context claims against actual metadata or source. Fetch only as a separately authorized action; keep the no-fetch/staleness note when no fetch is performed. Verify main and its index are clean before beginning, preserve unrelated untracked files, and stage only this documentation file.
+
+## Incremental catalog update: 2026-12-02
+
+Name coverage was checked against all currently known refs: 157 local branches
+and 67 remote-tracking refs (224 total). No fetch was performed. The original
+tables retain their 2026-11-26 tip/purpose snapshot; this entry adds the new
+user-requested task without changing classifications of unrelated work.
+
+| Branch | Ref type | Known status | Purpose |
+| --- | --- | --- | --- |
+| `codex/magic-eye-visualizer` | Local | Active task; own worktree present | Optional 6E5C magic-eye audio visualization for capable graphical displays, preserving the recovered v7 reference. |
