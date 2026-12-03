@@ -1,0 +1,56 @@
+{
+  "cases": [
+    {
+      "TLS_open_results": [],
+      "application": {
+        "bytes": 1263664,
+        "offset": 65536,
+        "role": "application",
+        "sha256": "e03693aee9ee225cf3dd9f9b3c84ded0d5dee2f4fa8caab91f8c96cefd84a053"
+      },
+      "handshakes": [
+        {
+          "cipher": [
+            "ECDHE-RSA-AES256-GCM-SHA384",
+            "TLSv1.2",
+            256
+          ],
+          "session_reused": false,
+          "wall_seconds": 2.704
+        }
+      ],
+      "health_http200": true,
+      "image_label": "previous-qualified",
+      "owned_guest_joined": true
+    },
+    {
+      "TLS_open_results": [
+        {
+          "elapsed_us": 3057145,
+          "result": 263
+        }
+      ],
+      "application": {
+        "bytes": 1263520,
+        "offset": 65536,
+        "role": "application",
+        "sha256": "72d5897f2e2fd7634455e7fadbd4e0f7260939f27886101d55a37af101aefd21"
+      },
+      "failure_category": "SSLEOFError",
+      "handshakes": [
+        {
+          "cipher": [
+            "ECDHE-RSA-AES256-GCM-SHA384",
+            "TLSv1.2",
+            256
+          ],
+          "session_reused": false,
+          "wall_seconds": 3.062
+        }
+      ],
+      "image_label": "current-observed",
+      "owned_guest_joined": true
+    }
+  ],
+  "scope": "Same retained synthetic TLS identity; old-vs-new diagnostic image control only"
+}

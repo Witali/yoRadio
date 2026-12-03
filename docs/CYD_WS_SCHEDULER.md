@@ -34,8 +34,8 @@ registration has process lifetime and is reused across failed starts and
 Stop/restart. This avoids unregistering while unrelated network callbacks
 hold the loop. The timer instance is created per successful start attempt
 and deleted on stop; create/start/delete failures retain retryable state.
-Lifecycle calls retain their existing serialized web-service startup and
-rollback owner; producer callbacks can run concurrently on the other CPU.
+Lifecycle calls use the serialized web-service startup/stop/rollback owner;
+producer callbacks can run concurrently on the other CPU.
 
 ## Stopping safely on both CPUs
 
@@ -56,9 +56,18 @@ precedes `websocket_service_server_stopped`. A late event after restart can
 only trigger a current, coalesced poll rather than use an old server handle.
 
 The [pinned SDK HTTPD stop implementation](https://github.com/espressif/esp-idf/blob/7101770dc6db2667b3c477cc31365dd1acd6db4e/components/esp_http_server/src/httpd_main.c#L545-L592)
-waits for `THREAD_STOPPED` without a deadline. Whole-service Stop/HTTPD join
-is not qualified by the current runtime matrices. Normal peer Close exchanges
-and the local producer-poll limit do not establish a server-stop deadline.
+waits for `THREAD_STOPPED` without a deadline. The separate
+[HTTPD lifecycle campaign](CYD_HTTPD_LIFECYCLE.md) now tests real joins and
+restarts with active WS/WSS. Normal peer Close exchanges and the local
+producer-poll limit do not establish a server-stop deadline.
+
+The internal `web_service_stop()` uses `websocket_service_close_clients()`
+before SDK join. Closing mode prevents new application frames/upgrades while
+allowing an already-started frame and peer Close/control traffic to finish.
+An HTTPD-owned sweep sends Close 1001; queued/inflight sweeps retain ownership
+on timeout. A peer that ignores a completed sweep can eventually use SDK
+transport fallback. Static-file async ownership is separately drained before
+the SDK can free sessions. See the lifecycle document for retry ordering.
 
 The new [canonical-LF host poll regression](../tests/results/cyd-stop-poll-20261203/README.md)
 has status **6/6 expected outcomes (2 positive PASS, 4 intended assertion rejections)**. Two positive DRAM/RTC cases
@@ -75,7 +84,7 @@ Recorded Stop execution UTC is absent in the retained receipts; the package
 collection UTC is `2026-12-03T16:51:21.536109+00:00`. Collection time is not
 an invented test execution timestamp.
 
-## Current qualification boundary
+## Earlier qualification boundary — implementation `95672e8f`
 
 The [source `95672e8f` Close/resource campaign](../tests/results/cyd-ws-close-20261126/README.md)
 passes full TLS/HE-AAC, exact PCM, WebUI after EOF and two normal peer closes
@@ -102,7 +111,9 @@ The [RTC notes](CYD_WS_RTC_MEMORY.md) cite each pair's measured geometry.
 Compiler frame-limit checks concern recorded compiled frames; they do not prove
 worst-case call depth, task high-water or physical timing. Image/ELF/OTA,
 runtime and physical acceptance remain separate. Whole-service Stop/SDK HTTPD
-join remains explicitly unclaimed by production or the host poll-count gate.
+join was not tested by that production matrix or the host poll-count gate.
+The new lifecycle campaign has its own source bindings and runtime scope;
+the older 13-build and full-audio results do not qualify these newer sources.
 
 ## Historical qualification — `20261124` campaigns
 

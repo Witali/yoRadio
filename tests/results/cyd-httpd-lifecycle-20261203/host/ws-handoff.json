@@ -1,0 +1,170 @@
+{
+  "RTC_workspace_structures_changed": false,
+  "SDK_QEMU_or_Git_mutations_by_subtask": 0,
+  "collection_UTC": "2026-12-03T20:22:06.030163+00:00",
+  "files": [
+    {
+      "bytes": 38765,
+      "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+      "sha256": "d2a209b4f4ef1deb4da5f8736d7833084720f5b12d056099bbc1ed418cfb014f"
+    },
+    {
+      "bytes": 2358,
+      "file": "idf/esp32-cyd2usb-native/main/websocket_service.h",
+      "sha256": "8bfb8f6ad99d7e918178c4e47ffef437e653acec547632d228a180319473527b"
+    },
+    {
+      "bytes": 84161,
+      "file": "tests/native/cyd_websocket_test.c",
+      "sha256": "f0ed204fe325d8521d036b9342e274b5ba85226115771bc984a196fcea931bc9"
+    },
+    {
+      "bytes": 22649,
+      "file": "tests/run-cyd-websocket.py",
+      "sha256": "9e1647ef9f7b028fde75e19ad8fb94329cd634e5977d6a45b4281ba272e4eb2e"
+    }
+  ],
+  "groups_per_positive": 92,
+  "limits": [
+    "No physical timing, target RTC layout, total stack depth or native SDK/TCP acceptance from host tests.",
+    "Up to50 converted10ms caller polls for close phase; raw stop preserves its independent50-poll producer contract.",
+    "TIMEOUT retains pending/unsent work and forbids SDK stop/reset until retry.",
+    "OK after completed sweeps permits SDK transport fallback if a peer ignored its sent Close; that fallback is not a clean WS handshake."
+  ],
+  "negative_controls": 14,
+  "new_background_tasks": 0,
+  "new_close_groups_per_positive": 10,
+  "new_heap_contexts": 0,
+  "positives": 2,
+  "production_call_contract": "Call combined close_clients instead of raw producer stop while HTTPD exists. It enters closing before producer stop, preserving current frame I/O and Close replies. Do not call through stale module server after SDK join; use raw stop for later cleanup retries.",
+  "reports": [
+    {
+      "file": ".build/httpd-graceful-ws-01/final-dram-01/report.json",
+      "groups": 92,
+      "kind": "POSITIVE_PASS",
+      "mode": "dram",
+      "sha256": "371e6e8b685c270d84fc0c486146fd1e504870916164652810c82e10c773b8ba"
+    },
+    {
+      "control": "wrong-code",
+      "file": ".build/httpd-graceful-ws-01/controls-dram/wrong-code-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-close-1001",
+      "mode": "dram",
+      "sha256": "12ca24802c61b43d3f17db5c090a91b499a6db6efce0f79d099d5b493a43bb4b"
+    },
+    {
+      "control": "skip-close",
+      "file": ".build/httpd-graceful-ws-01/controls-dram/skip-close-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-close-frame-count",
+      "mode": "dram",
+      "sha256": "0118d8aed50d2ee5e836d3933e46ddbdeb02a5e2da1de13cd7d6187426620e25"
+    },
+    {
+      "control": "allow-commands",
+      "file": ".build/httpd-graceful-ws-01/controls-dram/allow-commands-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-command-admission",
+      "mode": "dram",
+      "sha256": "cd7c8320ba37239b410ed069ce8af962314116cce79f19db20c356d5ea026a28"
+    },
+    {
+      "control": "drop-pending",
+      "file": ".build/httpd-graceful-ws-01/controls-dram/drop-pending-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-pending-work-retained",
+      "mode": "dram",
+      "sha256": "849e5bd7f9a4995d684db966efb1a36e89af4cd35ede7fc879ebf60394cb6d91"
+    },
+    {
+      "control": "skip-first-sweep",
+      "file": ".build/httpd-graceful-ws-01/controls-dram/skip-first-sweep-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-first-sweep-required",
+      "mode": "dram",
+      "sha256": "e8a3b7548c19bc19e40247d319d8f0ff23491a1782a31836d0c19cf6ea668a66"
+    },
+    {
+      "control": "abort-frame",
+      "file": ".build/httpd-graceful-ws-01/controls-dram/abort-frame-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-current-frame-completes",
+      "mode": "dram",
+      "sha256": "9d1454e70233ab5b76e82744447567dbf650b4702afeefe0b7359840adda5261"
+    },
+    {
+      "control": "skip-reply",
+      "file": ".build/httpd-graceful-ws-01/controls-dram/skip-reply-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-close-reply-completes-transport",
+      "mode": "dram",
+      "sha256": "9525fc7927867e92a306e8cd6a7f8d636180e5fe28f61ed42cdeb936749cc07a"
+    },
+    {
+      "file": ".build/httpd-graceful-ws-01/final-rtc-01/report.json",
+      "groups": 92,
+      "kind": "POSITIVE_PASS",
+      "mode": "rtc",
+      "sha256": "5bd09b70a4d82deb8902985964792239e30f5af77099d92c41bd54af58423633"
+    },
+    {
+      "control": "wrong-code",
+      "file": ".build/httpd-graceful-ws-01/controls-rtc/wrong-code-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-close-1001",
+      "mode": "rtc",
+      "sha256": "12ca24802c61b43d3f17db5c090a91b499a6db6efce0f79d099d5b493a43bb4b"
+    },
+    {
+      "control": "skip-close",
+      "file": ".build/httpd-graceful-ws-01/controls-rtc/skip-close-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-close-frame-count",
+      "mode": "rtc",
+      "sha256": "0118d8aed50d2ee5e836d3933e46ddbdeb02a5e2da1de13cd7d6187426620e25"
+    },
+    {
+      "control": "allow-commands",
+      "file": ".build/httpd-graceful-ws-01/controls-rtc/allow-commands-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-command-admission",
+      "mode": "rtc",
+      "sha256": "cd7c8320ba37239b410ed069ce8af962314116cce79f19db20c356d5ea026a28"
+    },
+    {
+      "control": "drop-pending",
+      "file": ".build/httpd-graceful-ws-01/controls-rtc/drop-pending-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-pending-work-retained",
+      "mode": "rtc",
+      "sha256": "849e5bd7f9a4995d684db966efb1a36e89af4cd35ede7fc879ebf60394cb6d91"
+    },
+    {
+      "control": "skip-first-sweep",
+      "file": ".build/httpd-graceful-ws-01/controls-rtc/skip-first-sweep-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-first-sweep-required",
+      "mode": "rtc",
+      "sha256": "e8a3b7548c19bc19e40247d319d8f0ff23491a1782a31836d0c19cf6ea668a66"
+    },
+    {
+      "control": "abort-frame",
+      "file": ".build/httpd-graceful-ws-01/controls-rtc/abort-frame-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-current-frame-completes",
+      "mode": "rtc",
+      "sha256": "9d1454e70233ab5b76e82744447567dbf650b4702afeefe0b7359840adda5261"
+    },
+    {
+      "control": "skip-reply",
+      "file": ".build/httpd-graceful-ws-01/controls-rtc/skip-reply-01/report.json",
+      "kind": "INTENDED_ASSERTION_REJECTION",
+      "marker": "shutdown-close-reply-completes-transport",
+      "mode": "rtc",
+      "sha256": "9525fc7927867e92a306e8cd6a7f8d636180e5fe28f61ed42cdeb936749cc07a"
+    }
+  ],
+  "schema": "cyd-server-close-host-handoff-v1",
+  "state": "STABLE_SOURCE_HOST_PASS_NATIVE_PENDING"
+}

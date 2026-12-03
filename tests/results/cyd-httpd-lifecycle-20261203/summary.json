@@ -1,0 +1,112 @@
+{
+  "SDK": {
+    "commit": "7101770dc6db2667b3c477cc31365dd1acd6db4e",
+    "version": "v6.0.2"
+  },
+  "TLS_handshake_budget_us": 3000000,
+  "collection_UTC": "2026-12-03T21:14:31.976210+00:00",
+  "compiler": {
+    "diagnostic_signature_matches_earlier_run_ignoring_lines": true,
+    "errors": 0,
+    "units": 53,
+    "warnings": 77
+  },
+  "corrected_diagnostic_owner_stack_bytes": 6144,
+  "diagnostic_stack_failure": "Retained static-wss-01 overflowed httpd_test at restart; corrected fixture matches existing production network caller budget and observes high-water",
+  "earlier_diagnostic_owner_stack_bytes": 4096,
+  "final_diagnostic_idle_UART_poll_ms": 50,
+  "final_matrix_negotiated_cipher_recorded": false,
+  "implementation_was_dirty_at_execution": true,
+  "limitations": [
+    "Finite repeated warm-state resource equality, not exhaustive leak freedom",
+    "SDK join has no global deadline; no physical latency claim",
+    "Continuous DAC/RTC-off OpenETH with idle audio only; not requalification of earlier 13 images",
+    "Server TLS close_notify EOF observed, reciprocal TLS shutdown and packet FIN/ACK unobserved",
+    "Prior WSS failures retained; observer polling and host-load effects not causally isolated"
+  ],
+  "normal_WS_diagnostic_idle_UART_poll_ms": 10,
+  "physical_tested": false,
+  "pure_driver_tests": {
+    "base": 18,
+    "static_companion": 13
+  },
+  "retained_preflight_failure": {
+    "case": "reboot-uploads-final-01",
+    "category": "stale legacy extractor expects a removed network function marker",
+    "final_current_reboot_validation": "host/reboot-leases.json; complete current CYD TU and unchanged C3 slice",
+    "phase": "before compiler/test"
+  },
+  "runtime": [
+    {
+      "case": "normal-ws",
+      "passed": true,
+      "quiet": {
+        "allocated_blocks": 195,
+        "allocation_failures": 0,
+        "async_requests": 0,
+        "free_internal": 188864,
+        "largest_internal": 110592,
+        "sockets": 0,
+        "tasks": 14,
+        "tcp_active": 0,
+        "tcp_timewait": 0
+      },
+      "restarts": 2,
+      "stops": 3
+    },
+    {
+      "case": "normal-wss",
+      "passed": true,
+      "quiet": {
+        "allocated_blocks": 205,
+        "allocation_failures": 0,
+        "async_requests": 0,
+        "free_internal": 187440,
+        "largest_internal": 110592,
+        "sockets": 0,
+        "tasks": 14,
+        "tcp_active": 0,
+        "tcp_timewait": 0
+      },
+      "restarts": 2,
+      "stops": 3
+    },
+    {
+      "case": "static-ws",
+      "passed": true,
+      "quiet": {
+        "allocated_blocks": 195,
+        "allocation_failures": 0,
+        "async_requests": 0,
+        "free_internal": 188848,
+        "largest_internal": 110592,
+        "sockets": 0,
+        "tasks": 14,
+        "tcp_active": 0,
+        "tcp_timewait": 0
+      },
+      "restarts": 1,
+      "stops": 2
+    },
+    {
+      "case": "static-wss",
+      "passed": true,
+      "quiet": {
+        "allocated_blocks": 205,
+        "allocation_failures": 0,
+        "async_requests": 0,
+        "free_internal": 185392,
+        "largest_internal": 110592,
+        "sockets": 0,
+        "tasks": 14,
+        "tcp_active": 0,
+        "tcp_timewait": 0
+      },
+      "restarts": 1,
+      "stops": 2
+    }
+  ],
+  "schema": "cyd-httpd-lifecycle-evidence-v1",
+  "source_base": "5515958f7b2d511eb4fa3c7bec7a3ebd7e5641e5",
+  "state": "PASS"
+}

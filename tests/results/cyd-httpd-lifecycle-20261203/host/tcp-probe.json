@@ -1,0 +1,55 @@
+{
+  "actual_fragment": {
+    "bytes": 1263,
+    "sha256": "f6598f604a56b51c0414ae8ab4a84ad72fd68947bd00bfa16bd9778994cfa4fb"
+  },
+  "actual_fragment_matches_frozen_source": true,
+  "negative_controls": {
+    "ignore-inflight-claim": {
+      "compiled": true,
+      "detected": true,
+      "exit_status": 80,
+      "expected_marker": "pending_query_cannot_reenqueue",
+      "source_fragment": {
+        "bytes": 1231,
+        "sha256": "06dd164b6fdee46a9b7c4aba76a7a96c027504bb35cebce97379df0967e10ee8"
+      }
+    },
+    "release-inflight-on-timeout": {
+      "compiled": true,
+      "detected": true,
+      "exit_status": 80,
+      "expected_marker": "timeout_keeps_query_inflight",
+      "source_fragment": {
+        "bytes": 1348,
+        "sha256": "4bcc07fa599dd467b9461f7f5047c5562c25e0f2ecf631a5af6be1f495a454ac"
+      }
+    }
+  },
+  "passed": true,
+  "sanitizers": [
+    "ASan",
+    "UBSan"
+  ],
+  "scenarios": 12,
+  "schema": "cyd-httpd-tcp-probe-host-v1",
+  "scope": "Actual diagnostic TCP sampling declarations and functions, real C atomics, deterministic queued callback and converted-delay seams. No real lwIP/FreeRTOS scheduling, SDK, QEMU, socket or physical timing claim.",
+  "source_bindings": {
+    "tests/native/cyd_httpd_probe_test.c": {
+      "bytes": 7599,
+      "sha256": "94d5e16e55758dbf9ce4eeeeaedefe62e061d8a963d4ecc2a18ba82630534095"
+    },
+    "tests/run-cyd-httpd-probe.py": {
+      "bytes": 5224,
+      "sha256": "c60d2aa2ab161da85058981d522e10bed565816f8c0653b2e822eb5080840867"
+    },
+    "tests/target/cyd_httpd_lifecycle_qemu/lifecycle.c": {
+      "bytes": 7012,
+      "sha256": "782b3437cb985f4690ad90737fee727e21c95e5a91fb863cd160678760165dcf"
+    },
+    "tools/codec_benchmark/run_output_dma_host.py": {
+      "bytes": 5788,
+      "sha256": "5e4141132d46f26ca0ab056b23524b30d72addd1ac3551f08dd6af2d8b76c145"
+    }
+  }
+}

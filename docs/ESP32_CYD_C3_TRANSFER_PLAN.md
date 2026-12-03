@@ -3,7 +3,21 @@
 Обновлено: 2026-12-03. Ветка: `codex/cyd-espressif-vorbis`.
 Worktree: `.worktree/esp32-cyd-c3-review`, исходная база `42bc7bd4`.
 
-Итоговый локальный production gate: **13/13 PASS (12 CYD + 1 C3)**.
+Текущий дополнительный этап — [полная остановка HTTPD и повторный запуск](CYD_HTTPD_LIFECYCLE.md)
+с активными WS/WSS. Новый внутренний `web_service_stop()` закрывает клиентов,
+дожидается async static owners, присоединяет SDK HTTPD и освобождает его ресурсы.
+Ошибки оставляют безопасное состояние для повторной остановки; boot ID при
+перезапуске сервера сохраняется. Публичный audio Stop не меняется.
+[Отдельные результаты и команды](../tests/results/cyd-httpd-lifecycle-20261203/README.md)
+относятся к новым исходникам и диагностическому continuous-DAC/RTC-off QEMU:
+**4/4 runtime-сценария PASS**, включая активные async static requests, отказ
+остановки с сохранением владельцев, повторный запуск и равенство ресурсов
+после завершения TCP cleanup. Clang: 53 units, 77 прежних warning occurrences,
+0 errors. Обнаруженное переполнение 4096-байтного стека диагностического owner
+исправлено использованием штатного network budget 6144 B; production budgets
+сохранены. Эти результаты не заменяют production cross-product ниже.
+
+Предыдущий локальный production gate: **13/13 PASS (12 CYD + 1 C3)**.
 [Проверенная итоговая матрица](../tests/results/cyd-production-final-20261203/README.md) связывает 12 CYD строк (vendor/custom FLAC × PDM/continuous/legacy × normal/RTC)
 и отдельный C3 baseline с фактическими compiler/image/root доказательствами.
 Фактические UTC-даты root image qualification: 2026-11-26, 2026-11-27, 2026-12-03.
@@ -11,7 +25,9 @@ Worktree: `.worktree/esp32-cyd-c3-review`, исходная база `42bc7bd4`.
 `20261126` в campaign name — постоянный идентификатор, не дата всех прогонов.
 
 Артефакты относятся к build checkout `d40fc753` и реализации `95672e8f`;
-последующие тестовые и документальные коммиты не меняют этот source epoch.
+последующие тестовые и документальные коммиты его не меняли. Новый этап
+HTTPD lifecycle меняет production source и имеет собственную квалификацию;
+эти 13 образов остаются доказательствами прежнего source epoch.
 Полный Clang normal/C3: 381 project units,
 23 SDK frontend checks,
 716 разобранных предупреждений, 0 ошибок.
@@ -26,9 +42,10 @@ Worktree: `.worktree/esp32-cyd-c3-review`, исходная база `42bc7bd4`.
 В синхронизированном blocked-producer случае требуются ровно 50 локальных
 `vTaskDelay(pdMS_TO_TICKS(10))`; суммарный запрос — `50 * pdMS_TO_TICKS(10)` ticks.
 Общий producer wait делает не более 50 таких ожиданий. Это не global 500 ms
-bound: whole-service Stop/SDK HTTPD join и его длительность остаются unclaimed.
-Публичный `/api/native/stop` останавливает аудио; новый public server-stop API
-этой регрессией не вводится.
+bound. Этот producer-only gate не проверял whole-service Stop/SDK HTTPD join;
+теперь для него есть отдельный этап выше. Общий deadline SDK join по-прежнему
+не заявляется. Публичный `/api/native/stop` останавливает аудио; публичный
+server-stop endpoint не вводится.
 
 Ранее сохранённый [трёхвыходный RTC-off TLS/HE-AAC/Close gate](../tests/results/cyd-ws-close-20261126/README.md)
 source `95672e8f` сохраняет 614400 точных PCM-кадров, WebUI после EOF,

@@ -1,0 +1,94 @@
+{
+  "negative_controls": {
+    "early_completion_release": {
+      "detected": true,
+      "expected_assertion": "completion-must-return-before-drain"
+    },
+    "extra_quiesce_poll": {
+      "detected": true,
+      "expected_assertion": "drain_polls==50"
+    },
+    "late_async_owner_pin": {
+      "detected": true,
+      "expected_assertion": "admitted-handler-must-drain"
+    },
+    "missing_admission_guard": {
+      "detected": true,
+      "expected_assertion": "web_static_handler(&r)==ESP_OK && r.status==404"
+    },
+    "missing_quiesce_close": {
+      "detected": true,
+      "expected_assertion": "web_static_quiesce()==ESP_OK"
+    },
+    "missing_wifi_activation": {
+      "detected": true,
+      "expected_assertion": "wifi_active && reboot_ready"
+    },
+    "missing_worker_guard": {
+      "detected": true,
+      "expected_assertion": "open_calls==opens"
+    },
+    "reopen_quiesced_admission": {
+      "detected": true,
+      "expected_assertion": "quiesced-startup-must-stay-closed"
+    },
+    "stop_drops_lifecycle_guard": {
+      "detected": true,
+      "expected_assertion": "web_service_stop()==ESP_ERR_INVALID_STATE"
+    },
+    "stop_relabels_boot": {
+      "detected": true,
+      "expected_assertion": "s_health_boot_id==boot"
+    },
+    "stop_releases_transport_before_join": {
+      "detected": true,
+      "expected_assertion": "!server_live"
+    },
+    "stop_retains_joined_handle": {
+      "detected": true,
+      "expected_assertion": "!s_httpd"
+    },
+    "stop_skips_graceful_close": {
+      "detected": true,
+      "expected_assertion": "close_calls"
+    },
+    "stop_skips_static_drain": {
+      "detected": true,
+      "expected_assertion": "quiesce_calls"
+    },
+    "wrong_network_settings_edit_route": {
+      "detected": true,
+      "expected_assertion": "route->handler==web_network_settings_edit_handler"
+    },
+    "wrong_wifi_edit_route": {
+      "detected": true,
+      "expected_assertion": "route->handler==web_wifi_edit_handler"
+    }
+  },
+  "page_tested": false,
+  "passed": true,
+  "physical_hardware": false,
+  "sanitizer": "ASan/UBSan for actual static C functions; startup C when startup_tested; Node DOM/socket/fetch seams only when page_tested",
+  "source_sha256": {
+    "idf/components/native_stream/include/json_buffer.h": "878cedfc75662a8a67e51e40ccf47f279b25ecbd428f74c0aadad3cf6492f183",
+    "idf/components/native_stream/include/json_string_span.h": "31c8f2bf53560ecc240a7e383df279d92d5b1da3210d084ce460d9ca25d35973",
+    "idf/components/native_wifi_store/include/native_wifi_public.h": "d70766490ef13378d9a85c644f6b37ddf5f8920caaba377e3f373b5d10fc8dc0",
+    "idf/esp32-cyd2usb-native/main/web_ota.h": "31eb71b6bd425311f17ceddba60c173666267cbfd2cf2ba689ebc302fdf1f409",
+    "idf/esp32-cyd2usb-native/main/web_pages.cpp": "34176d8adacd9c8d49caaff70eb985bc2e7ad41e9b9eb7af31291786c5baf86e",
+    "idf/esp32-cyd2usb-native/main/web_pages.h": "43329d2e883f1c2441f42d0fe0bf2556d7690f6fb68a396b3a57227daa578960",
+    "idf/esp32-cyd2usb-native/main/web_reboot.h": "281b0e908d5432589394564a31d9d030c43f2ab7ea9138be4e58eb84bb8748e9",
+    "idf/esp32-cyd2usb-native/main/web_service.c": "6d5bbb906408be1f4e9dd94e060f86a0d31838910e381bc27f4c704dc1cb15c4",
+    "idf/esp32-cyd2usb-native/main/web_static.c": "a6a7eef0a9a8e36c2d57befaac4fbd755633d0a65ef52ebcfdc972fae0767f43",
+    "idf/esp32-cyd2usb-native/main/web_static.h": "afdcc45a6bae97042ebf9a3359300133f55083202df3dc6b52cbafd286e21aee",
+    "idf/esp32-cyd2usb-native/main/web_time.h": "589ae0577cfd13f2eac4a72bb7b657f3415704307fe732476c68b6589412b612",
+    "idf/esp32-cyd2usb-native/main/web_upload.h": "c13fbe33f581520e2b92fd1cbbfe116d5e6f0036e77a2de9517300533b7df6b0",
+    "idf/esp32-cyd2usb-native/main/web_wifi.h": "5ddaa1855ebe13e35015f016947b09c79cf1341c872b01d5c041a4c115ef0bca",
+    "tests/cyd-native-page.test.js": "12f214dbb0048f752e78970011394e1f1e76687dc70a21888fd40789f1d2893c",
+    "tests/native/cyd_web_start_test.c": "a6962a9c7956e0f194d561f93ce9f5ee486d26dfe2d0c1d1dd46c14208276002",
+    "tests/native/cyd_web_static_test.c": "cd417e11834b4e01f878ae5398a94f5bfb9543699957e5c71d0d2477be8195a8",
+    "tests/run-cyd-lifecycle.py": "64e04a440cfc832e4534ecae5b4f0bda3079c10843da516ba61a5fee6f603598",
+    "tests/run-cyd-web-static.py": "6c1794046f619272b64bf45ba67f297413921def13496f67d80b3d02fd9aac83",
+    "tools/codec_benchmark/run_output_dma_host.py": "5e4141132d46f26ca0ab056b23524b30d72addd1ac3551f08dd6af2d8b76c145"
+  },
+  "startup_tested": true
+}
