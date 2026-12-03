@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOKEN = re.compile(r'/\*[\s\S]*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 DEFINITION = re.compile(
     r'(?m)^(?:[A-Za-z_]\w*(?:\([^()\n]*\))?[ \t\r\n*]+)+'
-    r'([A-Za-z_]\w*)\s*\([^;{}]*\)\s*\{')
+    r'([A-Za-z_]\w*)\s*\([^;{}]*\)\s*(?:noexcept\s*)?\{')
 
 
 def masked(source: str) -> str:
@@ -47,16 +47,46 @@ def functions(path: Path, root: Path) -> list[dict]:
 def inputs(root: Path) -> dict[str, str]:
     """Bind the audit to code, headers, disassembly, page and resource bytes."""
     paths = set()
-    for folder in ('app', 'resources', 'third_party/tjpgd', 'third_party/cjson',
+    for folder in ('app', 'codec', 'storage', 'resources', 'third_party/tjpgd', 'third_party/cjson', 'third_party/libjpeg-turbo',
                    'third_party/spleen', 'reference/assembly'):
         paths.update(p for p in (root/folder).rglob('*') if p.is_file())
     paths.update((root/'reference').glob('*.c'))
     paths.update((root.parent/'local_site/pages').glob('*.html'))
     paths.update(root/name for name in ('symbol-map.json', 'CMakeLists.txt', 'build.ps1',
                  'sdkconfig.defaults', 'partitions.csv', 'tools/prepare_resources.py',
-                 'tools/prepare_timezones.py', 'cmake/debug_logging.cmake'))
+                 'tools/prepare_timezones.py', 'tools/build_jpeg_library.py', 'tools/jpeg_cache_layout.py',
+                 'tools/jpeg_guard_layout.py', 'tools/jpeg_storage_layout.py',
+                 'tools/audit_correspondence.py', 'tools/organize_decompilation.py', 'cmake/debug_logging.cmake'))
+    paths.update(root/name for name in ('cmake/nvs_recovery.cmake', 'tools/patch_nvs_page.py',
+                 'tools/verify_nvs_recovery.py', 'tools/reverse/nvs_record_linkage.py',
+                 'tools/reverse/factory_nvs.py', 'tools/reverse/runtime_call_gaps.py',
+                 'tools/audit_factory_xrefs.py', 'tools/reverse/nothrow_linkage.py',
+                 'tools/reverse/elf_archive.py', 'tools/reverse/rv32_link_match.py'))
+    paths.update(root/name for name in ('tools/prepare_nvs_component.py', 'tools/nvs_component_sources.json',
+                 'tools/verify_nvs_storage.py', 'tools/reverse/nvs_storage_linkage.py'))
+    paths.update(root/name for name in ('tools/verify_wifi_keep_alive.py', 'tools/reverse/timer_event11_match.py'))
+    paths.update(root/name for name in ('tools/verify_wifi_bss.py', 'tools/reverse/bss_assoc.py',
+                                       'tools/reverse/wifi_producers.py'))
     return {p.relative_to(root.parent).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(paths)}
+
+
+def reconstruction_targets(row: dict) -> dict:
+    """Derive navigation from reviewed function links, never a category guess."""
+    targets = list(row['native'])
+    modules = sorted({target.split('#', 1)[0] for target in targets})
+    return dict(native_module=' + '.join(modules) if modules else 'ESP-IDF / libc (not ported)',
+                native_targets=targets)
+
+
+def check_navigation(symbols: dict, manifest: dict) -> None:
+    """Reject stale file summaries even when the function inventory is valid."""
+    reviewed = {row['address']: row for row in manifest['factory']}
+    for key in ('native_module', 'native_targets'):
+        for symbol in symbols['functions']:
+            expected = reconstruction_targets(reviewed[symbol['address']])
+            if symbol.get(key) != expected[key]:
+                raise ValueError('Stale reconstruction navigation: '+symbol['address']+' '+key)
 
 
 def audit(root: Path, manifest: dict) -> dict:
@@ -84,6 +114,8 @@ def audit(root: Path, manifest: dict) -> dict:
     if set(reference_rows) != set(exported):
         raise ValueError('Reference definitions differ from symbol-map.json')
     files = sorted((root/'app').rglob('*.c'))
+    files += sorted((root/'app').rglob('*.cpp'))
+    files += sorted((root/'codec').glob('*.c')) + sorted((root/'storage').glob('*.c'))
     files += [root/'third_party/tjpgd/tjpgd.c', root/'third_party/cjson/cJSON.c']
     indexed = [row for path in files for row in functions(path, root)]
     by_symbol = {row['symbol']: row for row in indexed}
@@ -130,6 +162,7 @@ def audit(root: Path, manifest: dict) -> dict:
     reference = '\n'.join(path.read_text(encoding='utf-8') for path in sorted((root/'reference').glob('*.c')))
     missing_calls = sorted(set('0x'+a for a in re.findall(r'\bFUN_ram_([0-9a-f]{8})\s*\(', reference))-
                            set(exported))
+    check_navigation(symbols, manifest)
     return dict(schema=1, passed=True, semantic_equivalence_proved=False,
                 factory_export_functions=len(original), factory_dispositions=dict(Counter(r['status'] for r in original)),
                 native_source_functions=len(indexed), native_app_functions=sum(r['symbol'].startswith('app/') for r in indexed),

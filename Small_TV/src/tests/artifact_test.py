@@ -99,24 +99,79 @@ class ArtifactTests(unittest.TestCase):
         report = json.loads((ROOT / '.build/small-tv-esp32c2/native-tests/report.json').read_text())
         self.assertTrue(report['passed'])
         routes = {(row['method'], row['uri']): row for row in report['routes']}
-        self.assertEqual(len(routes), 40)
+        self.assertEqual(len(routes), 42)
         with (ROOT / 'Small_TV/analysis/security/registered-routes.tsv').open() as file:
             original = {({'1': 'GET', '3': 'POST'}[row['method']], row['uri'])
                         for row in csv.DictReader(file, delimiter='\t')}
         self.assertEqual(len(original), 34)
         aliases = {('GET', uri) for uri in ('/setup', '/setup.html', '/settings', '/settings.html', '/photo.html', '/advanced')}
-        self.assertEqual(set(routes), original | aliases)
+        policy = {('GET', '/get_jpeg_write_limit'), ('POST', '/set_jpeg_write_limit')}
+        self.assertEqual(set(routes), original | aliases | policy)
         for key, row in routes.items():
             self.assertGreater(row['successes'], 0, key)
             if key[0] == 'POST' and key[1] != '/restart':
                 self.assertGreater(row['errors'], 0, key)
 
+    def test_nvs_component_overlay(self):
+        """Keep the new private-header correction tied to the actual archived app/ELF."""
+        manifest = json.loads((ARCHIVE / 'manifest.json').read_bytes())
+        linked = json.loads((ARCHIVE / 'nvs-storage-linkage.json').read_bytes())
+        overlay = json.loads((ARCHIVE / 'nvs-storage-overlay.json').read_bytes())
+        self.assertTrue(linked['passed'])
+        self.assertEqual(linked['app_sha256'], sha((ARCHIVE / 'app.bin').read_bytes()))
+        self.assertEqual(linked['elf_sha256'], manifest['elf_sha256'])
+        self.assertEqual(linked['overlay'], overlay)
+        self.assertEqual(linked['local_translation_units'], 17)
+        self.assertTrue(linked['complete_direct_init_read_closure'])
+        self.assertFalse(linked['semantic_tests_executed'])
+        self.assertFalse(overlay['shared_sdk_modified'])
+        self.assertEqual(overlay['source_manifest_sha256'], sha((PROJECT / 'tools/nvs_component_sources.json').read_bytes()))
+        for name, digest in overlay['fragments'].items():
+            self.assertEqual(digest, sha((PROJECT / 'storage/nvs' / name).read_bytes()))
+
+    def test_keep_alive_range_linkage(self):
+        """Require the archived app's actual redirect and all four checked SDK callers."""
+        manifest = json.loads((ARCHIVE / 'manifest.json').read_bytes())
+        linked = json.loads((ARCHIVE / 'wifi-keep-alive-linkage.json').read_bytes())
+        self.assertTrue(linked['passed'])
+        self.assertEqual(linked['app_sha256'], sha((ARCHIVE / 'app.bin').read_bytes()))
+        self.assertEqual(linked['elf_sha256'], manifest['elf_sha256'])
+        self.assertEqual(linked['replacement']['address'], linked['sdk_alias']['address'])
+        self.assertEqual(len(linked['sdk_references']), 4)
+        self.assertEqual({row['name'] for row in linked['callers']}, {
+            'cnx_sta_pm.part.0', 'pm_tx_data_done_process',
+            'pm_tx_null_data_done_process', 'pm_keep_alive_timeout_process'})
+        self.assertEqual({row['name'] for row in linked['backends']}, {
+            'ets_timer_arm', 'ets_timer_arm_us', 'ets_timer_disarm'})
+        self.assertFalse(linked['full_runtime_lifecycle_proved'])
+
+    def test_wifi_bss_guard(self):
+        manifest = json.loads((ARCHIVE / 'manifest.json').read_text())
+        data = (ARCHIVE / 'wifi-bss-linkage.json').read_bytes()
+        linked = json.loads(data)
+        self.assertTrue(linked['passed'])
+        self.assertEqual(linked['app_sha256'], sha((ARCHIVE / 'app.bin').read_bytes()))
+        self.assertEqual(linked['elf_sha256'], manifest['elf_sha256'])
+        self.assertEqual(sha(data), manifest['bss_linkage_sha256'])
+        self.assertEqual(len(linked['sdk_references']), 1)
+        self.assertEqual(linked['sdk_references'][0]['section'], '.text.sta_recv_assoc')
+        rows = {row['name']: row for row in linked['layout']['functions']}
+        target = int(rows['ieee80211_set_bss_max_idle_period']['start'], 0)
+        calls = [b for b in rows['sta_recv_assoc']['symbol_bindings']
+                 if b['name'] == 'ieee80211_set_bss_max_idle_period']
+        self.assertEqual([b['address'] for b in calls], [target])
+        self.assertFalse(linked['whole_image_completeness_proved'])
+
 
 def main():
     """Write a fresh result on success and fail the caller on any integrity mismatch."""
+    global RESOURCES
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--resources', type=Path, default=RESOURCES,
+                        help='Resources from the exact isolated production build being tested')
     args = parser.parse_args()
+    RESOURCES = args.resources
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(ArtifactTests))
     manifest = json.loads((ARCHIVE / 'manifest.json').read_text())
     args.output.parent.mkdir(parents=True, exist_ok=True)

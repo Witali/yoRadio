@@ -3407,3 +3407,2368 @@ active selector H10/CYD инезакоммиченные C3/ESP8266 сохран
 H10/CYD не прерывались. Пользовательские изменения root совпадают с начальным
 inventory. Код и firmware не менялись; тесты повторно не запускались.
 Подробности: Small_TV/WORKTREE_INTEGRATION_20261020.md и машинный отчёт.
+
+## 2026-10-20 — план следующего этапа
+
+По запросу пользователя сохранён IMPROVEMENT_PLAN.md с порядком и критериями:
+CITY-REINIT → JPEG/NOR integration → AP lifecycle → hardware → full-image audit
+→ приёмка окончательной версии. Работа в отдельной small-tv-improvement-plan;
+активный H10 B50D/source/SDK/snapshot не меняются. Первое исправление — город
+и команда переинициализации темы, согласованно опубликованные под mutex.
+
+## 2026-10-20 — CITY-REINIT исправлен
+
+Ассемблер0x4200f3cc очищает theme-init latch0x3fcc39e9. Новый settings_update_city
+публикует только city/country и transient theme revision под одним mutex, не
+откатывая более свежие theme/brightness/photo settings из раннего HTTP snapshot.
+Одинаковые команды перерисовывают тему без лишних flash commits. Общий helper
+debounce заменяет повторяющиеся generation/dirty/deadline операции без изменения
+правил остальных настроек. Маркеры FIXED_RECONSTRUCTION и комментарии добавлены.
+
+На pre-fix51cd native city assertion падает. После исправления 5806native,
+10correspondence controls, 6artifact checks pass. Четыре реальные QEMU темы:
+8city commands, init/complete output pass. Отдельные photo-city и прежняя
+photo-theme: original blank bug наблюдён; native full frame57600pixels exact,
+0different. Network-only:15HTTP cases/AP/STA, безLCD. Cold LCD-only:2factory+
+2native processes, exact setup frame, без сетевого readiness criterion.
+Все15финальных VM завершены owners; failed harness attempts также сохранены
+и очищены отдельно. Inputs unchanged. Старый H10/SDK/snapshot не менялись.
+
+App3e030c1c...,1170432bytes/free365568, ELF54293e97..., DEBUGoff/TJpgd;
+архив в firmware/development/small-tv-esp32c2-reconstructed. Proof94raw:
+qemu/parity/city-reinit-validation-20261020.json. Полный suite/24h/physical для
+этой app не выполнялись. Подробности tests/CITY_REINIT.md; план обновлён.
+Следующий этап — NOR-aware JPEG scratch/cache и безопасная metadata publication.
+
+## 2026-10-20 — базовый NOR слой для JPEG
+
+Активная цель: выполнить весь IMPROVEMENT_PLAN, не ограничивая её одним JPEG
+стендом. Завершён следующий самостоятельный checkpoint, не весь пункт2:
+storage/jpeg_nor.c/.h — reusable portable core с trusted extent allowlist,
+overflow/alias/bounds checks, одним sector cache4096, sparse logical I/O, RMW,
+erase/program verification, explicit sync/abort и poisoned failure state.
+Данные не считаются атомарными: следующий metadata слой должен invalidate cache
+до записи и publish только после полного успешного flush/hash verification.
+
+MSVC /W4 /WX:3000random operations при128/256page geometry,83partial I/O/silent
+erase/program failures с reopen и сверкой protected bytes всего4MiB,7реальных
+layout stores pass.6скомпилированных mutants runtime-rejected. Первый allowlist
+mutant escaped: corpus не проверял final allowed boundary. FIXED_TEST добавил
+эту границу/полностью чужой final range; прежний report/exe/source сохранены.
+Текущий core уже правильно отвергал этот случай, production bug не объявлялся.
+
+Настоящий GCC15.2 RV32IMC/ilp32: code1848,static writable0,handle4352 включая
+cache4096; max single stack frame304. Первичный запуск compiler в sandbox
+не прошёл Windows loader; тот же tool вне sandbox собрался без source changes.
+Это object/ABI compile measurement, не execution/whole firmware memory proof.
+Proof78raw: qemu/parity/jpeg-nor-core-validation-20261020.json.6artifact checks
+подтвердили unchanged app3E03; physical flash/SDK/H10/QEMU не менялись.
+Далее ownership guard, atomic metadata/cold recovery, ESP-IDF transport/budgets,
+shared scratch subfiles и реальная libjpeg integration. Остальные пункты плана
+и full/24h/hardware acceptance остаются открытыми.
+
+## 2026-10-20 — portable ownership guard для JPEG flash
+
+После status-only turn план/чистая рабочая копия revalidated; выполнен следующий
+самостоятельный checkpoint, не вся production integration. Новый readonly
+storage/jpeg_guard проверяет точную ALL-partition map/geometry, classified
+sector ownership и streaming SHA27immutable payloads. Новая crypto implementation
+не добавляется: provider API, host BCrypt, future ESP-IDF mbedTLS adapter.
+
+При review найден недостаток payload-only identity: прежние hashes могут
+сохраниться при новом использовании свободных хвостов. Поэтому tools/
+jpeg_guard_layout создаёт matching const descriptors и отдельный stamped native
+assets copy. Canonical ownership ID включает resources/map/allocation. Stamp64
+на0x28f720 находится внутри уже protected final-sector padding анимации; spare
+8KiB не расходуется, все photo/resource payloads сохранены. Legacy/unmarked или
+чужой stamp запрещает authorization. Pipeline никогда не перезаписывает занятое
+padding/исходные images. Runtime guard не модифицирует flash и не принимает
+whole-assets hash после user uploads. Это mismatch guard, не authentication.
+
+MSVC /W4 /WX:49invalid layout,84resource/stamp corruptions,3050read faults
+(2954partial callback ordinals+96silent corruptions),3010SHA callback failures
+pass; cleanup/readonly invariants проверены. Generator12rejects/12controls,
+включая changed layout со старыми27payloads.10compiled mutants runtime-rejected.
+Ранний generator test ошибочно считал icon hashes уникальными; FIXED_TEST
+проверяет кратность, прежние failed log/source сохранены. Guard bug не было.
+
+GCC15.2 RV32IMC/ilp32:core1150code/static writable0,generated const1448,
+maxsingleframe320+caller96 (не whole call-chain stack); успешная проверка
+752121bytes/2954read calls. Только ET_REL/ABI compile, не RV32 execution.
+Proof85raw: qemu/parity/jpeg-ownership-guard-validation-20261020.json.
+6artifact checks:app3E03/TJpgd и archive неизменны.6oldH10 original process
+identities подтверждены readonlyCIM; SDK/QMP/RSP/snapshots/physical flash не
+менялись, новыхVM нет. Working log/plan/audit обновлены.
+
+Далее atomic metadata invalidation/publication/cold recovery, затем полный
+ESP-IDF partition enumeration/SHA/authorization adapter, matching stamped
+assets build с сохранением user photos/settings, budgets/shared subfiles и
+libjpeg bridge. Guard/NOR пока не включены в CMake, production capabilities
+не выдаются. Полная цель и остальные network/hardware/audit/final gates открыты.
+
+## 2026-10-20 — atomic JPEG cache journal и cold recovery
+
+Previous goal turn — progress:78e817f21; текущие branch/чистота/план перепроверены.
+Новый portable storage/jpeg_journal.c/.h: два4096byte banks snapshot всех5entries,
+explicit LE/CRC/commit page, layout/codec/source/frame identities. Durable invalid
+до in-place frame/source writes; publish вызывает mandatory flush/physical SHA
+до первого metadata erase. Другой bank сохраняет last confirmed head. При I/O/
+read-back failure handle poisoned; abort/cancel без записи. Повторный begin для
+durably invalid entry не стирает flash ещё раз.
+
+Cold open выбирает newest structural snapshot даже при foreign IDs и не
+возвращает старый matching cache. Equal sequences fail closed; MAX counter не
+wrap. Отдельно закрыт опасный fallback: повреждённый newest invalid record после
+частичной перезаписи frame может вернуть older ready metadata. Поэтому каждый
+lookup требует full physical frame SHA; lookup error не очищает только RAM flag
+и не позволяет следующему begin пропустить durable invalidation.
+
+MSVC /O2 /W4 /WX: actual NOR core и реальная planner mapping, synthetic full
+frames5×115200bytes.4270/2410callbacks на update при128/256pages;5fault modes
+на каждый ordinal =33400cases. Partial error, silent partial/corrupt read и
+hard cuts до/в середине/после операции. СвежаяRAM после каждого cut; ready всегда
+равен целому old/newframe, остальные4frames и protected flash не меняются.
+769metadata corruptions(512body/256footer bytes+explicit dangerous fallback),
+6boot-read failures,14state/argument/foreign/sequence rejects pass.12compiled
+mutants runtime-rejected в quick state/corruption mode; full fault gate отдельный.
+Independent Python struct/zlib/hashlib parser проверил4реальных snapshots и все
+source/pixel hashes.3.17billion internal assertions не являются coverage claim.
+
+При RV32 compile оптимизирован open: удалить expected footer copy256bytes,
+проверить fields/padding непосредственно. Open frame704→448; тот же full33400
+gate и12mutants заново pass. GCC15.2 RV32IMC/ilp32 ET_REL:code2976,const24,
+writable0,handle1032(включаетbody512),maxsingleframe448. Caller/callback/NOR/
+IRQ/task stack и physical timing не измерены. Precompact source SHA связан с
+старым report; outputs/ABI/source pins сохранены в118raw proof:
+qemu/parity/jpeg-cache-journal-validation-20261020.json.
+
+App3E03/TJpgd archive unchanged,6artifact checks pass;6original oldH10 owners
+readonly-confirmed. Physical flash/QEMU/SDK/snapshot не менялись; новыхVM нет.
+Journal пока не в CMake и не связан с upload. Он не решает atomic source JPEG
+replacement сам по себе. Следом authorized ESP-IDF/SHA transport и budgets,
+shared scratch subfiles, actual source/cache workflow и matching stamped assets
+build, затем real codec/final tests. Полная цель IMPROVEMENT_PLAN остаётся открыта.
+
+## 2026-10-20 — guarded ESP-IDF transport и исполнение target probe
+
+Previous goal turn — progress:93ac71929; чистая branch/активная цель/план сверены.
+Новые storage/jpeg_transport.c/.h и jpeg_espidf.c/.h: shared physical calls/bytes/
+erase/time budgets для всех ports, preflight ranges/readonly/alias/overflow,
+epochs/revocation после ошибок и authorization attempt. Перед/после synchronous
+I/O deadline; отдельный check для RAM/codec rows. Нельзя отменить уже выполняемый
+SPI callback; owner abort/reopen cached NOR/journal после fail и drop borrowers
+перед reuse port memory. Создание нового port не обнуляет общий budget.
+
+Проверены реальные pinned SDK APIs, а не придуманный shim. get_physical_size
+отличается от image get_size; обе ёмкости сверены. SDK iterator теряет unknown
+raw flags, поэтому discovery читает whole3KiB raw table, SDK MD5/canonical tail,
+полные flags +ALL SDK partitions/chip/known flags/erase size. Discovery read/call/
+time вычтены из startup limits. SHA public PSA setup/update/finish/abort, timer
+monotonic esp_timer, без software delays. SDK tracked tree clean, mbedTLSce3f348…
+при SDK9a97f6…; core/backend код не меняет SDK/H10.
+
+31host cases MSVC /O2 /W4 /WX: реальные resource hashes BCrypt, fake clock и
+independent raw counters. Quota sharing даже при создании второго port после
+I/O; readonly writes внутри valid scope; pre/post/final-hash deadlines, I/O
+faults, epochs, revoke, ranges/alias/clock bounds.14compiled mutants runtime-
+rejected. Host counters не объявляются coverage percentage/hardware endurance.
+
+Standalone ESP-IDF probe впервые связывает и исполняет NOR/guard/transport/PSA
+на RV32 QEMU. Final app6cb29771…,135504bytes/ELF pinned, archive в firmware/
+development/small-tv-storage-probe. Build captures19source/generated hashes
+BEFORE compilation, verifies after, deterministic source JSON; прежняя successful
+probe494ac7…/ELF сохранена в raw. Первая CMake include попытка имела Windows
+escape error; FIXED_TEST нормализует path. Две harness pre-launch ошибки
+(network=none, missing firmware argument) исправлены/сохранены с original scripts.
+Они не дошли до создания VM и не являются firmware failures.
+
+Final target gate:4variants/5actual processes. Matching writes cross-sector and
+0→1RMW:157callbacks/53314read/1024program bytes/1erase, exact4MiB comparison
+only35expected changed bytes. Process quit/disk flush +fresh emulator reads
+persistent bytes,0program/erase. Unmarked, valid-MD5 unknownflags0x80 и extra
+partition в scratch отвергнуты без изменения flash. Каждый owner завершён по
+своим QMP name/process handle; earlier10successful processes также stopped.
+Frozen47files checked unchanged; no RSP/guest memory/PC patches, network/LCD
+criteria отсутствуют. OldH10 six original process identities readonly-confirmed.
+
+Exact target flag replay:transport2324code/frame240, ESPbinding1448/frame416,
+writable0; executed globals storage536, ports152, NORhandles4352. Это не whole
+heap/task stack или flash delta полной UI+libjpeg.155raw proof:
+qemu/parity/jpeg-transport-validation-20261020.json. Main app3E03/TJpgd unchanged,
+6artifact checks pass. Plan/notes/audit updated; весь IMPROVEMENT_PLAN активен.
+Далее shared scratch subfiles без4KiB rounding per-array, actual libjpeg NOR
+matrix/traffic/bounds, actual upload/source/journal/build integration и final gates.
+
+## 2026-10-20 — shared scratch и actual libjpeg/NOR qualification
+
+Продолжен пункт2 IMPROVEMENT_PLAN, вся цель остаётся активной. Предыдущий turn
+ответил на вопрос о плане без нового implementation checkpoint; продолжение
+прочитало текущие build.json/logs и перешло к проверке готовых reference-v2 и
+nor-v2, не перезапуская сборки из-за утраченного observation/session output.
+
+Добавлен storage/jpeg_scratch.c/.h:16byte-granular subfiles над ONE NOR/cache,
+без padding каждого файла. Four115200arrays fit exactly460800. First-fit/whole
+request bounds, initialized prefix, no writable gaps/unwritten reads, monotonically
+increasing by-value tokens over close/abort/reopen; overflow fails closed.
+Mandatory checkpoint даже при dirty RAM hit; ошибка poison всего job,
+cleanup/abort без I/O и flush временных данных. Heap/global writable0.
+Pinned actual jmemmgr first_undef_row contract проверен настоящими codec traces.
+
+Тронутый host probe разделён по назначению: общий capped pool allocator,
+независимый stdio backing oracle, NOR bridge и strict physical model.
+Модель проверяет page/1→0/erase, whole outside-scratch canaries, не откатывает
+partial writes и сохраняет physical bytes между двумя decode на одном object.
+Её8MiB host arrays не объявляются памятью ESP32-C2. Library patches/production
+UI app3E03/TJpgd, existing targetprobe6cb29771… и SDK не менялись.
+
+Native final16432assertions/5000random operations(128/256page),134partial
+error/silent cases, fragmentation/stale tokens/deadline and exhausted ID space;
+13compiled unsafe mutants runtime-rejected. FIXED_TEST: ID exhaustion terminal,
+поэтому тест выполняется последним; original failed source/log сохранены.
+First NOR build failed missing common hook include; CMake own include добавлен,
+failed original CMake/log и финальные успешные source-pinned builds сохранены.
+
+Actual libjpeg/NOR:25resources/924lossless/16invalid/4optional/18budget;
+38912table entries,48non-flat12-bit/12truncated;18Pillow independent pixels pass.
+1227logical fault recoveries,36truncated и12format transitions pass.
+Pillow отсутствовал в SDK Python: использован готовый bundled Python/Pillow,
+SDK packages не менялись. Ошибка первого запуска сохранена. Artifact script
+сначала вызван без required --output; correct invocation6checks pass, отдельные
+correspondence10controls pass. Ошибочные CLI не являются failed firmware runs.
+
+2238real partial physical errors с I/O return error: all2010small callbacks,
+4full-size fixtures по57sampled calls. First abort closes everyfile, recovery
+sameJPEGobject/retained permanent pools/partial physical NOR имеет exactpixels,
+final library pool0. Arbitrary silent read corruption без per-block hash не
+обещается detect. Separate NOR tests verify silent program/erase readback.
+Rich240×240CMYK12:460800scratch,16850432read/3780608program bytes/923erase calls.
+Это конкретная модель, не universal limits/timing/hardware endurance. Integration
+должна сохранять RGB565 cache и не повторять такой decode при каждом показе.
+
+RV32IMC/ILP32 object1240code,576handle/24token/32region, maxindividualframe48;
+не target execution/final link/whole heap/stack. Raw proof и exact hashes:
+qemu/parity/jpeg-scratch-validation-20261020.json. SDK tracked clean; six oldH10
+original process identities readonly-confirmed. Их ВМ/QMP/RSP/source не трогались.
+Следом expanded sampling/capacity (460800 всё ещё only fixtures), production
+budgets, actual source/upload journal+hash/cache workflow и matching assets
+deployment, затем native codec link/HTTP/LCD/full/24h/hardware acceptance.
+
+Во время checkpoint пользователь уточнил политику невозможных входов: отказ с
+правильной причиной или preflight rejection до decode. Сохранено в плане/notes:
+unsupported, invalid/truncated, RAM/scratch limit и I/O не смешивать; required/
+available для resource limit, без публикации partial cache. Это следующий
+контракт интеграции; текущий checkpoint не объявляет его уже реализованным в UI.
+
+## 2026-10-20 — сокращение JPEG NOR traffic без потери коэффициентов
+
+Предыдущий goal turn — progress: focused commit1261d1444. Продолжение прочитало
+clean worktree и native/параметры jmemmgr. Планировался error/resource preflight;
+пользователь спросил, можно ли уменьшить объём записей. Выполнена эта оптимизация,
+preflight остаётся следующим шагом, весь IMPROVEMENT_PLAN активен.
+
+Новый отдельный codec/jpeg_coefficients converter: DC complement two's-complement,
+AC complement sign/magnitude, INT16_MIN через reserved negative-zero. All65536values
+обратимы, включая invalid intermediate data. Correct successive DC/AC refinements
+программируют1→0; DC нельзя трактовать как AC.256byte conversion buffer, прежние
+4KiB cache и scratch capacity. Selected pinned direct progressive non-quantized
+JBLOCK path; другие backings raw. Host environment0/1 для same-executable A/B.
+
+Initial pack-only prototype улучшил richCMYK12 program3780608→3041536/erase923→225.
+Найдены лишние первые RMW при восстановлении uninitialized old bytes. Final
+15byte bitmap готовит каждый113sector лишь раз/job с logicalFF через тот же
+cache/buffer; соседние valid bytes потом не очищаются. Reset bitmap после abort,
+physical flash сохраняется. Checkpoints/I/O failures распространяются; actual
+short transfers затрагивают partial data. Final program2582784(-31.68%), erase113
+(-87.76%), read16850432→13532672/calls61729→49114; pool42275/scratch460800 те же.
+Flat tradeoff честно измерен: CMYK program460800→2048, erase0→113. Это не universal
+wear/timing improvement, whole RAM или включение нового codec в UI.
+
+Native19726488assertions/4194304value-position cases/983040independent refinement
+steps pass;7pure mutants+4compiled integration mutants caught by exact pixels or
+repeated erase in first/reused job.18traffic cases(14rich/4flat), 25resources/
+924lossless/16invalid/4optional/18budget,38912tables/48rich12bit/12truncated и
+18Pillow independent images pass.1227logical errors/36damaged recoveries/12format
+transitions;1573physical partial errors(all1345small,4full-size по57sampled) pass,
+same object/partial flash/exact recovery pixels, no leaked stores/pool. Silent
+arbitrary read corruption не заявляется. RV32converter234code/static0/frame0,
+не target runtime или full app link. Intermediate versions сохранены отдельно.
+
+6artifact/10map controls pass. Main3E03/TJpgd/probe6cb unchanged. SDK tracked clean,
+frozen47files и6oldH10 original owners readonly-verified, no QMP/RSP/device actions.
+Proof qemu/parity/jpeg-coefficients-validation-20261020.json. Далее precise
+unsupported/invalid/resource/I/O errors и preflight с required/available, expanded
+sampling/capacity, actual native upload/source/journal/cache/codec integration
+и target link/heap/stack/time/HTTP/LCD/full/24h/hardware. Не объявлять цель закрытой.
+
+## 2026-10-20 — portable decoder API, resource preflight и точные отказы
+
+Предыдущий turn — progress, focused commit44f106cb5. Clean worktree проверен;
+продолжена полная цель IMPROVEMENT_PLAN. Вместо дальнейшего изменения CLI
+probe перенесён настоящий decoder binding в codec/jpeg_decoder.c/.h и jpeg_memory.c,
+private header отдельно. Input/read/check и provisional RGB565 row callbacks,
+per-instance capped allocator/backing; без network/LCD/ESP-IDF I/O. Existing
+RGB565 converter переиспользуется. Никаких mutable globals в binding.
+
+Actual virtual-array requests wrapped: padded rows/columns, sample precision и
+JBLOCK size. Min-window policy такая же, как qualified jmemsys. Whole sum проверяется
+в realize до любого backing open. При460799 вместо460800 точные required/available,
+opened/read/write/rows0. Legal noninterleaved4x4 CMYK на самом деле требует524288;
+при460800 отказ до backing. Positive rare-sampling oracle повышал host limits до
+262144pool/1MiBbacking; это не native fit и не исключение форматов ради зелёных тестов.
+
+Раздельные unsupported/invalid/truncated/dimensions/pool/allocation/backing/input/
+output/cancel/time/quota reasons; cause library enum/detail/value и callback code
+сохраняются отдельно. Allocation retry может успешно восстановиться; final fatal
+классифицируется по последнему отказу, pool cap не выдаётся за неизвестный free heap.
+Огромный declared dimension не помечается corrupt из-за internalIJG limit65500;
+height0/DNL отличается от invalid width0. Неприменимый msg_parm не становится
+параметром ошибки. Provisional rows нельзя publish до OK; настоящий HTTP/journal
+workflow здесь ещё не интегрирован, это остаётся отдельной обязательной работой.
+
+Mutable setjmp state/rows/source и16backing handles в owner context. Abort/reuse
+сохраняет успешно созданный JPEG object; recreate только после failed creation.
+Pre/post callback checkpoints. Post-open deadline может прервать библиотеку до
+b_s_open=true; после её abort loop explicit cleanup закрывает orphan без обращения
+к освобождённому owner/flush. Ошибка close тоже не превращает decode в успех.
+
+Final host contract:63positive RGB565 cases/7limits/10negative/1197callback failures
+и12format transitions. Все2–16lossless precisions, gray/RGB/CMYK/YCCK8/12,
+arithmetic8, fullCMYK12,411/440/410/4x4. Exact upstream samples +independent Python
+RGB565 arithmetic. Actual partial stdio transfers, same-object recovery после
+creation, no open handles/final requested heap0.6compiled unsafe mutants runtime-
+rejected, в том числе пропуск complete preflight, неверный размер, ложные bad-JPEG
+причины, stale job и post-open orphan leak. Compiler/loader errors/crashes не
+засчитываются как caught mutants.
+
+Generator first compile обнаружил J12SAMPROW signedness; исправлен настоящий
+J12SAMPLE, original source/log сохранены. Strict C11/RV32 first build обнаружил
+ненужный private jinclude/setenv dependency и misleading indentation. Подключены
+только нужные standard/private ABI headers, formatting исправлен без suppressions.
+Host build freeze включает private/generated JPEG headers ДО compilation.
+Финальные source hashes отдельно от всех промежуточных успешных/failed stages.
+
+Host context5232, fullCMYK12pool42275:47507requested allocator bytes, не actual
+malloc metadata/stdio/whole RAM. RV32 context4984, decoder2384code+311rodata,
+memory1870code/color586code; binding writable static0. Largest individual binding
+frame144/color96, не complete library/task stack. Real relocatable RV32 link
+148672code+120581rodata, JPEG symbols resolved; libc/libgcc/SDK/startup ещё external.
+Это не bootable firmware/target execution/final UI app delta или memory/time fit.
+
+Proof qemu/parity/jpeg-decoder-validation-20261020.json.6artifact/10map controls
+pass. Main app3E03/TJpgd и transport probe6cb не менялись. SDK tracked clean,
+frozen47files и6oldH10 original owners readonly checked; no QMP/RSP/physical board.
+Далее portable actual NOR/packed backend для нового API, target probe/runtime,
+source/upload/journal/physical hash/RGB565 cache/matching assets/native UI workflow,
+total heap/task stack/time/HTTP/LCD/network/full/24h/hardware. Вся цель активна.
+
+## 2026-10-20 — actual NOR backing нового API и C2 target execution
+
+Продолжена цель IMPROVEMENT_PLAN послеccb29b1db. Добавлен отдельный
+codec/jpeg_backing: соединение portable decoder с existing scratch/NOR и
+coefficient converter, без повторения storage core или знания LCD/network.
+Caller-owned bitmap подготавливает каждый temporary logical sector один раз;
+сохраняются initialized соседние files и physical padding. Raw byte sample files
+не конвертируются; homogeneous mode обязателен. Prefix/bounds/alignment/alias/wrap
+проверяются до first-use clearing. Monotonic handles и constant borrowed capacity
+переживают job reuse. Close/abort не flush и не зависят от expired budget.
+
+Обнаружено при связи с transport: неуспешный callback может означать глобальный
+time/quota stop. Добавлен общий decoder helper: сохранить callback code, опросить
+owner, затем лишь при отсутствии более точной причины вернуть generic I/O.
+Inactive transport.check возвращает STATE, поэтому target owner сохраняет
+первопричину из transport.last_error. После cleanup decoder diagnostic сохраняется;
+last_error адаптера отражает последнюю операцию, включая successful close.
+
+Final native unit15273assertions/134partial+silent physical faults. Четыре полных
+arrays/refinement и interleaved boundary paths, raw bytes, stale IDs, stopped RAM
+и stopped first-use sector, invalid descriptors до I/O.6compiled mutants runtime
+rejected. First RAM-checkpoint mutant survived because underlying scratch also
+checked already-cached reads; добавлен действительно отсутствовавший first-use
+dirty-sector cancellation test. Exact earlier unit source/log сохранены.
+
+Новый API реально связан с adapter/NOR в host driver:61exact RGB565 positives,
+7resource refusals,10negative,12format transitions,827physical failures/recoveries
+и48time/quota/cancel stops. Every small-image physical operation faulted; full
+image boundary/middle/last cases separately. Physical partial bytes сохраняются,
+тот же decoder object восстанавливается; все handles closed/final requested heap0,
+outside-scratch canaries всей4MiB не меняются. Global stop model сначала проверял
+logical вызовы, а не каждую physical callback; стенд исправлен на реальные pre/post
+checks, теперь calls не превышают ordinal. Это исправление тестового transport.
+
+Уточнены реальные отказы4x4:8bit524288/460800backing,12bit70760/65536pool раньше
+backing preflight. При повышении только host pool оба дают524288backing requirement.
+Никаких opens/physical calls во всех refusals. Первые ошибочные test expectations
+сохранены, library errors не замаскированы ради зелёного результата. Existing stdio
+contract63positive/7limits/10negative/1197faults/12transitions pass после cause fix.
+
+Standalone ESP-IDF C2 probe связан полностью, retained libjpeg+actual decoder,
+scratch/NOR/guard/transport/espidf/PSA/RGB565. Probe app0f637039a537b0eca0f2bb5761c6e939d190489bc91823fee9c4c7e09aa45ad8,
+506784bytes; ELF040300f81e15639d4c17abfa53bfff5969833522d5bb57ed83665746013863a5,
+source15ab27cd82bf74f3b4281b8ce2d9da20809c0639338272f8ec49ddcda4573306.
+Matching stamped assets/bootloader/partitions/config/manifest/licences сохранены
+в firmware/development/small-tv-jpeg-decoder-probe. Старый storage probe6CB2 и
+UI3E03/TJpgd неизменны. Fixture source — linked const synthetic JPEG; backing —
+actual esp_flash SDK APIs. Это не native upload/cache/UI/network/LCD test.
+
+Two-process target gate: small/fullCMYK12,lossless16,gray,17-call quota refusal,
+same-object recovery и capacity460799 до любых writes. Whole4MiB comparison разрешает
+изменения лишь scratch extents. Первые два процесса завершили7firmware cases, но
+observer требовал changed bytes даже при идентичном replay. FIXED_TEST разрешает
+идентичные final bytes на повторе, сохраняя positive actual SDK traffic и полное
+сравнение protected bytes. Финальный новый two-process gate сохраняет каждый
+уникальный полный before/after image и UART/session до assertions; история не удалена.
+
+RV32adapter600bytes +bitmap15 +NOR4352, largest adapter frame368 включая256byte
+conversion buffer. Target fullCMYK12 pools40592 +context4984 =45576requested bytes;
+minimum8bit free heap149576, minimum stack free1988/4096. No UI/framebuffer/Wi-Fi:
+это не whole-app fit. First final full decode39137736guest microseconds, с probe-only
+idle yield каждые64checks; не hardware/CPU benchmark или universal production budget.
+Host rich full traffic2582784program/113erases остаётся как44f106cb5; capacity460800
+и compressed source44402 не меняются. Native source inventory не расширяется до
+production UI integration.6artifact/10correspondence checks pass.
+
+Proof qemu/parity/jpeg-backing-validation-20261020.json. Далее durable cache workflow
+(один validation+cache decode), bounded source/hash/journal/ownership/asset deployment,
+privacy/error HTTP +shared UI RAM/stack/time, reset/power-loss, независимые LCD/network/
+full/24h/hardware и остальные factory/network/electrical audit. Цель остаётся активной.
+
+Финальный observer two-process run terminal exit0: оба85checks/7cases, full-image
+hashes/positive issued writes/protected4MiB bytes проверены. Первый before image
+и identical replay сохранены по content hash без копирования одинаковых images.
+Первый full39137736us/2erases, повторный45058612us/113erases; оба2580736program bytes.
+Все4new QEMU owners31824/2476/38320/39016 stopped/reaped, исходные6oldH10 owners
+по original creation timestamps живы, SDK tracked clean, frozen47files exact.
+No old QMP/RSP/native board/other repository writes. Фактические outputs/history
+и current source snapshot включены в proof; base artifact/API inventory прежние.
+
+## 2026-10-20 — verified persistent source/RGB565 cache pipeline
+
+Previous69f138125 classified progress. Goal IMPROVEMENT_PLAN active; worktree
+проверена clean до продолжения. Добавлены storage/jpeg_cache.c/.h и build generator
+tools/jpeg_cache_layout.py. Новая категория storage owner, не изменение factory
+renderer или network. Borrowed scoped source/frame/metadata devices одного job,
+durable invalidation до first frame write/source upload, exact LE RGB565 rows,
+source/hash identity, physical full-frame flush/reopen/hash, journal publication
+последней. Abort не flush, не publish, не требует оставшегося бюджета.
+
+Cache hit заново хеширует actual persistent source и full physical frame, затем
+читает строки без decoder/program/erase. All slots/maps/aliases проверяются до
+metadata reads, unknown/failed state не разрешает drawing. Большой source — отдельный
+SOURCE_LIMIT с точными required/available. Это не damaged/unsupported JPEG.
+Code ID включает archiveSHA/3patches/codec+converter+storage sources/geometry;
+ownership resources не меняются при смене codec identity. Actual archive mismatch
+отвергается до создания output. Matching assets deployment не производится этим tool.
+
+В первом synthetic layout тесте ошибочно считался invalid сдвиг последнего readonly
+source на1byte, хотя он не пересекал следующий slot. Тест исправлен на реальное
+пересечение предпоследнего/последнего; argument gates не ослаблены. Начальные
+resource expectations также учитывают реальную102400byte source capacity: rich
+4x4 и некоторые lossless сначала не помещаются в slot. Flat4x4 сохраняет такую
+же padded geometry и проверяет backing524288/460800 или pool70760/65536, когда
+compressed source действительно помещается. Старый generatorargc5 output8/12
+побайтово совпадает; добавлен отдельный optional flat mode без смены geometry.
+
+Найдена и воспроизведена существенная ошибка нового cache protocol: silent physical
+read378 менял валидные decoder input bytes, pre/post source SHA оставались прежними,
+неверный RGB565 публиковался как READY и выдавался cold hit. Before source/header/
+model/driver snapshots сверены с BEFORE-compilation hashes, фактические wrong pixels
+и отчёт сохранены. FIXED_RECONSTRUCTION в jpeg_cache_read_source сверяет каждый
+полученный input block с fresh bounded256byte physical readbacks перед codec.
+Новая heap не нужна; дополнительные44402read bytes на full fixture. Исходная UI
+не использовала этот модуль и не затронута. Два хеша source не выдаются за защиту
+от transient decoder reads; tested single-callback fault scope указан явно.
+
+Final synthetic cache:12120fault/cut cases (2424callbacks×5modes),946SHAfaults,
+2424stops. Source/hash/row/invalidation/commit/cold recovery, all5slots, dangerous
+old-ready fallback и весь protected4MiB проверены. Independent observer считает
+physical frame reads внутри SHA, поэтому пропуск reopen/старый NOR RAM cache
+не проходит как physical verification.9compiled unsafe variants rejected runtime
+assertions/independent pixel oracle; crashes/compiler/loader failures не counted.
+Internal1.26billion CHECKs не являются числом независимых cases.
+
+Actual libjpeg/cache integration:59full240JPEG8/12lossy,2–16lossless predictor4,
+baseline/progressive/gray/RGB/CMYK/YCCK/arithmetic8;5source capacity refusals,
+6negative/resource cases,268fault recoveries (43physical/7SHA/218silent source
+reads+readbacks),18global time/quota/cancel stops. Persistent source реально
+читается через bounded role callbacks. Cold job сохраняет physical bytes, не
+повторяет decoder; failures могут rebuild только после invalidation/reopen.
+Final decoder requested heap0; independent upstream samples/Python RGB565 exact.
+
+FullCMYK12:52775calls/14471482reads/2703104program/144erases при1decode; cold
+lookup+display1135calls/276338reads/0program/0erase/0decode, BE98FC78…E4C8CF46.
+Первая запись:2582784scratch +118784frame/padding +1536metadata. Model starts
+nonFF; это issued traffic, не chip endurance/hardware timing. Decoder host heap
+peak47507 отдельно от cache/OS/model. Source44402bytes unchanged.
+
+Strict RV32 compile сначала указал misleading indentation — formatting исправлен,
+warning не подавлялся. Первый measurement ошибочно применял final picolibc linker
+script к ET_REL, исправлен driver на bare ld. Финальный all9roots cache+NOR+journal
+9016code/16rodata/static0, cache5600bytes (journal1032+frameNOR4352), layout156/
+devices72; maxcacheframe336/readsource304, maxjournal448. Unresolved только
+memcmp/memcpy/memset. Это не final SDK/UI link, runtime, whole heap/call-chain stack.
+
+10generator rejects/identity/resource-separation и6artifact/10inventory controls
+pass. Main3E03/TJpgd и storage6CB2/decoder0F63 target probes неизменны. Новые
+production firmware не собирались, новых VM/physical-device действий не было.
+SDK tracked clean, frozen47files/original6H10 owners readonly, no QMP/RSP.
+Proof qemu/parity/jpeg-cache-pipeline-validation-20261020.json.
+
+Далее production media owner/worker, actual RV32 cache runtime, build/vendor and
+matching deployment, privacy/HTTP typed errors и settings publication. Текущий
+photo_upload_finish удерживает общий media_mutex на всём validation: подставить
+туда slow decode напрямую нельзя, это заблокирует UI/media clients. Затем общий
+heap/stack/time и reset/power-loss, независимые network/LCD/full/24h/hardware;
+остальные factory/network/electrical audit пункты остаются. Goal не закрыт.
+# 2026-10-20 — offline JPEG dependency in the main build
+
+Продолжена прежняя цель IMPROVEMENT_PLAN. Предыдущий ответ об объёме записей был
+read-only status, без нового implementation progress. Текущий checkpoint меняет
+реальную production build path: больше не нужен отдельный upstream checkout и
+тестовый build script для libjpeg. Сохранён deterministic upstream archive2520264
+bytes (исходный tar9932800), три ранее проверенных patch bytes и licenses.
+Production helper проверяет pins, exports/patches в build dir, вызывает pinned
+RV32/CMake/Ninja и проверяет reuse по actual archive/source/private headers.
+13dependency controls pass, включая повреждения gzip/tar/patch/license/headers/
+archive/report и прерванную сборку.10cache-layout rejects pass.
+
+App CMake компилирует11codec/storage sources; early component expansion ESP-IDF
+не получает custom JPEG path, поэтому проверка dependency availability выполняется
+только на полном configure pass. Первоначальная ошибка сохранена в raw evidence.
+Новый explicit reverse inventory459functions/170app,12omission controls pass.
+Native result **5806checks**,107JPEG/98animation/18BMP, pass.
+Никакой новый decoder/cache ещё не вызван из UI/upload: это проверено по finalELF.
+
+Уточнение про flags: CMakeCache старого probe показывалO3, но actual Ninja commands
+использовалиOs. Теперь Release задан явно и проверяются реальные FLAGS. Новая
+libjpeg.a побайтно совпала с qualified D690BDF3; configured headers тоже одинаковы.
+Это не новое уменьшение размера или новая target runtime qualification.
+
+Main development build сохранён: app676C5EDF/ELF CB84E536,1170432bytes,
+365568bytes free; source2D1FB659. AssetsBB4469E3 не менялись, stamp/cache deployment
+ещё не активированы. DEBUGoff, SDK9a97f6c5.6artifact checks pass. Во время build
+отключена Python bytecode generation, pins rechecked после link. Shared SDK clean;
+шесть старых H10 owners сохранены, новых VM/прошивки платы не было.
+
+Далее — source privacy parser и media owner/worker, один decode→verified cache,
+invalidation-before-upload, typed HTTP errors и штатный async request lifecycle.
+Не держать общий media_mutex весь decode. Затем общий RAM/stack/time, safe matching
+assets deployment с сохранением фото/settings, независимые LCD/network/full/24h/
+hardware gates. Цель не завершена. Подробности tests/JPEG_DEPENDENCY_BUILD.md и
+qemu/parity/jpeg-dependency-build-validation-20261020.json.
+
+
+## 2026-10-20 — metadata gate in the actual photo upload
+
+REQUESTED_CHANGE: baseline-only privacy scanner replaced by codec/jpeg_privacy;
+actual upload finish calls it before its existing full TJpgd decode. Gate handles
+multi-scan marker grammar, FF00/restart/TEM/fill, DNL continuation, fixed JFIF and
+canonical Adobe. APP/COM/private thumbnails/trailing data refuse with separate
+metadata/truncation/I/O/stop diagnostics. No heap/global mutable state. Decoder
+support and privacy are no longer the same scanner; HTTP format support still
+baseline until native worker/newcodec is integrated. JS crop/resize/privacy unchanged.
+
+63actual codec-qualified JPEGs pass;5late private/trailing files refuse. Direct
+3727assertions cover45metadata locations/353truncations/2physical read failures/
+343stops and255/256buffer boundary.7unsafe mutations compile and fail assertions.
+Direct controls now included in ordinary native runner;5806old checks and12reverse
+inventory controls pass, inventory469/172app.10cache generator rejects pass; policy
+source/header now bind cache identity. RV32maxframe368;1224code/180rodata/0data+bss,
+not whole HTTP chain. Main compile/link+6artifact checks pass. App733C006A/ELF
+C1F1D94B/source4C8C3878,1171136bytes/364864free, DEBUGoff, assetsBB4469E3 unchanged.
+No new VM or hardware flash; shared SDK and oldH10 only observed read-only.
+
+Next owner/worker+async HTTP, one decode into durablecache, source invalidation/
+publish ordering and typed network errors. Combined heap/stack/time/deployment/
+independent network/LCD/full/24h/hardware remain pending; goal active. Proof:
+qemu/parity/jpeg-privacy-validation-20261020.json; tests/JPEG_PRIVACY.md.
+
+## 2026-10-23 — actual photo owner and whole-app resource admission
+
+Продолжен IMPROVEMENT_PLAN в той же worktree. Реальные UI/upload теперь используют
+photo_codec/photo_worker и durable RGB565 cache; TJpgd strip producer сохраняет
+factory baseline pixels, расширенные JPEG идут через bounded libjpeg. Source
+invalidation durable до erase; publish length только после full privacy/decode/
+physical verify/journal. SDK async begin/complete освобождает HTTP task, общий
+media_mutex не удерживается во время decode, clocks/immutable media продолжаются.
+Matching ownership stamp/cache headers/assets генерируются обычной offline build.
+
+Failing native regressions выявили stale queued source length и permanent-failure
+cache после transient privacy read. Исправлены повторная проверка length/ownership
+и публикация результатов под codec owner; retryable I/O/allocation/stop причины
+не блокируют неизменённое фото навсегда. Queue-full/async-begin/disconnected-send
+проверяют single completion и освобождение source/request ownership.
+
+FullCMYK12 в main действительно декодировался, но HTTP timeouts и1392sum heap
+minima не позволили принять результат. Переход observer на keep-alive сам проблему
+не устранил. Allocation-only16KiB reserve тоже недостаточен: другие задачи могут
+выделять RAM позже. Final allocator + cooperative service floor отвергают вход с
+точным required/available, освобождают pools и не публикуют partial frame. Это
+resource admission, не доказательство неисправного JPEG или полноты support на C2.
+
+6001native +direct privacy,12inventory controls и6artifact checks pass; inventory
+176factory/212app/514total. Final QEMU:5HTTP workflows,46concurrent GET probes без
+ошибок (max0.657host seconds), source exact после второго cold process, protected
+flash/другие photos unchanged.3allocation refusals +1late reserve abort, gray
+progressive accepted. Separate HTTP-only control160GET pass, max0.640seconds.
+Четыре собственных VM остановлены/reaped. Не LCD/RF/weather/power-cut/full/24h gate.
+
+App4B7530CB/ELF6B233C4F/sourceC6B9D1AD,1464560bytes/71440partitionfree, DEBUGoff.
+Saved firmware/development/small-tv-esp32c2-reconstructed, matching assets1032119B.
+Подробности tests/JPEG_MAIN_INTEGRATION.md; raw failures сохраняются отдельно от
+final proof qemu/parity/jpeg-main-integration-validation-20261023.json.
+
+Далее safe migration старого unstamped assets без потери photos/settings, полный
+target memory/stack/fault/format matrix, independent LCD/clock continuity, actual
+upload/decode power-cut, network lifecycle/churn, whole image audit/full/24h/hardware.
+Old frozen QEMU/SDK не менять; на физической плате действий не было. Goal active.
+
+## 2026-10-23 — безопасное принятие matching legacy assets
+
+Добавлен отдельный startup bootstrap jpeg_provision; обычный guard остался
+read-only. Raw/SDK partition map/MD5/flags/geometry, 27 immutable payloads,
+compiled stamp digest, все candidate bytes (включая spare sectors, fresh double
+read) проверяются до записи. Один общий count/byte/time budget, старые порты
+отозваны; выдача новых — только после последнего physical guard/deadline.
+Photo/settings/protected capabilities не выдаются bootstrap. Erase отсутствует.
+
+Новый negative test выявил ошибку первоначального незакоммиченного прототипа:
+полный чужой header с неправильным, но монотонно совместимым ID принимался как
+недописанная запись. Исправлен протокол: ID32 + exact readback первым, header8 +
+readback последним; tail24 FF не записывается. Partial header требует полного ID.
+Обычный complete stamp сохраняет существующий cache без scan/reinitialization.
+Неизвестные write orderings/чужие или занятые области отклоняются без erase.
+
+23409 host scenarios, 452 torn recoveries, 786 occupied, 524 hidden-read,
+14599 read faults, 6325 hash faults и quota/revocation checks pass. Все 8 новых
+и 14 transport compiled mutants падают на assertions; 31 transport cases,
+5995 native + direct privacy, 12 inventory controls и 6 artifact checks pass.
+Inventory: 176 factory /212 app /527 total, не proof полной эквивалентности.
+
+Actual main: 12 owned/reaped cold QEMU processes. Erased/torn ID — 40 SDK program
+bytes, complete ID/torn header — 8, следующий persistent boot — 0. Foreign/header,
+occupied last byte, corrupt payload и unknown raw flags — 0, access revoked.
+Valid nonempty owned cache и application update поверх реального retained
+old-main NVS/photos/cache — 0 writes. Полное сравнение flash вне NVS/stamp;
+в persistent cold/upgrade также NVS exact. Preboot dial/mask fixture объявлен,
+guest RAM/PC/code не изменялись. Отдельный storage gate, не LCD/network/RF приёмка.
+
+App034287C7 /ELFBB7FD7A1 /source1D1F52CE, 1466576 bytes /69424 free, DEBUG off.
+Production archive сохранён; assets1032119B и layout/codec IDs прежние.
+RV32 core1331 text/readonly,0 data/bss; largest individual frame464 (не whole-stack).
+Подробности tests/JPEG_LEGACY_PROVISION.md; proof/raw в
+qemu/parity/jpeg-legacy-provision-validation-20261023.json. Полные flash images
+хранятся losslessly как common base + deduplicated sector deltas, с full SHA.
+
+Далее: independent LCD/clock continuity текущей app, полный target RAM/stack/
+format/fault matrix, actual upload/decode/journal reset/power-cut, network lifecycle/
+churn, whole-image audit/full/24h/hardware. На физическом устройстве действий нет;
+SDK/frozen QEMU не менялись. Цель остаётся активной; push отдельно не выполнялся.
+
+## 2026-10-23 — independent cache-backed LCD, startup timing gap
+
+Старый photo_frames observer падает до VM: ждёт два vTaskDelay calls, в текущем
+clock_task один final yield. Новый photo_cache_frames_qemu наблюдает real cache
+readiness, blocked calls не меняют state; не подменяет guest RAM/PC/time. Literal
+factory PhotoMachine исполняет JPEG/footer/selection/fade instructions. Известное
+исправление restoration отдельно учитывает actual backlight_update calendar.
+
+Текущая неизменённая app034287C7: 54 whole frames /3110400 pixels exact, 28 all-photo,
+22 masked-night с4cycles (2unsynced +actual synchronized restore),4empty-dark.
+13 report mutation controls pass;3main owned VM stopped/reaped. Boot/application/
+photos/immutable/protected сохраняются, candidate scratch/cache writes разрешены.
+Это LCD gate, не HTTP/RF или clock continuity других тем при foreground decode.
+
+Дополнительная literal-stock owned VM с тем же профилем измерила первый полный
+кадр20.565822guest sec; current main23.389901 (предыдущий repeat23.559866).
+Timing gap не скрыт pixel success. Ready samples показывают slot0 примерно5.3sec,
+но renderer ждёт все5jobs до23sec. Оптимизация initial/preload scheduling — NEXT:
+без новых software sleeps, пропусков valid slots, застревания на damaged slot,
+регрессии fade/cancel/retry. Добавить timing/partial readiness/cold0writes tests.
+
+Production firmware/SDK/frozen QEMU не менялись; на плате действий нет. Подробности
+tests/PHOTO_CACHE_FRAMES.md, proof qemu/parity/photo-cache-frames-validation-20261023.json.
+Полный target JPEG memory/stack/format/fault, clock continuity, actual power-cut,
+network lifecycle/churn, whole-image audit/full/24h/hardware остаются открытыми.
+
+## 2026-10-23 — следующий кеш без задержки первого фото
+
+Исправлена измеренная задержка23.389901guest sec: раньше worker готовил все5slots,
+renderer ждал всю очередь. Теперь display/factory_photo_prefetch выбирает только
+следующий eligible source; photo_prepare_next запрашивает его при fade0/2.
+В фазах1/3/4/5 новая обработка не начинается. После последней фазы готовим
+следующий снимок в паузе до timer event. Валидный pending target не пропускается
+ради готового более позднего; invalid/empty источники можно пропустить. Worker
+публикует stable failure только для current length, transient read/memory/cancel
+остаются retryable. Same-length upload инвалидирует readiness/failure как прежде.
+Новых sleeps/software delays нет. Общий selector сохранён в display module.
+
+6077native +privacy/12inventory controls pass; real worker damaged/current-length/
+read-retry/cancel-no-writes/retry cases.6compiled unsafe policies падают на assertions,
+normal control проходит.13440literal factory/current RV32 transitions совпали по
+outputs/state/duty/completion across32masks/6phases/5slots.6artifact pass.217app/
+532total inventory не доказывает full-image equivalence.
+
+Actual current main:5owned/reaped cold processes,104wholeframes/5990400pixels exact.
+All-photo first5.560901sec (pilot5.619954), presentmask1 — другие cache ещё не готовы.
+Stock reference20.565822; old timing отдельно падает на новом критерии. Mask10
+включает настоящий unsynced→night sync; source0 с испорченным SOI пропускается,
+slots1..4 сохраняют порядок.17negative report controls pass.
+
+Durable cold process получает EXACT flash после warm process без reseed/NVS reset.
+First2.251859sec; hardware breakpoints на уникальных actual JPEG flash_program/
+flash_erase не сработали,0attempts. Все candidate bytes и весь4MiB unchanged.
+Во всех warm случаях source photos/boot/immutable/protected сохранены. Это
+LCD/storage/timing gate, не HTTP/RF/physical или clock continuity остальных тем.
+
+AppABF14143 /ELF896558F5 /source64EDEEF9,1466800bytes/69200free,DEBUGoff. Production
+archive сохранён; assets1032119B/layout44268211/codecB33BC0A1/libraryD690 прежние.
+tests/PHOTO_PREFETCH.md; qemu/parity/photo-prefetch-validation-20261023.json.
+Independent verifier восстанавливает104RGB surfaces и10physical images, проверяет
+hashes/protected/cold identity. Около0.8MB новых compressed данных,184payloads reuse.
+
+Далее current classic/simple/dial continuity при foreground decode, полный target
+JPEG memory/stack/format/fault, HTTP resource/lifecycle/churn, actual publication
+power cuts, whole-image/full/24h/hardware. Старые HTTP результаты на новую app
+не переносить. Physical/SDK/frozen QEMU действий нет; цель остаётся активной.
+
+## 2026-10-23 — часы при foreground JPEG, HTTP и interrupted recovery
+
+AppABF14143/ELF896558F5/source64EDEEF9 без production изменений. Classic/simple/dial
+сверены с clean native +corrected literal factory RV32 во время настоящего gray8
+progressive decode:13frames, maxgap1.069112/1.101215/1.116249guest s. Отдельный
+start/chunk-only control:47frames. Все3456000pixels точны, real minute rollover,
+active foreground/source4, no RAM/PC/time writes.16+12report negatives. Только
+isolated native renderer reference пропускает RTOS owner startup; actual main
+выполняется целиком. Полные clean surfaces без masks/actual-panel copying.
+
+HTTP fixture исправлен на persistent WeatherFixture. Старый240host s timeout
+CMYK12 сохранён; passive counters показывают progress, mutex deadlock не найден.
+Explicit900host s повтор:CMYK12 200OK за305s, richRGBprogressive146.438s, gray37.25s;
+sampling44-8 backing-capacity524288/460800, sampling44-12 heap-headroom15379/6692.
+862GET/0errors/max0.875s; отдельный no-upload160GET/0errors/max0.5s. GET10s,
+firmware180guest s/200k calls/64MiB read/16MiB program не ослаблялись. Host time
+под icount не является скоростью физического C2. Cold source readback точен.
+
+Independent canonical journal reader проверяет CRC/footer/newest identity и
+physical source/frame SHA. Upstream gray samples57600×128 →RGB565 frameA3EC07B0
+совпал послеLCD/HTTP/cold/recovery.3offline damage controls — не powercuts.
+Actual stopped pre-publication CMYK image(slot5size0/notready) загружен в новуюVM;
+ordinary gray replacement OK, journal1→2, protected bytes unchanged. Это restart
+до publication, не brownout внутри page/erase. Все11accepted owned VM reaped.
+
+Сохранены test helpers, отдельные gates, raw proof/sector deltas и independent
+verifier:tests/JPEG_CLOCK_CONTINUITY.md, qemu/parity/jpeg-clock-continuity-validation-
+20261023.json. FactoryELF/ROM archival checks отдельно от runtime pins. Старые
+coefficient optimization и persistent cache включены: не повторять scratch decode
+при показе. Их прежние traffic/cold0write результаты не подменяются новыми tests.
+
+NEXT: current target format/RAM/stack/fault, LCD под CMYK12/richRGB, publication
+powercuts, lifecycle/churn, whole-image/full/24h/hardware. Shared SDK/frozen QEMU
+не менялись, физических действий и push нет. Цель всего плана остаётся активной.
+
+## 2026-10-23 — настраиваемый суммарный лимит записи JPEG
+
+По уточнению пользователя default200KiB относится к cumulative program traffic
+одной обработки: коэффициенты, RGB565, journal. Исходный upload отдельно.
+Photos UI/API принимают0..uint32 KiB, отдельный NVS key сохраняется без изменения
+legacy ABI.0запрещает program и erase JPEG/cache. Уже готовые фото читаются.
+Расход invalidation переносится в finish, live снижение не сбрасывает счётчик,
+background failure не вызывает бесконечные новые записи. Повышение разрешает
+следующую попытку. Отказ сообщает flash-write-limit/flash-writes-disabled и
+следующую cumulative потребность; partial ready frame не публикуется.
+
+6298native +privacy3727,13inventory controls,348557transport/34cases,18unsafe
+transport +6integrated policy mutants,16DOM/HTTP contracts и6artifact pass.
+На текущем C2: CMYK12 отказ ровно204800bytes, следующий запрос205056 не выполнен;
+gray progressive после отказа успешен за115968bytes. Сохранённый0: hot request
+без записи/стирания, cold EXACT stopped flash без reseed — настоящий draw из
+cache успешен, callbacks с reset0, весь4MiB unchanged. Physical journal/source/
+frame SHA проверены отдельным reader.
+
+Дополнительный legacy startup выявил40-byte обход нуля в первой appF94C00B8:
+bootstrap писал32+8bytes stamp. Failing trace/images сохранены. Исправлен readonly
+startup в photo_storage.c: при0 legacy без stamp не принимается, никаких writes/
+erases, остальные часы/HTTP работают; matching complete cache доступен. Если
+stamp отсутствует, повышение лимита требует обычного restart для adoption.
+
+App9C1A83BD/ELF76B5CE37/source7D95988C,1476432bytes/59568free,DEBUGoff, archive
+firmware/development сохранён. Separate LCD:15wholeframes/864000pixels exact
+classic/simple/dial при реальном gray decode и minute rollover,16negative controls.
+Worker untouched5012/8192, pool14099/context4984 observed. Raw RAM и точный ELF
+layout позволяют отдельно пересчитать stack/heaps; pool pointer не сохранён.
+Все6текущих VM остановлены/закрыты. Timing icount не является скоростью платы.
+
+tests/JPEG_WRITE_BUDGET.md и jpeg-write-budget-validation-20261023.json:15physical
+images (13current+2failingbefore), PNG/RAM/trace/mutants и independent offline
+verifier. Legacy factory dump не добавлялся. SDK/frozen QEMU не менялись, physical
+flash/UART/reset и push не выполнялись. Полная новая target matrix, publication
+cuts, network lifecycle/churn, whole-image/full/24h/hardware остаются в плане.
+
+## 2026-10-24 — текущая JPEG format/resource проверка
+
+Production app9C1A83BD не менялась. Новый runner читает committed70-vector corpus
+с SHA checks и выполняет реальную HTTP загрузку, полный physical cache hash и
+канонический journal. Для baseline8 эталон — буквальные factoryRV32 instructions,
+для extended — закреплённый upstream samples+PythonRGB565. After refusal следующий
+gray progressive реально обрабатывается. Entry/exit RAM и адрес diagnostic дают
+независимую offline проверку nested fields/task stack/heaps. Отдельные network и
+LCD gates этой проверкой не заменяются.
+
+Pilot6primary/9workflows terminal pass: CMYK12progressive/lossless-gray16/baseline8
+точные; richprogressive12 write-limit205056/204800, oversizedsource admission и
+SOF5 unsupported, после каждого recoveryOK.6accepted/2finishrefused/1sourcefail,
+worker untouched5012/8192, heap minima sum lowerbound10548. Это не измерение
+одновременного whole-app peak. Pilot VM stopped/reaped; saved-byte checker pass.
+
+Полные70primary запущены4disjoint parts18/18/17/17, handles/paths в WORKING_NOTES.
+На момент checkpoint они живы, полного matrix pass пока нет. Application/SDK/
+frozen QEMU не менялись, физической платы/push нет. Full fault/publication,
+network lifecycle/churn, whole-image/full/24h/hardware остаются в плане.
+
+Сохранён pilot proof jpeg-format-pilot-validation-20261024.json:19physical images
+и16RAM snapshots в lossless/deduplicated gzip, около1.3MBновых compressed bytes.
+Offline verifier повторно проверил source/frame/journal, целый diagnostic из RAM,
+heap/task fields и factory baseline oracle. Full4parts в этот accepted proof не
+включены: они пока работают; окончательные результаты сохранять после terminal.
+
+## 2026-10-24 — исправлены ссылки на разделённые модули
+
+74из176symbol-map module summaries указывали старые файлы. Теперь точные
+native_targets берутся из reviewed correspondence; file summary выводится из
+них.16reference headers направляют к per-function mapping. Organizer умеет
+--refresh-navigation без регенерации псевдокода и не придумывает файл для новых
+непроверенных адресов. Audit отвергает старую навигацию и pins обоих tools.
+
+До исправления реальный audit падает на0x4200826a/native_module. После — pass,
+повторный refresh idempotent;13existing controls pass. Тела/имена/calls176reference
+функций побайтно/по SHA сохранены; длина header может сдвинуть line numbers.
+Inventory176/219/535, production app9C1A83BD и ELF76B5CE37 прежние. Запущенные
+JPEG ВМ продолжают свои неизменённые workloads. Полнота factory image, indirect
+callbacks, flags и остальные проверки плана этим не закрываются.
+Before/after, SHA/call tables, original rejection и13-test log сохранены в
+reference-navigation-validation-20261024.json с compressed raw metadata.
+
+## 2026-10-24 — завершён полный70-vector current JPEG corpus
+
+Все4exec terminal0, четыре owned VM stopped/reaped. Independent aggregate
+проверил exact union70 без duplicates на одном app9C1A83BD/ELF76B5CE37/source7D95.
+92workflows:48primary accepted,17finish refusals,5source refusals,22successful
+immediate gray recoveries. Причины primary refusals:8write budget,5heap,
+1backing,1unsupportedSOF5,1truncated,1invalid и5source capacity. Program limit200KiB
+не ослаблен; source upload отдельно. Exact physical pixels/source/journal и
+nested diagnostic из RAM проверены независимо от HTTP status flags.
+
+Worker untouched5012/8192; observed pool max47983 +context4984отдельно. Сумма
+individual heap minima15468 — lowerbound, не simultaneous whole-app peak.
+192physical images и174RAM snapshots/raw logs/layouts сохраняются как
+jpeg-format-matrix-validation-20261024.json. Parent-image deltas уменьшают
+повторение неизменённого кода без потери какого-либо physical byte/SHA.
+
+Это приёмка корпуса, не всех возможных JPEG. LosslessRGB6/CMYK6 оказались больше
+source slot; для исполнения этих путей нужны меньшие дополнительные fixtures.
+Current actual I/O/allocation fault injection/publication cuts, network lifecycle/
+churn, whole-image/full/24h/hardware остаются открытыми. SDK/frozen QEMU/production
+firmware неизменны, physical/push нет. Цель всего плана остаётся активной.
+Schema2/3574sector references сохраняют full hashes и запрещают cycles/forward
+bases; новые compressed payloads около12.3MB. Числа primary outcomes и recoveries
+verifier заново считает из raw reports, не доверяя summary полям.
+
+## 2026-10-24 — проверены оставшиеся lossless RGB6/CMYK6 paths
+
+Не повышая limits, созданы27754/36999-byte240×240gradient JPEG,predictor4, source
+formula(x+2*y+3*c)&63 со всеми64значениями каждого канала. Encoder — unmodified
+upstream; decoder восстановил original samples exactly; RGB565 — independent
+Python arithmetic. Shared generator recipe воспроизвёл exact compressed bytes.
+Первый predictor1/rich опыт остался слишком большим141194/188235 и не засчитан.
+
+На неизменённой9C1A83BD оба приняты actual HTTP owner: full physical source/frame/
+journal и saved RAM processSOF3/precision6/components3/4/240rows совпали. Не cache
+hit и не baseline fallback.116736programbytes каждый, default200KiB сохраняется.
+Worker untouched5320/8192,pools12901/15198/context4984 отдельно; heap-minima lower
+bound41044 не whole-app peak. VM27340 stopped/reaped,exec80350=0. Дополнение
+jpeg-lossless6-validation-20261024.json +base70 на тех же app/ELF/source закрывает
+45lossless precision/color pairs. Все possible streams/faults это не покрывает.
+
+QEMU читался без изменений: frozen D64 имеет operation-timing; reference79badcba
+прямо ограничивает модель functional contents/WIP timing, не electrical power
+failure. В отдельной branch0860e568d4 есть newer shared NOR/cache fixes. Actual
+target faults/publication cuts и остальные пункты плана остаются открытыми.
+Supplement verifier повторно проверил весьbase70 archive и historical source
+pins из Git05da без reset рабочей копии; неверныйE5D (24pin differences) отклонён.
+Exact45lossless pairs выведены изactual successful SOF3 RAM diagnostics, не списка
+генерируемых файлов. Producer inputs/current app identity сохраняются отдельно.
+
+## 2026-10-24 — cold recovery на8границах публикации фото
+
+Новый отдельный storage harness прерывает реальные HTTP/cache/settings операции
+неизменённой production9C1A83BD после completed SDK call/HTTP chunk. Сохраняет
+paused/stopped actual flash; новый process получает EXACT bytes без reseed.
+8cuts: invalidationbody/footer, sourceerase, firstchunk, firstframepage,
+publicationbody/footer, completefinish. Старый CMYK6 видим только в первых2,
+новый RGB6 только после complete; промежуточные5состояний невидимы. Full committed
+cache footer до settings commit также не публикует photo_size0.
+
+Оба4-case exec88011/66603 terminal0;16owned VMs stopped/reaped.8cold boots и
+8normal gray recovery uploads successful. Independent saved-byte checker повторил
+source/frame/journal/protected identities;10unsafe report/image controls rejected.
+Initial images до первого CPUcontinue, all callback traces/return status и actual
+instruction prefix сохранены; offline verifier связывает их с exact ELF symbols.
+Proof photo-publication-validation-20261024.json. DOM policy16cases также pass.
+Archive57full physical images/78raw items,60416new gzip bytes плюс JSON metadata;
+все4MiB identities восстанавливаются побайтно, прежние sector payloads reused.
+
+Два failed pilots — ошибки observer: numeric response parsing доcut; затем30s
+host recovery timeout. Они не засчитаны. Final900s host observer не меняет firmware
+guest time/write policies. No app/SDK/frozenQEMU/physical/push changes. Проверены
+selected completed-operation boundaries; actual in-page electrical cuts, SDK I/O/
+allocation/NVS-internal faults и остальные требования плана остаются открытыми.
+
+
+## 2026-10-24 — два AP-клиента и исправления QEMU
+
+В отдельной QEMU branch codex/small-tv-ap-clients сохранены fdb97bef73
+(Windows trace paths),6324e5e152 (independent virtual AP peers),d49be39d77
+(безопасный DHCP и ожидание ACK). Full targets build успешен; protocol349cases,
+905guard-page truncations/10000bad inputs, C3 default/modular60s boot pass.
+Xtensa binary identical baseline, известный CYD PHY gap этим не закрыт.
+
+Actual factory/native SDK events1→2→1→0→1 прошли на двух QEMU binaries.
+Наша прошивка1start/0stop; factory3starts/2stop wrappers, первый handle потерян
+при повторном listen112, listener остаётся живым. Это уточнение прежней гипотезы
+про остановку сервера на каждом уходе. 16HTTP200 всего в4принятых runs.
+Offline proof network-peer-validation-20261024.json повторно сверяет ABIobject,
+точные ELF/SDK event bytes/handles и24negativecontrols. Новый архив не копирует
+полную заводскую flash/RAM/UART. Все8C2 и2C3 VMs остановлены/reaped, живых нет.
+Два observer pilots не засчитаны. Production app/SDK/frozenQEMU unchanged.
+
+HTTP-LIFETIME всё ещё открыт: уход первого/маршрутизация через второго,
+per-client endpoints/scan/upload/weather/theme/reconnect/churn. Общая цель
+активна, physical actions/push не выполнялись. Детали tests/NETWORK_CLIENTS.md.
+
+
+## 2026-10-24 — исправлены уход первого AP-клиента и L2-маршрутизация QEMU
+
+На прежнем QEMU128D native реально терял HTTP при маске2, хотя второй peer
+был associated/DHCPbound, а HTTP handle оставался рабочим. Выбор другого peer
+сам по себе не помог (v3): ARP гостя сохранял MAC первого. v4 отправляет обычный
+ARP через radio/DMA перед IPv4 при смене relay. Отдельный factory reconnect
+завис в managementstate3; run исключён/остановлен/reaped. v5 повторяет незаконченный
+probe/auth/association после1virtualsec без задержки приложения.
+
+QEMU7a9764712b/CCE6B471: native/factory × уход первого/второго —4runs pass,
+16HTTP200, zero→survivor recovery. FinalC3default/modular60sboot pass, Xtensa
+побайтно baseline. Все19C2+6C3 процессов этой серии остановлены. App unchanged.
+Новый offline contract проверяет обе departure пары и before controls; AID
+правильно отслеживается в пределах ассоциации, с повторным использованием после
+ухода (FIXED_TEST). Proof network-relay-validation-20261024.json повторно использует
+неизменённые gzip payloads; factory fullflash/RAM/UART в новый архив не копируются.
+Полный HTTP-LIFETIME/traffic/churn/APSTA/RF и остальной план остаются открытыми.
+
+
+## 2026-10-24 — scan/photo/theme в ходе реальных AP peer transitions
+
+Новый network_activity_qemu.py проверяет native на9C1A83BD/76B5CE37/QEMUCCE6B471.
+При реальном входе в SDK/photo/settings function ещё pending HTTP меняет mask
+внешних клиентов; затем исполняются штатные callbacks/return/HTTP. Двацикла:
+scan3→2, start2→3, chunk3→1, finish1→3, theme3→2, reselect2→3.
+12основных HTTP200,14SDKpeer events,6nestedcallbacks, две побайтные проверки
+508-byte JPEG и сохранённой темы, одинстарт/нольостановокHTTP. Scan видит все3APs.
+
+Pilot1cycle и final2cycles terminal0; обеownedVMs остановлены/reaped. Olderpilot
+producer сохранён по егоhash, финальная приёмка не смешивает разныеисходники.
+Offlinecontract сверил actualABI/ELF/MAC/AID/returnordering и отверг8unsafecontrols.
+Proof network-activity-validation-20261024.json:29raw/29payloads,25531newgzipbytes,
+старыеpayloads reused, полнаяVMflash/RAM/UART не копируются. No app/SDK/QEMUchange,
+physicalactions/push нет. Network gate отдельный отLCD; STAweather/reconnect,
+prolongedchurn/loss/полныйплан остаются открытыми. См.tests/NETWORK_ACTIVITY.md.
+
+
+## 2026-10-24 — погода при реальном STA disconnect/GOT_IP
+
+Новый station_weather_qemu.py на неизменённом9C1A83BD/76B5CE37/CCE6B471:
+локальныйfixture удерживает ответпогоды, реальнаяAP выключается, SDKcallback
+восстанавливаеттолько externalAP, native сампереподключается/получаетDHCP.
+2outages/3GOTIP, retries1→0, адресretained,2freshHTTPпубликации(humidity78/79),
+старыйrawcache сохранён,1serverstart0stop/1ROMboot. ОбаHTTPweather запроса
+завершилиськакобрывтранспорта доосвобожденияfixture; этотscope не доказывает
+полныйполученный503. Holding1.563/1.610hostсек, гостевыетаймауты неизменены.
+
+Pilot/final2cases каждыйterminal0,обеVMs stopped/reaped. ELF/DWARF выводитSDK
+IDs2/5/0,IPevent20bytes/offset4 безперекомпиляции. Offlinecontract декодируетrawcache,
+проверяетnativeflags/SDKIPbytes/HTTPfreshbodySHAs и отвергает9unsafecontrols.
+Proof station-weather-validation-20261024.json:32raw/32payloads,30274newgzipbytes,
+старыеpayloads reused,fullVMflash/RAM/UART не копируются. Production/SDK/QEMU
+source/physicalнеизменны,pushнет. SelectedSTAweather/recovery теперьпроверен;
+prolongedchurn/loss/полныйnetwork/fullsuite/24h/hardware иостальнойплан ещёоткрыты.
+
+
+## 2026-10-24 — точечные потери и исправление DHCP-повторов QEMU
+
+В QEMU добавлен отключаемый one-shot fault mask для7protocol stages каждого
+peer (287d95e1b1), без payload logs или изменений guest RAM/SDK callbacks.
+Контрольная потеря DHCP Discover/Request/Offer/ACK показала зависание state6/7
+на12guest s при живом соседе/HTTP. b85483c98d добавляет acquisition retry deadlines,
+backoff/jitter и отдельные свежие XID, сохранённые при повторах. RFC2131§4.1
+проверен по первичному источнику; lease renewal/rebinding не заявляются.
+
+14live runs:7before (4expectedfailcontrols) и7after recoveries, плюс factory
+primary-departure regression; все15C2 процессов остановлены/reaped. C3default/
+modular60sboot checks тоже pass и reaped; Xtensa unchanged821D. Native app и SDK
+не изменялись, physical/push нет. PureC351cases/905guard prefixes/10000non-DHCP/
+14007jitter combinations pass. Offline14reports +112negative controls pass.
+Proof network-loss-validation-20261024.json:61raw/54payloads,116266newgzipbytes,
+старыеpayloads reused, полныеVMflash/RAM/UART не добавлены. Детали NETWORK_LOSS.md.
+Следующие проверки: liveness моста при stalled primaryDHCP (пока code hypothesis),
+combined/repeated loss и prolonged churn/soak. Общий план остаётся активным.
+
+## 2026-10-24 — исправление AP bridge QEMU и совмещённые потери
+
+Повторная потеря Discover у первого peer воспроизвела настоящую ошибку модели:
+HTTP pending при готовом втором peer. До исправления run завершился AssertionError;
+после снятия потерь DHCP и HTTP восстановились. Задержка второго peer не ломала
+HTTP. QEMU21a8d6dd8c распространяет выученный guest AP address на все AP peers,
+сохраняя отдельные leases; функция и отдельная политика отмечены FIXED_EMULATION.
+После исправления оба stalled-peer runs обслуживают HTTP во время задержки.
+
+Добавлены --all-stages и два запуска с семью потерями подряд, для каждого peer.
+В обоих 7 потерь/4 DHCP retries цели/0 у соседа, HTTP доступен до и после recovery.
+Factory regression и C3 default/modular60s boot checks pass, Xtensa unchanged821D.
+Все7C2+2C3 VM остановлены/reaped; production app/SDK/frozen tools неизменны.
+
+Offline proof network-stalled-peer-validation-20261024.json:57raw/44payloads,
+100050newgzipbytes, exact ABI/ELF/Git blobs и 44 negative controls pass. Реальный
+before failure сохранён как passed=false. Full flash/RAM/UART не копируются.
+См. tests/NETWORK_STALLED_PEER.md. Общий план, длительный churn/soak, full network,
+fullsuite/24h/hardware и остальные пункты остаются открытыми. Push не выполнялся.
+
+## 2026-10-24 — выбор отдельного QEMU для runtime-проверок
+
+runtime_qemu.py принимает --qemu, PowerShell launcher/supervisor передают
+-QemuExecutable. Default binary path сохранён, frozenD64 не заменяется. Schema5
+связывает конкретный candidate path с pinned inputs/SHA; auditor сохраняет
+schema3/4 и все weather checks. Новый negative test отвергает неприкреплённый
+кандидат, неверный SHA и start record другой сборки. 25analysis/16memory/4ROM/
+6clock-journal/8weather tests pass (59); PowerShell parsing pass. Первый запуск
+unit tests упёрся в sandbox TEMP ACL; с task TEMP внутри .build все25pass,
+изменение самих тестовых критериев не потребовалось.
+
+На неизменённом native9C1A83BD/ELF76B5CE37 и QEMU A5BE14C5 прошёл supervised
+preflight4cycles/2outages:22.569796guest s, actual weather, photos/HTTP/themes,
+terminal workload/guard/supervisor0, exact inputs unchanged. Local audit_run
+проверил journal/UART/ROM counters/guard; всеchild/VM завершены. Это неH10.
+Изменённый detached launcher запустил отдельный40cycle/20outage run churn-40;
+его результат ещё pending и не считается приёмкой. Early start record сохранён
+при completed_cycles0. Production/SDK/physical не менялись, push не выполнялся.
+
+## 2026-10-24 — завершённый churn текущей сборки; H10 запущен отдельно
+
+Detached launcher после выхода вызывающего процесса завершил40cycles/20реальных
+STA disconnect/reconnect,320HTTP и10JPEGuploads,200.910826guest s. Все4темы/5GIF,
+города/свежаяпогода и2параллельныхsettings GET сохранялись. MaxHTTP4.084654s<6,
+minsampledfree54688B, суммаperheapSDKmin23180B, minstackfill332B. Это разные
+heapметрики; короткийscope не доказывает отсутствие всехутечек. OneROMboot,
+noPANIC, terminalworkload/guard/supervisor0, входыunchanged. Host CIM проверка
+подтвердила отсутствие всех8qualification PID; обеVM завершены. Ранееpreflight4cycles/
+2outages/32HTTP/22.569796s также прошёл. Всего44cycles/22outages/352HTTP.
+
+Runtimecandidateproof:34raw/34payloads,114908newgzipbytes; полныеnumericjournals,
+report/guard/supervisor, earlystartrecord наcycle0,25unitlog иsources. Replay
+точныхapp/ELF/source/modelref проверяетjournal/ROM/HTTP/outages/weather/guards
+и отвергает16negative controls. FullVMflash/RAM/UART не копируются, толькоtyped
+UARTsummary изactualaudit. Деталиtests/RUNTIME_MEMORY.md. Feature commit00096f882;
+этотevidencecheckpoint следуетотдельно. No firmware/SDK/physical/push changes.
+
+24Oct10:41:38UTC detached supervisor34280 запустил новыйH10, не заменяястарыеruns:
+.build/runtime-h10-current-20261024,86400guestseconds/interval15/outageEvery60.
+App9C1A83BD/ELF76B5CE37/QEMUa5be14c5 иproducer c8c77409 неизменны. Это только
+запуск; результатpending. Earlystartcapture/живость уточняютсявCURRENT notes.
+Общийпланостаётсяактивным,fullnetwork/display/fullsuite/CYD-PHY/audit/hardware
+остаютсянезавершёнными. Нельзя переноситькороткийpass на24h.
+
+## 2026-10-24 — ссылки полной базы Ghidra и пропущенные GP accesses
+
+Предыдущий goal turn дал progress: исправление AP bridge QEMU, commits
+677defd99/00096f882/deda58625 и запуск H10. В начале текущего продолжения
+Windows CIM подтвердил живость тех же supervisor/workload/guard/VM; результат
+H10 остаётся pending, повторный запуск и второй debugger не использовались.
+
+Добавлен read-only ExportFactoryXrefs.java и отдельный audit_factory_xrefs.py.
+Экспорт полной существующей базы: 5140 функций, 286384 инструкции, 1162
+кандидата указателей. GNU из всех 3 executable sections дал 287952 records;
+17215 code references и все разобранные instruction bytes совпали с ELF8C9F.
+Дополнительно475literal function pointers и3metadata refs совпали с данными ELF;
+synthetic Entry Point согласован с ELF entry.
+Проверены также SHA пяти initialized payload blocks и ELF metadata. Full raw
+flash/ELF/DROM data не копировались в новый архив. Исходная база readOnly,
+noanalysis; production app, SDK и QEMU source/binary не изменены.
+
+Startup bytes дают gp=3fcb49c0. Обычная база не индексировала рабочий
+browser_time по3fcb41f0; найдены четыре реальные GP-relative инструкции в
+GET/POST settings: 3 WRITE и1 READ. У NETWORK/SLOW иclickCount прямые чтения
+не найдены; JPEG flag имеет READ в callback и zero WRITE в draw_jpeg. Это не
+доказательство отсутствия computed aliases, поэтому функции/поля не удалялись
+и новый функционал из этих полей не придумывался.
+
+GNU видит396 GP integer load/store, Ghidra393. Сохранены реальные пробелы
+42058280/420662da/420757d2, а не искусственное согласие двух инструментов.
+Whole-image completeness и semantic equivalence остаются false. В окне
+4200826a..42011040 нет новых найденных pointer targets вне выбранного экспорта;
+772 targets вне экспорта по всему образу требуют классификации, многие могут
+быть SDK. Scope не приравнивает окно просмотра ко всей application boundary.
+
+Replay полного адресного архива и 9 negative controls pass. Proof
+full-image-xrefs-validation-20261024.json:7payloads/361910gzipbytes. Есть raw
+address export, audit, producer snapshots, symbol map и typed session metadata.
+Полный14MB GNU текст остаётся в ignored .build и воспроизводится из ELF;
+canonical instruction-map SHA67F4F41F сохранён. Ошибки первых прототипов (ram:
+в numeric addresses и External namespace) исключены из приёмки и оставлены
+локально. Ghidra code0 при Java error не считался успехом. Нельзя считать этот
+inventory proof доказательством всей программы. Детали FULL_IMAGE_XREFS.md.
+
+H10 повторно подтверждён на тех же4 живых процессах; наблюдалось42 завершённых
+цикла, один ROM boot, guard без ошибок. Это продолжающийся тест, не pass24h.
+Общий план активен; новые изменения сохраняются focused commit, push нет.
+
+## 2026-10-24 — восстановлены три пропущенные SDK-функции
+
+Предыдущий goal turn дал progress36adbd6f7: полная база ссылок и три явных GP
+gap. Текущее продолжение подтвердило живой H10, затем выполнило независимый
+статический разбор; QMP/RSP/физическая плата не затрагивались.
+
+В ESP-IDF v5.5.4 (73550728) найден gitlink Wi-Fi library b87cce81. Подмодуль
+локально отсутствовал; три официальных C2 archives загружены в ignored .build,
+проверены Git blob/SHA, установленный SDK не менялся. Полное сопоставление bytes,
+ELF relocations/RELAX permissions,43local branches и shared bindings установило:
+ieee80211_tx_mgt_cb420581b6..4205838a, wifi_connect_process420662da..4206632e,
+pm_coex_slice_timeout_process420756f0..4207581e.934SDK/854linked bytes;
+17call relaxations и3GP high elisions объясняют все80bytes разницы. Имена
+подтверждены SDK symbols, не только похожим прологом.
+
+Проект Ghidra скопирован в отдельный .build и открыт readOnly/noanalysis.
+Временное описание добавило три подтверждённых function bodies и287instructions;
+перечисление5140→5143, все396GP accesses совпали с GNU. SHA всех initialized
+blocks прежние. Все10файлов исходного проекта и его копии после завершения
+процесса тоже прежние. Изменения анализа хранятся как delta14function rows/
+3GP rows, без второго полного7MBграфа. Whole-image completeness остаётся false;
+caller4207b120 всё ещё undefined, новые SDK/application boundaries не доказаны.
+
+В native ELF76B5CE37 найдены все3counterparts. pm_coex_slice_timeout_process
+на4207ab2c занимает6bytes: a0=1 иtailjump в316-byte pm_coex_go_to_sleep4207a9f0.
+Малый размер не оказался пустой реализацией. Семантика SDK5.5.4 иSDK6.1 не
+приравнивается наличием символов. Production app9C1A83BD/SDK/QEMU не изменены.
+
+15настоящих SDK negative controls проверяют fixed bits/branch targets/truncation/
+RELAX permission/repeated wifi_log/shared NVS/truncated archive;5analysis controls
+проверяют coverage/owner/memory/bounds/project state. Все20rejected. Новый proof
+factory-sdk-gaps-validation-20261024.json:24payload references,50296newgzipbytes,
+старыеpayloads reused. Replay пересобирает SDK matches/ancestor+delta/native links.
+Ни полные SDK archives, ни firmware ELF/dump/DROMdata/VMflash/RAM/UART не добавлены.
+Старый proof отдельно replay36adbd6f7/9controls pass; добавлен --source-revision.
+Детали reference/SDK_GAP_RECOVERY.md, новые helpers разделены по назначению.
+
+H10 на прежних4процессах продолжает работу: последнее подтверждение145cycles,
+2реальныхSTAoutages, oneROMboot/noerrors. Это pending24h, не completed pass.
+Source/main и physical device не менялись; push не выполнялся. Общий план активен.
+
+## 2026-10-25 — прерванный H10 и сохранённые memory warnings
+
+Предыдущая работа дала progress: QEMU improvements слиты/проверены и отправлены
+в main9135fc89ce. Новое продолжение проверило процессы, а не старые state files:
+supervisor34280/workload34996/guard13180/VM1512 отсутствуют, других процессов run
+нет. Status running остался в stale JSON; heartbeat24Oct19:57:54UTC. Причина
+неизвестна; хост не перезагружался после14Oct, matching crash events1000/1001
+в проверенном20-minute окне не найдены.
+
+Strict audit отверг незавершённый run. Diagnostic пересчитал1488completecycles/
+4pendingevents/25560.689541guest s/11909HTTP/24STAoutages, одинROMboot/noUARTerrors,
+minsampledfree55116B,1482validweathergenerations. Семь прежних phase-aware
+retained-loss flags12..220B сохранены и пока не объяснены. Ни утечка, ни её
+отсутствие, ни24h pass не заявлены. Snapshot/report counter lag на1цикл учтён.
+
+Новый replay verify_interrupted_runtime_evidence пересчитывает actual journal/
+trend, проверяет source/app/ELF/early record/owners и отвергает12negative cases.
+Proof runtime-interrupted-validation-20261025.json:24raw/payloadreferences,
+167082newgzipbytes, частьproducerpayloads reused; fullUART/RAM/flash нет.
+Evidence_verified отличается от workload/H10pass. App/ELF/source/SDK/старыйV8
+не менялись. План иRUNTIME_MEMORY уточнены.
+
+Main QEMU2DF90327 сохранён отдельным build/main-9135-riscv32.exe. Preflight4cycles/
+2outages/22.790034guest s с terminalguard/supervisor прошёл. Detached40-cycle
+qualification на той же app запущена отдельно; early capture наcycle0 выполнен.
+Её результат покаpending, новая24h приёмка не заявлена. Физическая плата не тронута,
+goal active. Продолжить разбор retained loss и остальные пункты полного плана.
+
+## 2026-10-25 — runtime current app на слитом QEMU main и новый H10
+
+QEMU main9135fc89ce/compiledmodelCB9DEAFD/executable2DF90327 проверен отдельно от
+прежнего V8. Все current model files совпали с сохранёнными source pins main
+integration report. Frozen47files/SDK/app/ELF/source не менялись; executable
+скопирован под отдельное имя main-9135-riscv32.exe.
+
+Preflight4/2outages/32HTTP/22.790034guest s и detached40/20outages/320HTTP/
+201.050119guest s завершены workload/guard/supervisor0. TenactualJPEGuploads,
+freshweather, concurrentGET, oneROMboot/noUARTerrors, inputsunchanged; все8ownerIDs
+затем отсутствовали поCIM. MaxHTTP4.043722guest s<6, minsampledfree54816B,
+SDKsummin20348B, minstackfill332B. Короткийscope не объясняет прежний retained loss.
+
+Schema2 verify_runtime_candidate_evidence принимает main manifest как отдельный
+явный тип идентичности и сохраняет schema1. Старый proof+16controls replay pass;
+новый proof runtime-main-validation-20261025.json:34raw/refs,30741newgzipbytes,
+20rejected controls. Четыре новых controls rehash ложные main manifests, поэтому
+ловится не только checksum mismatch.25audit/trend unit tests pass. Fullphysical
+dump/RAM/UART не копируются. Изменение касается tooling/evidence, не firmware.
+
+После terminalqualification запущен новый detachedH10 в .build/runtime-h10-main-
+20261025:25Oct11:23:20UTC,86400guest s/15s/outageEvery60. Earlyidentity0 сохранён;
+четыре live owners подтверждены CIM после появления guard. Самый ранний неполный
+process probe исключён/сохранён отдельно: guard PID ещё не был опубликован,
+null нельзя считать PID0. Новая запись хранит только четыре положительных ownerID.
+Это запуск, не24h pass. H10 и объяснение7memoryflags, whole-image/fullsuite/fault/
+hardware пункты остаются открытыми; цель active, без физического вмешательства.
+
+Повторная проверка нового H10 подтвердила4точныхPID/creationUTC,11cycles,
+oneROMboot/noUARTerrors. Один ad-hoc probe ошибочно сравнил DateTime, автоматически
+полученный ConvertFrom-Json, со строкойISO. Повторный запрос тех жеPID с-DateKind
+String подтвердил все4совпадения; VM не перезапускалась. Это ошибка представления
+в пробе, не потеря процесса и не runtime-helper defect. У старогоH10 PID реально
+отсутствовали независимо от времени. Рекомендация сохранена вWORKING_NOTES.
+
+## 2026-10-25 — точный TLSF inventory для расследования retained heap
+
+Работа изолирована в codex/small-tv-memory-retention от b4a851041. Исходные
+4owners основного H10 подтверждены CIM с теми же creationUTC; 152cycles и
+один ROM boot/noerrors на первой проверке. Его sources/SDK/app/ELF/frozen47files
+не менялись, VM не перезапускалась и второй observer не подключался.
+
+Добавлены runtime_instruction_image/runtime_tlsf_instructions/runtime_heap_topology
+и opt-in -HeapTopology. Exact C2 ROM geometry1604/4/8 и настоящий linked SDK
+walker исполняются в private host RV32. Дополнительные guest reads ограничены
+typed heap/vtable headers и size words; payload reads/heap writes/code escapes
+запрещены hooks. Full dispatch80bytes квалифицируется как ROM default +2patches;
+reserved size/alignment slots действительно zero. Schema6 archivable transcript
+replay балансирует live capacity+4bytes/block с настоящим free counter.
+
+11ROM/linked instruction tests, включая180random allocation/free/realloc steps,
+и8native-layout/topology tests прошли; baseline16memory/25analysis pass. ROM
+control показал12byte capacity padding при одинаковых live requests/count;
+после полного free исходный counter восстановился. Это возможный механизм,
+не доказательство причины7прежних12..220byte H10 warnings. Thresholds прежние.
+
+Prototype с ошибочным nonzero dispatch-slot expectation провалился, исправление
+квалифицировано заново. Его driver закрыл VM; redundant supervisor cleanup затем
+получил connection refused, все4ownerIDs отсутствовали. Этот harness cleanup
+defect остаётся отдельным follow-up. Exploratory40completed/208.439375guest s
+не имеет genuineearly0 и не включён в qualification; повторный независимый run
+снимает early0 автоматически в той же launch invocation. Работавшая ВМ ради
+пропущенного capture не прерывалась, zero не подделывался.
+
+Qualifiedpreflight4cycles/22.839657guest s и bound40cycles/203.530398guest s:
+22STAoutages/352HTTP/10JPEGuploads, oneROMboot/noerrors, inputsunchanged,
+workload/guard/supervisor0. Затем CIM подтвердил отсутствие8directowners и
+same-run Python/QEMU children. MaxHTTPsecond4.038217guest s<6, minsampledfree54804,
+SDKsummin27104, minstackfill428B. Все46snapshots/92heapinventories replay pass.
+
+Proof heap-topology-validation-20261025.json:44raw/payloadrefs,196599newgzipbytes,
+reuseпрежнихpayloads. Consumer проверяет source/unit/ROM/ELF/app identity, настоящее
+early0 и38negativecontrols; самосогласованно falsecounter, ROMwalkersubstitution,
+missingheaders/replay и rehashed falseQEMUmanifest отвергнуты. Исправлена ошибка
+run-prefix переменной в новом schema3 consumer. Старый schema2 checkpoint отдельно
+replay сsource-revision79594bd02/20controls pass. ПолныеRAM/flash/UART/SDKarchives
+не добавлялись, firmware/QEMU source не менялись. См.tests/HEAP_TOPOLOGY.md.
+
+Следующий шаг — typedTCP PCB/TIME_WAIT attribution и долгий диагностический
+контроль обычногоcadence; основной24hH10 и остальные пункты полного плана
+остаются открытыми. Внешняя физическая плата не затронута, goalactive.
+
+## 2026-10-25 — mailbox gate перед будущим TCP inventory
+
+TLSF checkpoint сохранён focusedcommit135e61860, рабочая копия была clean.
+Следующее исследование нашло synchronization prerequisite: native core-locking
+выключен, поэтому vTaskDelay чужой задачи не гарантирует quiescent TCP lists.
+Assembly linked sys_thread_tcpip42034632/132bytes сверена с sys_arch.c; DWARF
+lwip_task exprloc подтверждён независимо от compiler suffix. tcpip_mbox — pointer
+на sys_mbox_s с embedded queue, а не pointer на ещё один queue handle.
+
+runtime_tcp_gate.py использует ELF-specific qualified policy76B5CE37 и selected
+native fields. Empty mailbox, TCB event container, currenttask, полный owner/list
+и exacteventitem проверяются read-only. Busy возвращает явный отказ от дальнейшего
+walk, corrupt metadata — ошибку. Packet/queue-storage/TCB-context не читаются.
+Сохраняется scalar/list transcript с точным replay. Предварительный exploratory
+DWARF script попытался вычислить размер чужого flexible array и получил KeyError;
+новый parser читает только нужные поля. Actual QueueDefinition tag вместо xQUEUE.
+
+15hosttests pass. В отдельной настоящей QEMU VM unchanged runtime4cycles/
+2STAoutages/32HTTP/23.110207guest s,5same-stop samples, все5quiet. Underlying heap
+instruction replay pass, oneROMboot/noerrors; отдельный UARTguard не запускался.
+Foregroundprobe0, PID39284 и same-run Python/QEMU processes отсутствуют поCIM.
+Это gateprobe, не новая40cycle/H10 qualification и не TCP attribution.
+
+tcp-mailbox-gate-validation-20261025.json:27raw/payloadrefs/45308newgzipbytes,
+12semantic negative controls; verifier перепроверяет layout, source/unit/app/
+ELF/ROM, exactsame-stop SHA и raw reads, actual heap inventories. FullRAM/flash/
+UART/ELF не добавлялись. tests/TCP_HEAP_ATTRIBUTION.md фиксирует actualPCB/seg/
+pbuf ABI и оставшиеся steps, включая shared pbuf и containing allocation mapping.
+
+Основной H10 повторно проверен по4PID и exactcreationUTC:203cycles,
+lastsample3535.629206guest s, start25.097679, guardrunning, oneROMboot/noerrors.
+Это около3510guest seconds prefix, не24hpass. Ни его VM/inputs, ни физическое
+устройство не менялись. Продолжить TCP attribution, обычный длинный контроль,
+idempotent cleanup и весь оставшийся IMPROVEMENT_PLAN; goalactive.
+
+## 2026-10-25 — TCP lists, buffer metadata и exact allocation attribution
+
+Предыдущий goal turn дал progress:135e61860/82d901e2d и pointer983313540,
+real host/VM checks. Новое продолжение сначала проверило currentcleanbranch и
+4originalH10PID/creationUTC:210cycles,oneROMboot/noerrors. Его inputs не менялись.
+
+Добавлены runtime_tcp_layout, runtime_tcp_allocations, runtime_tcp_snapshot и
+runtime_tcp_journal; native ABI/state enum, fourPCBlists, send/ooseq/refused
+segments/pbufs, distinct sharing/refcounts/queue lengths/timers. Actual live
+block bounds получены callbacks точных ROM/linked instructions. Qualified
+metadata prefix0 проверен по linked do_memp_malloc_pool→mem_malloc→malloc и
+SDK/config(no tasktracking/poisoning/stats). Packet payload не читается; metadata
+alias/free/interior/cross-boundary pointers отвергаются до transport read.
+
+Новые -TcpTopology/--tcp-topology даютschema7, imply heap; старые5/6 сохранены.
+Mailbox gate вызывается до TCP walk, busy не становится нулевым TCP расходом.
+Отдельная replay/coverage class сохраняет additive TCP/unclassified consumed
+series, не приписывает неизвестные allocations сети и не обещает requested size.
+31initialhosttests pass; после двух journal cases acceptedv2 содержит33pass.
+Все используют actualROM malloc/free и native fields.25baseline audit/trend pass.
+
+Actualpreflight4/22.240650guest s иchurn40/203.479499guest s завершены:
+22STAoutages/352HTTP,10JPEGuploads во втором, workload/guard/supervisor0,
+sourceunchanged,oneROMboot/noerrors. MaxHTTP4.118874<6, minsampledfree54672,
+SDKsummin20308,minstackfill428 во втором.46TCP samples observed/92heapinventories
+replay. Только LISTEN/FIN_WAIT_2, peak3PCBs, TCP consumed80..504B. ActualPCB
+capacities76/208, headers4each,padding0; никакого queuedpbuf/segment в этих
+моментах не было. Реальная pending-traffic qualification остаётся отдельной.
+
+Первый ad-hoc cleanup probe ошибочно считал живыми любые процессы с прежними
+PID. CIM показал2повторноиспользованных PID(другие images,creationпослеterminal
+13:04:15UTC). Ничего не остановлено и VM не перезапущена; до nextlaunch
+проверены original owner exits. Новый scoped owner record/consumer различает
+originalexit/PIDabsence, проверяет roles, retained IDs/VM identity и UTCcreation.
+8negativeownercontrols/run включают живого исходного владельца и falseabsence.
+У churn40 все4PID после выхода действительно отсутствовали.
+
+tcp-inventory-validation-20261025.json:54raw/payloadrefs/242895newgzipbytes;
+полный replay source/unit/model/app/ELF/ROM/early0/typedreads/series и76semantic
+negativecontrols. Shared producer payloads reused, fullRAM/flash/UART/ELF/SDK
+archives не добавлены. Heap/gate legacy readers проверяются с135e61860/82d901e2d;
+новаяschema4 evidence использует отдельный verify_tcp_inventory_evidence.
+
+Старые7retained-loss flags12..220B не закрыты. Далее matched longcontrols на
+main2DF90327 и прежнемV8A5BE14C5, обычный15s/outageEvery60; затем pendingtraffic,
+unclassified deltas и cleanup уже закрытойVM. Полныйплан/fullimage/final/hardware
+scope и основнойH10 остаются активными, physicaldevice не тронут.
+
+## 2026-10-25 — producer23b641680 и два сопоставимых8h controls
+
+TCP checkpoint закоммичен23b6416805c3a5c00db179ab3a094eabdc402758.
+Отдельные CLI replay нового76controls, старогоheap38controls с135e61860 и
+старогоgate12controls с82d901e2d прошли. Workingcopy была clean; QEMU binaries
+перед запуском вновь совпали сmain2DF90327 иV8A5BE14C5. OriginalmainH10 на тех
+же4PID/creationUTC,341cycles/guest5904.619039,oneROMboot/noerrors.
+
+Запущены matched metadata controls на unchanged app/ELF9C1A83BD/76B5CE37,
+по28800guest seconds,interval15/outageEvery60,schema7. Earlyrecords captured0
+в той же launch invocation, затем CIM подтвердил4positive owners каждого.
+Run folders `.build/tcp-inventory-qemu-20261025/soak-main` и `soak-v8`; sibling
+`-start.json`/`-processes.json`/`-supervisor/` сохранять. Producer inputs в этой
+копии теперь pinned; новые их исправления/firmware builds — другая task worktree.
+
+| Run | Role | PID | Creation UTC |
+| --- | --- | ---: | --- |
+| main | supervisor | 40876 | 2026-10-25T13:40:41.8450240Z |
+| main | workload | 10056 | 2026-10-25T13:40:42.3564590Z |
+| main | guard | 2560 | 2026-10-25T13:41:25.1035970Z |
+| main | VM | 37236 | 2026-10-25T13:40:54.8297010Z |
+| V8 | supervisor | 27244 | 2026-10-25T13:42:23.9677670Z |
+| V8 | workload | 1044 | 2026-10-25T13:42:24.3646190Z |
+| V8 | guard | 10128 | 2026-10-25T13:43:06.7923920Z |
+| V8 | VM | 10776 | 2026-10-25T13:42:36.0331800Z |
+
+VMnames SmallTV-6ff6545a23db иSmallTV-6ebdccab147c. Повторная CIM-проверка на
+13:47:42UTC подтвердила все12originalowners трёхruns:mainH10362cycles/
+guest6272.078252,soak-main13cycles/guest265.678434,soak-v8=9/guest197.138608.
+Guardrunning/oneROMboot/noerrors каждый; это pending prefixes, не8h/24hpass.
+Метаданные наблюдения three-runs-owners.json в ignored runbase. Старые7часов,
+новые8+8 и основной24h не складывать. Не рестартовать из-за probe timeout.
+
+Далее full-journal matched comparison и разбор additive TCP/unclassified loss;
+не складывать независимые medians. Old7flags, pending guestbuffer probes,
+idempotent already-deadVMcleanup и fullimage/final/hardware scope открыты.
+Frozen47files/SDK/ROM/app/assets/ELF/три protected VMs не менялись; goalactive.
+
+## 2026-10-25 — офлайн-компоненты исходных медиан памяти
+
+Предыдущий запрос о QEMU завершён проверкой всех пяти worktrees/веток и реальным
+push main: 9135fc89ce уже опубликован. Единственная резервная ветка дублирует
+962cda7a6f с устаревшим README-путём; уникальных model/test changes в ней нет.
+Новые фиктивные merges не создавались.
+
+При возобновлении плана authoritative CIM подтвердил все 12 исходных owners с
+точными creation UTC: основной H10 410 cycles, controls main/V8 61/57 cycles.
+Supervisor running; сами JSON-файлы не считались доказательством liveness.
+Все три ВМ, producer inputs, app/ELF и frozen tools сохранены без изменений.
+
+Добавлены runtime_tcp_trend и analyze_tcp_runtime. Полный schema7 replay
+предшествует расчёту. Исходный runtime_trend и его критерии не изменены:
+3600s warmup/window, lcm(20,outage cadence), полное покрытие фаз и прежние flags
+по последовательному спаду/разбросу первого окна. Компоненты берутся из тех же
+центральных снимков; независимые медианы не складываются. Equal-free ties
+сохраняют ranges и distinct observations; busy не превращается в нулевой расход.
+TCP release и unclassified growth остаются знаковыми и точно дают исходную loss.
+
+22 math + 8 real CLI protection tests pass. Реальные CLI на завершённых 4+40
+cycles воспроизвели 46 снимков и прежний insufficient_steady_state_data. На
+live prefixes main/V8 проверены 67/62 cycles, 68/63 snapshots, 1167.278640/
+1069.220519 guest seconds; pending и до конца прогрева, не 8h или H10 pass.
+
+Архив tcp-trend-validation-20261025: 26 refs, 14 новых gzip / 24760 bytes,
+12 reused payloads. Consumer повторяет исходный ROM/TCP replay и 76 controls,
+потом сверяет paired series и новые CLI findings; 16 новых altered-report
+controls отвергаются. Описание и команды в tests/TCP_TREND_ATTRIBUTION.md.
+Неизменяемый архив не содержит изменяющихся soak prefixes или полных RAM/flash.
+
+Старые 7 retained-loss flags не объяснены, пороги не ослаблены. Дальше полные
+controls и unclassified deltas, реальные queued buffers, cleanup закрытой ВМ,
+whole-image/full suite/24h/physical gates. Весь исходный scope и goal активны.
+
+## 2026-10-25 — selected PM/timer gaps сверены в обе стороны
+
+После e572291ef продолжен whole-image пункт, без изменения pinned producers.
+В libpp.a/pp_timer.o relocation pm_coex_slice_timeout_process указала на
+pp_timer_coex_slice. Полные factory bytes уточнили caller4207b120: это call
+в wrapper4207b11a..4207b12c. При пробе обнаружилась важная неоднозначность:
+такой же shape matcher принимает соседний wrapper4207b108 с другим callee.
+Новый match_factory_timers требует реальные callee/shared state anchors,
+включая scoped object-local .LANCHOR0; одним совпадением fixed bits не ограничен.
+
+Четыре тела4207581e..42075896 определены как pm_dream_timeout_process,
+pm_sleep_delay_timeout_process, pm_disconnected_sleep_delay_timeout_process и
+pm_coex_restart_timeout_process. Вместе с пятью timer wrappers: 238 SDK bytes,
+210 linked factory bytes, 4 local branches. Предыдущие три SDK anchors заново
+проверяются по тем же immutable libraries, исходные/установленные SDK не меняются.
+
+Новый reverse/native_timer_match проверил эти же девять моделей на native
+ELF76B5CE37: полные тела, реальные ELF callee/global names и shared local state
+совпали после permitted relocation/relaxation. Разница sleep-delay32/28 bytes —
+разрешённое call relaxation. Transitive SDK implementations не приравниваются.
+Восемь factory и две native подмены отвергнуты, включая настоящего соседнего
+двойника и изменённое return value. Артефакты — два gzip / 6438 bytes; источники,
+точные replay-команды и ограничения в reference/SDK_TIMER_GAPS.md.
+
+Persistent Ghidra DB и firmware не изменены. Уточнены имена/границы выбранных
+SDK gaps; callback registration, достижимость, другие whole-image gaps,
+retained loss/длительные runs и final/hardware scope остаются открытыми.
+
+На 14:24:02 UTC повторно сверены все 12 исходных PID/name/creationUTC. Основной
+H10 —454 complete cycles, metadata main/V8 —105/100. Все supervisor/guards
+running, по одному ROM boot, UART errors пусты. Запись owners-after-static-checks
+в ignored tcp-trend-analysis-20261025; это liveness/prefix, не итог qualification.
+
+## 2026-10-25 — timer table, dispatcher и bounded transient recovery
+
+Предыдущий goal turn дал progress: e572291ef/c473d3caa. На старте снова CIM
+подтвердил все12 original owner identities; H10=457 cycles, schema7 main/V8=
+107/103. Три guards/supervisors running, один ROM boot и no UART errors.
+Pinned app/ELF/SDK/producers/frozen tools и ВМ в этом продолжении не менялись.
+
+Новый audit_timer_dispatch связал initialized SDK table120B/14event IDs плюс
+sentinel с17 полными телами на каждый образ. Все SDK relocation masks/local
+branches и shared anchors проверены. Из четырёх setter lookalikes единственная
+register/post пара использует один slot: factory3FCC3100/native3FCB5D98.
+Table addresses3FCB52F8/3FCAC978, dispatcher420ACC28/420D1486. Native event11
+имеет явные names pp_timer_keep_alive/pm_keep_alive_timeout_process вместо
+старых max_idle names; transitive equivalence не заявлена. Предварительный
+full-body probe старой100B callee model не совпал с новым128B телом; нужен review.
+
+RecoverFactoryTimers в новой disposable copy с -readOnly/-noanalysis:
+18 created+3 existing renamed, 21 qualified bodies и14 table owners. Enumerated
+5143→5161, manager5148→5166; global+local instruction deltas ровно143, program
+memory hashes unchanged. Повторный headless добавил точный before-range count;
+это осмысленная проверка границ, не перезапуск firmware/ВМ. Оба runs завершились,
+все10 исходных и10 copied project files остались прежними. Full graph хранится
+ignored; архив использует только delta и старые адресные payloads.
+
+Приватный host Unicorn выполнил1002 случая точных178B dispatcher bodies:
+все256 IDs, poison prefetch для15..255, null, permutation fallback, null callback
+и callback return0. Callback/log/free — declared external stubs. Обнаружен SDK
+defect в обоих образах: pre-bound byte read за table для15..255, PC420ACC62/
+420D14C0. После него invalid message отвергается и освобождается; valid0..13
+не проявляют OOB. Production bug пока НЕ исправлен, tests это characterization,
+не разрешение переносить ошибку. Guard нужно делать в другой firmware worktree,
+с проверкой всех direct/pointer входов и free/ABI ownership.
+
+timer-dispatch-validation-20261025:28refs,15newgzip/47112bytes,13reused payloads.
+Consumer реально воспроизвёл ancestor20controls,1002instructioncases и15 новых
+table/recovery controls; bounded metadata и full xref audit396GP прошли.
+Детали/команда в tests/WIFI_TIMER_DISPATCH.md. Цель, прочие whole-image gaps,
+старые memory losses, текущие длительные tests, full suite и hardware открыты.
+
+Повторная CIM-проверка14:47:09UTC подтвердила все12 original owners: H10=511
+complete cycles, schema7 main/V8=162/158. Guards running, oneboot/noUARTerrors.
+owners-after-audit.json сохранён в ignored base; elapsed durations не складываются.
+
+## 2026-10-25 — production guard до Wi-Fi SDK table prefetch
+
+Аудит сохранён cdd3646f9 в memory-retention. Для firmware исправления создана
+codex/small-tv-timer-bounds в repo/.worktree, от этого commit; /.worktree/ уже
+tracked ignore. Старые три runs и их inputs не менялись. Новый wifi_timer.c
+в network category помечен FIXED_FACTORY, ID14..255 отсекаются до vendor code,
+message освобождается тем же OSI->_free один раз. Валидные/null paths делегируются.
+Version/target/pointer/adapter layout compile assertions; DEBUG не отключает guard.
+
+Первая линковка не извлекала wrapper object из static app archive. Добавлен
+explicit undefined symbol к wrap option. Следующий post-link prototype выявил
+реальную ошибку предположения: ppTask SHN_ABS40001C44 — ROM trampoline, SDK522B
+symbol не является ROM554B function. Ошибка checker не была пропущена/объявлена
+pass: выстроена проверка pinned ROM289CE00E, event8 jump table и поля+356.
+Native wdev_funcs_init3386B целиком совпал с текущим SDK object и записал guard
+через настоящий function-pointer relocation. В source archives3refs, но ppTask
+body из archive здесь не linked; реальный вход подтверждён через ROM/table.
+
+Final DEBUGoff build V3 успешен. Архив appC91294FC/ELF9E4EC88D/source04B19378,
+1476480bytes (+48), guard body46B. Путь firmware/development/small-tv-esp32c2-
+reconstructed в ЭТОЙ новой копии; старые app9C1A/ELF76B5 в protected копиях целы.
+build.ps1 теперь проверяет реальные link/table/ROM identities перед archive;
+checker sources входят в compiled-source manifest, trace сохранён с firmware.
+
+Private instruction fixture:258direct cases +256ROMevent cases +4feature init
+tails =518pass. Последний initializer tail выполняется от успешного calloc до
+реального return, проверяется финальный guard slot. Сначала fixture не имел
+beacon callback precondition от предшествующего wdev_data_init и ловил read0x10;
+теперь реальные initialized ELF data и явно declared opaque beacon table stubs
+дают корректный контекст. Никаких unknown reads не игнорируется. Scheduler,
+earlier APIs и реальные child callbacks этим не квалифицированы.
+
+All242invalid byte IDs: vendor не вызывается, timer table/OOB reads0, free1.
+Valid14 IDs и null возвращают прежнее; bare vendor control всё ещё ловит OOB255.
+Consumer пересчитывает source ledger, actual SDK bodies/ROM и все518cases;
+source identities проверяются до/после. Proof wifi-timer-guard-validation-
+20261025.json и1902B gzip,12source pins. Initial prefix-only successes сохранены
+в ignored logs; acceptedv2 включает полный initializer return. Source/CMake comment
+pin изменился между ранними probes, поэтому final unit был повторён на exact inputs.
+
+Build follow-up: прежний cached JPEG jconfigint BUILD20261020, fresh20261025.
+Codec sources/patches одинаковы, raw archive SHA d690..→9c009.. и cache codec ID
+6b537..→2a6d6.. отличаются. Не маскировать SHA: нужен отдельный reproducible
+recipe fix и тесты cache reuse across paths/dates, с invalidation реальных codec
+changes. Эта оптимизация записана в плане и пока не выполнена.
+
+Следом commit проверенного guard/build/artifacts, отдельный current QEMU preflight
+4/40, затем остальные runtime/full-image/fullsuite/hardware пункты. Старые7memory
+findings не объясняются этим invalid-ID исправлением; весь goal active.
+## 2026-10-25 — QEMU runtime qualification of Wi-Fi timer guard
+
+- Revalidated actual Git/worktree state after QEMU main audit/push. Last guard
+  preflight had genuinely finished; truncated launch output did not justify a
+  restart. Replayed its full journal, exact inputs and genuine cycle-zero record.
+- Launched one owned schema5 churn40 on unchanged appC91294FC/ELF9E4EC88D and
+  main9135 executable2DF90327. Captured four original owners after guard attachment.
+  It completed40cycles/320HTTP/20outages in161.595062guest seconds; preflight was
+  4cycles/32HTTP/2outages/17.959790seconds. Both workloads+guards exit0, supervisors
+  complete, inputs unchanged, one ROM boot and no UART panic/reset each.
+- Added offline reader schema4: exact arbitrary producer prefix, actual UART
+  replay, start evidence for both runs, typed original PID/name/creationUTC exit
+  verification. A distinct process reusing a PID remains acceptable; a still-live
+  original owner is rejected. No running producer sources or binaries changed.
+- Saved47payloadrefs with37241new gzip bytes. Replayed new proof/28negative
+  controls and previous schema2 main proof/20controls;25analysis tests also pass.
+  This only qualifies short ordinary runtime of the new build. No new live invalid
+  ID injection, H10, independent display/network or physical acceptance claim.
+- Found old mainH10 terminal failed at526cycles, timeout waiting for/start_upload.
+  Its complete journal independently yields4207HTTP/8outages/4pendingevents,
+  2108ROMcrosschecks and9040.980895observed seconds; inputs unchanged, no panic.
+  First diagnostic used an incorrect guessed chunk count and was rejected; rerun
+  derived10chunks from the actual fixture and preserved the original sequence.
+  QEMU log535WSAEventSelect invalid-socket warnings are a lead, not proven cause.
+  All4oldowners absent, supervisorworkloadexit1/guardexit0 plus cleanup refused.
+  Save the failed artifact and investigate before any replacement H10; two matched
+  schema7 controls remain running and protected.
+
+## 2026-10-25 — preserve the failed main H10 before reproduction
+
+- Saved report, complete events, UART, QEMU warnings, traceback, cleanup error,
+  supervisor, genuine start and original/final process identities in a distinct
+  historical failure archive. It has 19 payload references and 64787 new gzip
+  bytes; no duplicate ELF, SDK or full Flash/RAM dump.
+- Added an offline reader that recomputes the exact observed prefix, original
+  trend algorithm and UART bytes while requiring terminal workload failure.
+  Seven actual negative controls reject false success, full-scope/duration claims,
+  missing work, altered journal, successful supervisor and a live original owner.
+- Actual replay with --recheck-inputs passed. All original absolute inputs were
+  rehashed, including the pinned QEMU executable. The prototype expected an
+  explicit null elapsed field; the real failure omits it. Corrected the reader
+  without editing the report or inventing an end time.
+- Documented that 535 invalid-socket warnings do not establish the HTTP timeout's
+  cause. The existing finally block already closed the VM, so failure PC/memory
+  were not available. Next diagnostic must capture bounded state before cleanup;
+  no automatic timeout increase or fresh H10 was used to hide this failure.
+- At 15:55:40/41 UTC, CIM matched all eight original owners of the separate main
+  and V8 metadata controls. They had 323/317 cycles, running UART guards, one ROM
+  boot each and no guard errors. Their input trees and executables remain frozen.
+
+## 2026-10-25 — fix redundant cleanup without hiding workload failure
+
+- Added a process-identity check to the host cleanup module. The session timestamp
+  is an upper bound on original creation; a later or different process at the PID
+  is left alone. Retain the original kernel handle during helper execution and
+  accept an already-exited original without a second QMP stop. Preserve real
+  helper exit codes and both logs. Existing workload failure stays failed.
+- Inspection failures initially bypassed helper execution in the prototype.
+  Corrected this before final qualification: record the diagnostic error, retain
+  unknown liveness, and still attempt the existing nonce-checking helper. A
+  nonzero helper result with unknown/live ownership remains an error.
+- Added 13 real OS canary cases, including successful helper cleanup despite
+  malformed identity. The stale-time case is a controlled live-canary identity
+  fixture, not an actual kernel PID-reuse event. Live canaries remain intact.
+- Initial harness failed on a transient sharing conflict reading a new JSON.
+  Stopped the exact remaining fixture through its verified nonce protocol and
+  confirmed both wrapper/child gone before rerun. Added bounded same-file retry
+  and cached identity. V2 passed 12 cases; final V3 passed 13 cases after the
+  inspection-error fix. All 10 previous supervisor tests also passed again.
+- Final real QEMU fault test used the pinned main executable and unchanged C912
+  image. It stopped all three owned processes and required no test fallback kill.
+  Replayed cleanup of the actual retained closed H10 session: owner absent,
+  helper skipped, no added cleanup error, original passed=false preserved.
+- Saved four final reports / 8314 gzip bytes with seven source pins. Updated
+  historical runtime replay to use d7dccb92f source revision; actual replay passed
+  after cleanup source changes. No firmware, SDK, frozen helper or live matched
+  control input changed. Failure-state capture and timeout cause remain open.
+
+## 2026-10-25 — preserve bounded failure state before cleanup
+
+- Added failure capture inside the existing QMP context so actual typed state is
+  saved before closing QMP/RSP/the owned VM. Initial HTTP exception is preserved
+  even if diagnostic transport, bounds or output fail. No normal-path extra stop.
+- Kept type conversion in a separate native-DWARF module: compilation-unit scoped
+  photo globals, nested queue offsets, scalar sizes and signedness. No old-ELF
+  offsets or relaxation of the TCP synchronization allowlist.
+- Added a shared RSP deadline and bounded existing-QMP stream. Caps: five seconds,
+  192 memory requests, 32768 requested bytes, per-read SRAM bounds, 64-KiB artifact
+  and 16-KiB serialized usernet component. Record PC/SP/RA and typed counters,
+  task metadata, queue/mutex owners; no raw stack, allocator or HTTP payload.
+- First localhost socketpair test blocked during Windows fixture setup. Inspected
+  original Python processes/TCP state, stopped only verified PID45000 with held
+  handle/creation identity, and polled its original exec to terminal. Replaced
+  setup with explicit bounded IPv4 connect/accept, then ran normally authorized
+  local-network tests. No production VM or live long-run input was touched.
+- 10 real-socket RSP deadline tests and 10 diagnostic failure/file/budget tests
+  passed, including partial replies/events, oversized metadata and original-error
+  preservation. Read request and byte limits stop before issuing the next read.
+- Final real C912/main9135 run injected a host timeout only after actual guest
+  /start_upload HTTP200. Snapshot existed before stop with matching final SHA;
+  original exception and kernel process identity preserved. Capture complete in
+  0.047 s / 96 requests / 2230 bytes. No test fallback cleanup needed. This is a
+  diagnostic-path test, not the historical timeout's cause or H10 acceptance.
+- Archived31 payload references/22 source pins,17 new gzip/37969 bytes, reused
+  unchanged blobs and moved an unreferenced reader prototype to ignored build.
+  Actual reader replay recomputed journal, UART and exact ELF layout;11 rejection
+  controls passed. Normal-path preflight and an owned long diagnostic run follow.
+
+## 2026-10-25 — normal path passed; one diagnostic duration run started
+
+- Committed the complete diagnostic feature as70cd3e5be before launching its
+  ordinary schema5 preflight. Genuine cycle-zero and all four owners captured.
+  It completed4 cycles/32HTTP/2outages in18.816259 guest seconds; workload/guard
+  exit0, supervisor complete, inputs rehashed and original owners exited.
+- Verified no failure file/metadata on success. Independently recomputed full
+  journal/UART and12 workload/owner rejection controls. Saved nine raw records,
+  10446 gzip bytes, under runtime-failure-capture-preflight-20261025.json.
+- Launched exactly one separate diagnostic-main with86400 guest seconds,
+  interval15/outage60, same committed producer and unchanged C912/9E4E app/ELF.
+  Captured genuine start0 and four exact owner identities, not a recreated start.
+- CIM at16:45:03UTC verified all four original owners;3 cycles complete, one ROM
+  boot and running guards. Old main/V8 metadata controls retain all eight original
+  identities and444/437 cycles. These pending prefixes do not establish H10/8h.
+  Source trees, shared SDK/ROM/helpers and pinned executables are now protected.
+
+## 2026-10-25 — factory item4: real PM cancellation and recovery comparison
+
+- Qualified native timer layouts from linked DWARF and factory alarm/marker
+  predicates independently. Eight literal RV32 predicate cases, eight decoder
+  cases, ten rejection cases and four uninitialized/ROM-unbound cases pass.
+- Observed natural station disconnects on fresh factory/native QEMU copies.
+  Native keep-alive is armed at pm_stop exit, then cancelled by the immediately
+  following cnx_sta_leave call. Hardware entry/return observations show alarm
+  cleared before deadline. ROM/OSI/backend ownership remains bound; native HTTP
+  recovers. No SDK patch justified for this path.
+- Factory baseline already inactive: armed cancellation not proved. FactoryHTTP
+  did not recover after APreturn; PMinactive/apphint2 persisted. Combined report
+  stays failed. Exact stall cause and QEMU dependence remain open.
+- Archived five bounded raw records/9956gzipbytes and exact input pins. Offline
+  replay passes/nine altered-evidence controls rejected, including forgedfactory
+  pass/full-lifecycleclaim. Both finalVMs absent, oneROMboot/no panic each.
+- CIM18:37:44UTC: all12protected originalowners match, pending diagnostic243 /
+  matchedmain682/V8=674cycles, runningguards/noUARTerrors. Not final duration
+  acceptance; frozen sources unchanged. Points1–3 remain deferred.
+
+## 2026-10-25 — factory item4: narrowed disconnect stall beyond station leave
+
+- Matched entire factory/native cnx_sta_leave against exact wl_cnx.o archives:
+  662/628 linked bytes and PMstop binding. All caller branches/lifetimes remain
+  outside this static identity result.
+- Final new owned factory trace observes ten boundaries. PMstop and complete
+  leave/tail-helper return, as do ROM crypto and indirect SDKcallback. SDK event
+  post with ID5/41bytes returns0; application callback isn't reached in bounded
+  observation after APreturn. Cause and actual queue/delivery remain open.
+- Corrected an exploratory observer's uncleared hardware breakpoint; excluded
+  that invalid run and all prototypes from final evidence. No firmware patch.
+- FinalVM37708 absent at18:55:01UTC, oneROMboot/no panic; owned cleanup/controller
+  completion/source rehash pass. Saved four raw records/12414gzipbytes; offline
+  replay and nine rejection controls pass. Continue event delivery/preceding
+  handlers, with no assumption that the driver or QEMU caused the stall.
+
+## 2026-10-26 — factory reconnect failure explained; native correction verified
+
+- Confirmed original successful startup removes both app event handlers after
+  its first lease. Actual unregister IP0/WIFI_ANY calls and both zero returns
+  observed at boot. Added the existing correction's FIXED_RECONSTRUCTION comment
+  to native network_init; executable code and firmware artifacts unchanged.
+- Traced real factory queue send→dequeue→SDK handler→return. Event5 reaches the
+  dedicated sys_evt task; its application callback has already been removed.
+  This closes the specific recovery-cause question without a QEMU/SDK patch.
+- Added24 literal full-dispatch cases/all21instruction starts,9 selected startup
+  tail/error cases,9 native callback events,6metadata cases/15rejection controls.
+  Decoder and byte qualification are separate modules; payload/stack not exported.
+- Fresh native QEMU again clears connectivity, cancels keep-alive and restores
+  HTTP after APreturn. Final factory/native processes1388/40996 absent by actual
+  CIM10:24/10:14UTC, oneROMboot/no panic each. No board I/O. Observer normalized
+  to required GitLF before final capture; earlier11984 proof retained in scratch.
+- Archived six raw records/15223gzipbytes/20source pins; offline recomputation
+  passes and rejects11 altered runtime records. Historical failed factory gate
+  stays failed; retaining callbacks is an intentional native correction.
+- Previous long-test processes are all absent, with stale running files and
+  unaccepted654/1091/1081cycle prefixes. No restart or final acceptance claim;
+  preserved sources/metadata for later analysis. Continue factory item4.
+
+## 2026-10-26 — RV32 disassembly corrected before further factory call searches
+
+- Previous goal turn PROGRESS:25b8ef015. Continued the user's factory item4;
+  no return to deferred1–3, physical I/O, new VM or firmware build.
+- Reproduced ISA-less GNU interpreting factory712b at420aeb6e as RV64 C.ADDIW,
+  even with -m riscv:rv32. Independent RV32 execution proves C.JAL to420af10a,
+  RA420aeb70 and unchangeds6. Added a separate code-only ISA-view module with
+  real-decoder canary, immutable byte/tool hashes and bounded temporary cleanup.
+- Updated selected IROM exporter; added full executable-region exporter and
+  raw-byte/call/graph audit as separate tools. Transfer assistant recovers old
+  compact calls with visible warnings, rejects other RV64 input and preserves
+  canonical compressed/numeric-register stack hints. No native behavior changed.
+- Full export813936B/288036rows preserves all287952old rows and396GP accesses;
+  -z adds84zero halfwords/168B.453C.JAL candidates previously443c.addiw/10.insn.
+  Against frozen5143-functiongraph:448matching refs/452known targets, five sites
+  remain explicit. No reachability or semantic-completeness claim from listing.
+- All29tests pass without skips, including every2048compact encoding through
+  literal RV32 and actualGNU. Evidence reader recomputes graph/byte/call audit,
+  reruns tests and rejects8report alterations plus one actual wrong GNU target.
+  Final consumer exec0c42ea terminal0. Prior output was unavailable after context
+  compaction; verified original consumer absent before rerunning only the reader.
+- Saved3gzip11468B/10sourcepins and reused hashed graph ancestor/delta payloads.
+  Documentation distinguishes old byte audit from misleading mnemonic searches.
+  NEXT qualify five call sites and SDK boundaries, then remaining TIM/null,
+  station+820 lifetime and negotiated-period ranges. Whole-image/final full/
+  independent network/display/duration/hardware acceptance remains open.
+
+## 2026-10-26 — five runtime call owners qualified; shared nothrow OOM defect found
+
+- Previous goal turn PROGRESS79fc5c424. Continued factory item4 in the same task
+  worktree. Factory/native ELF, app, SDK, QEMU and frozen inputs intact; no VM,
+  physical I/O or firmware rebuild.
+- Qualified10factory/508B and9native/496B complete SDK/runtime bodies. All five
+  compact-call sites bind named relocations to checked targets. Seven pinned
+  objects used; factory compiler identity and whole-SDK equivalence not claimed.
+- Scalar/array nothrow bodies look alike. Resolved the exploratory naming trap:
+  actual _ZnajRKSt9nothrow_t→_Znaj veneer→_Znwj, verified against native symbols.
+  Only native Unwind_Resume absent. Tiny body-only matches cannot name callees.
+- Executed176literalRV32 cases:132panic frames/restore/mret, allocations0/1/512/
+  UINT32_MAX, handler retry, TLS null/empty/one/two and explicit landing pads.
+  Returning panic callback/direct EH entry are artificial controls. Invalid empty
+  private stub bytes fixed before final execution; not a firmware CPU exception.
+- NTH-ALLOC-FAIL confirmed in both images: mallocNULL/no-handler makes nothrow
+  array new abort before returningNULL. Factorycaller42040efc requests512B and
+  has a NULL branch. Desired contract stays false. Fix this next, preserving
+  shared SDK/frozen builds and testing actual NVS/network error handling.
+- Saved10gzip62267B/12sourcepins. Consumer recomputes19bodymatches/176cases,
+  13inputrejections and7reportcontrols, including forgedOOMfix. Original images,
+  library and object pins rechecked. No persistent Ghidra recovery yet.
+- Broad exploratory compiler scan stopped by verified process handle/creation
+  identity; originalexec90076 terminal1, no pass claimed. Narrow object scan
+  completed normally. NEXT safe nothrow path, source/target tests/production app;
+  then remaining TIM/lifetime/BSS/aliases and wider deferred acceptance gates.
+  Final offline consumer exec3a80d5 terminal0 with all176cases and13+7controls;
+  desired OOM contract staysfalse. Firmware fix and acceptance remain open.
+
+## 2026-10-26 — native nothrow OOM corrected and production firmware verified
+
+- Previous goal turn PROGRESS: cfd5cb9f3. Added one platform CPP module with a
+  shared allocation loop and two ordinary nothrow wrappers. Failure/no-handler
+  returns NULL; zero size, retries, handler changes/nonreturn and free ownership
+  are preserved. No shared SDK patch, physical I/O, new endpoint or Flash writes.
+- Post-link verification matches all three bodies and the complete NVS Page::load
+  caller. Both global and file-local helper targets are checked. Added CPP and
+  checker files to source manifests, and made the 26 CPP cases mandatory in the
+  ordinary native gate. Restored the missing earlier Wi-Fi timer guard inventory
+  row; simple C-linkage/noexcept parsing and omission controls now cover 223 app
+  source definitions. All 16 inventory tests pass.
+- Final DEBUG-off app 4F2C / ELF EB20 / source 5B6252 saved in development:
+  1475840 bytes, 640 fewer than C912, 58 bytes of new helper/wrappers and 60160
+  bytes free in the app partition. Final build session 50378 completed with exit 0;
+  executable bytes equal the initial build; strengthened-checker metadata differs.
+- 26 host and 26 literal RV32 cases passed, including four NVS outcomes. The real
+  old 9E NVS path aborts; the new EB20 path returns ESP_ERR_NO_MEM. Partition I/O,
+  memset, malloc/handler and free are declared private CPU boundaries. Upper
+  startup ESP_ERROR_CHECK remains fatal on an NVS initialization error; this is
+  not global OOM recovery. Getter mutex constructor registration and pthread
+  initialized-mutex source path were inspected separately, not called full
+  transitive RTOS execution.
+- Final ordinary native gate session 33184 completed with exit 0: 6300 native
+  checks, 3727 privacy assertions and 26 CPP cases. Initial native observation
+  had 6298 checks; dispatch contains conditional async-wait CHECKs, so the counter
+  is an observed run value, not a fixed coverage requirement. No assertions or
+  thresholds were relaxed. Six independent artifact checks also pass.
+- Final network session 93791 completed with exit 0: HTTP setup/scan/configure,
+  software reboot, persistent cold boot and reset retain settings and fresh SDK
+  SNTP time. Separate display session 3351 completed with exit 0: one factory
+  and one native setup frame, all 115200 pixels exact, without network readiness
+  as an LCD gate. Four final VM owners 34392/21584/21168/35764 are absent by CIM
+  at 12:24:26 UTC; held network handles exited with code 0.
+- First network prototype expected the frozen helper subnet 10.0.2.15. The actual
+  configured SDK/VM uses 192.168.43.15; the new scoped predicate derives its
+  expectation from that VM. Prototype failed and closed; later independent runs
+  pass. Frozen helpers and QEMU remain unchanged. Private CPU prototype needed
+  an explicit ROM memset boundary; that fixture issue was fixed before capture.
+- Archived 14 gzip payloads / 124100 bytes / 30 source pins, reusing the previous
+  qualified runtime record. Final reader session 22193 / output 8f0061 exited 0:
+  before/after/static replay, 13 input controls, SDK clock arithmetic, two whole
+  frames and five runtime mutations. Full VM OOM injection, whole-image semantics,
+  full/24h and hardware acceptance remain unproved. Continue factory metadata,
+  caller matching, TIM/lifetime/BSS/aliases, then deferred points 1–3. Goal ACTIVE.
+
+## 26 October 2026 — qualified runtime metadata recovery
+
+- Continued the user's factory priority (item 4). Added RecoverFactoryRuntime.java
+  and separate specification/graph-validation/control modules. Ten complete
+  object-qualified bodies / 508 bytes now have precise names and extents in a
+  disposable Ghidra 12.0.4 read-only session. This is an analysis correction;
+  production app 4F2C / ELF EB20, SDK and QEMU remain unchanged.
+- Recovered panic, the disconnected nothrow landing pad and TLS destructor;
+  split DeleteException out of the overlong Resume body and trimmed end-catch.
+  Three functions created, 116 instructions added; enumerated 5140 to 5143.
+  FunctionManager separately reports 5145 to 5148. Its pre-existing five-record
+  difference is retained without interpreting it as completeness.
+- Detached return at 420a3e08 and forwarding abort stub at 420a3fe0 remain decoded
+  and explicitly unowned, ten bytes total. No SDK name is inferred from their
+  short byte patterns. Full metadata edits affect 19 exported function records,
+  including changed incoming-reference owners; all other graph content is retained.
+- Independent checker rebuilds full-object matches, every qualified instruction,
+  the entire graph delta, RV32 call targets/AUIPC-JALR and the existing bad_alloc
+  destructor data argument. All 453 C.JAL have exact call edges and target
+  functions afterward; before had five missing edges and one unknown target.
+  This does not prove their reachability or whole-image semantic equivalence.
+- Both successful headless executions finished with exit 0 and explicit
+  read-only discard footers; first session 24902, final session 85890. Original
+  and copied project inventories all match the ten original file hashes after
+  execution. No byte patches, persistent metadata saves, VM, physical serial,
+  reset or flashing performed. Failed Python checker prototypes were corrected
+  before final validation: branch_target raises on indirect code, and a PARAM
+  pointer needs object relocation plus the existing edge, not an adjacent LUI.
+- Archived six new gzip payloads / 11097 bytes / 17 source pins, reusing the old
+  complete graph and seven runtime objects. Consumer output 61b949 completed 0;
+  all 20 actual altered-input controls were rejected. Existing runtime evidence
+  replay output 1b9dd6 also completed 0: 176 literal cases, 13 input and seven
+  report controls, with the historical failing-before OOM flag preserved.
+- Read-only inspection places factory allocation call 42040efc in Ghidra body
+  42040e56..42040f8e (312 bytes). Complete SDK-source identity is still pending:
+  factory SDK descriptor is v5.5.4, and its inline Header initialization differs
+  from current SDK6.1 object code. No relocation masks were weakened and no
+  compiler version was inferred. Next: caller identity, TIM/null-completion,
+  station lifetime, BSS periods/overflow and aliases. Broad goal remains ACTIVE.
+- Final staged-source check aacd3a confirmed all 17 pins equal Git index bytes
+  and production app SHA is unchanged. Final consumer 2ef9bb completed with exit
+  0 and repeated all 20 rejection controls. No active process from this checkpoint.
+
+## 26 October 2026 — full factory NVS caller and actual OOM path
+
+- Previous goal turn made progress in 9ef0130b1. Continued user item4 in the same
+  clean factory-audit worktree. Identified the complete factory caller42040efc
+  as nvs::Page::load42040e56..42040f8e,312B. Four factory bodies1442B and four
+  native bodies1158B fully match unchanged source objects with strict local
+  control flow/relocation/RELAX handling; no matcher or old ELF pin was weakened.
+- Downloaded the official GCC14 Win64 package only under this task's ignored
+  build directory. Its705866147B archive SHA c2734714… matches SDK5.5.4 tools.json.
+  Clean SDK735507283d5b, GCC14 esp-14.2.0_20260121, RV32IMC/Newlib/Og/no-shrink-wrap
+  produce the full match. This is a sufficient matching profile, not proof of
+  the factory compiler version or complete configuration.
+- Early exploratory GCC15/14 compiles mixed the current Picolibc config with
+  Newlib headers and failed. Consistent Newlib succeeded. Standard Os/O1/O2/Og
+  alternatives did not fully match; Og with shrink wrapping disabled did.
+  Diagnostics remain ignored, not promoted as successful proof. The public
+  fixture compiler now uses eight SDK include roots and explicit inputs.
+- Two clean analytical builds0b2052/a3b38d finished0. Object9ed443fe… and
+  layout-carrier314324a8…, plus canonical provenance, are byte-identical in
+  separate output directories.258dependencies/34SDK files pinned. Source SDK
+  and current SDK6.1 remain clean; no production/bootloader/flash image built.
+  GNU ld resolves debug relocations in the carrier because this elftools version
+  cannot relocate RV32 ET_REL DWARF; carrier code is not executed as a firmware.
+- Both DWARF profiles show Page84B/base8/state12/seq16/version20/used64/erased66/
+  partition80/read_raw-slot12. Source Page::load and CRC bodies are identical
+  across SDK versions. Current C2 code is304B with out-of-line Header constructor;
+  factory is312B with an inline reserved-byte loop and separate find helper.
+- 394 actual caller cases (197 each) passed every full Page-byte/return/ABI/
+  ownership check and reached all120/118caller instruction starts.442 direct
+  factory find cases reach all51helper starts, covering0..9/127/128/129 lengths,
+  every dirty index and all-erased, with an independent bounds-read hook.
+  Normal caller matrix uses explicit nullable allocator, partition, ROM CRC and
+  entry-table boundaries. The factory NULL allocation case is synthetic.
+- Two additional cases run real allocator/helper/throw-stub instructions from
+  the actual NVS caller: factory mallocNULL/no-handler reaches abort before its
+  NULL branch; current wrapper returns ESP_ERR_NO_MEM with preserved ABI. This
+  extends the prior4bb10a376 fix witness; it is not a new app change/global OOM
+  recovery or full-VM fault injection. No VM, board/serial/reset/flash touched.
+- Found an actual source difference behind the entry-table delegation:
+  SDK6.1 DEFAULT_PURGE_AFTER_ERASE=true adds purgeEntry and purge arguments.
+  Its970B factory/822B native bodies match statically; their repair algorithms
+  and flash-fault behavior were not executed here. Preserve the difference and
+  test it next rather than silently disabling the current purge behavior.
+- Proof factory-nvs-validation-20261026.json archives11gzip185441B/20sourcepins,
+  reusing previous runtime/wrapper qualifications. Consumer83649/bf8c31 finished0:
+  394+442+2CPUcases,13actual input mutations and5report mutations all pass/reject.
+  Package provenance, source identity and explicit scope limitations are checked.
+  Plan/notes updated: actual entry-table repair/writes/faults next within item4,
+  then TIM/null/station/BSS/aliases. Deferred1–3 and full/24h/hardware remain open.
+- Final replay78978/e4246d completed0 after the last source-pin refresh; all
+  394+442+2 cases and13+5 controls repeat successfully. Earlier metadata proof
+  replay852092 also completed0 with20controls. Staged-source check99e25a confirms
+  all20pins equal Git index bytes and production app SHA unchanged. No pending
+  process from this checkpoint; no push performed.
+
+## 26 October 2026 — actual partial-record NVS repair and writes
+
+- Previous turn made progress in eede53e52. Continued factory item4 into actual
+  mLoadEntryTable/bitmap/purge instructions. Added separate helper qualification,
+  private Partition API fixture, partial-record CPU suite, mutation controls and
+  evidence reader. Factory3bodies1106B/native6bodies1108B fully matched existing
+  source objects; prior decoder/source/ELF pins remain unchanged.
+- All126slots pass in both images. Factory programs one4B bitmap word; native
+  also programs32zero bytes for the recovered slot. Full4096B sector comparison
+  proves other payloads/reserved bits unchanged.252fresh reopens and12clean
+  ACTIVE/FULL/FREEING baseline runs cause no additional program/erase operations.
+- 68failures cover each observed API ordinal for slots0/15/16/125, both failure
+  before transfer and half-transfer/error.68new private Page instances reuse
+  the real altered bytes and recover logical capacity. Return0x104/INVALID,
+  used/erased/first/next counters, ABI and unrelated Page fields are checked.
+  Total252repair+252reopen+12baseline+68fault+68recovery=652CPU executions.
+- Physical NOR1->0 programming, retained partial bytes and bounds are enforced
+  at the Partition API fixture. This is not a new generic SPI model or a claim
+  about WIP/timing/arbitrary bit cuts. No firmware, SDK, QEMU or physical action.
+- Ten native error cases leave16..32nonzero synthetic payload bytes after retry:
+  bitmap is alreadyERASED, so reopening skips cleanup. Includes partial bitmap
+  programming and purge failures. Original operation returns an error. No full
+  secure deletion guarantee or automatic purge-disable change is introduced.
+- Prototype fixtures initially omitted native outlined bitmap get/set helpers;
+  actual PCs42008276/42008390 identified the missing code and both complete
+  helpers were qualified. The last-slot oracle also needed the exact distinction:
+  in-flight repair ends at126, a fresh all-non-EMPTY scan leaves INVALID_ENTRY.
+  Assertion now derives this from retained bitmap bytes, not a relaxed range.
+  A JALR target mutant first toggled ignored bit0; corrected it to bit1 so the
+  actual address changes. These were fixture/control corrections, not app fixes.
+- Final target-v6 run cbd9d2 completed0. Source/fixture mutation run4fcf20 rejects
+  11actual inputs. Initial consumer57870/596e0b completed0, recomputing all652
+  executions and7report controls. Threegzip44243B/25sourcepins reuse the prior
+  factory object and base qualification. Updated plan preserves remaining
+  ILLEGAL/WRITTEN/corrupt/span/duplicate/HashList/eraseEntryAndSpan branches,
+  then TIM/null/station/BSS/aliases and deferred1–3/full/24h/hardware scope.
+- Final reader20605/226540 completed0 after report-control refinement. It rejects
+  an actual pre-program-media rollback and a forged successful32Bpurge failure,
+  not arbitrary unrelated records. All652executions/11input/7report controls pass.
+  Staged check27baf6 confirms all25pins equal Git index bytes and appSHA unchanged.
+  No current exec/VM or physical process from this checkpoint; no push performed.
+
+## 26 October 2026 — inherited NVS record defects before correction
+
+Full Page/Item/HashList direct-call closure qualified: 19 factory functions /3368B,
+20 native /3062B. Item/HashList unchanged SDK5.5.4 objects and canonical provenance
+are byte-identical across two analytical builds. Actual official C2 ROM CRC code
+and table executed; 192 cases reach all60 instruction starts/all256 table indices.
+528 real header cases reach all109factory/85native starts, including bad CRC,
+span/type/bounds. 23 records+11malloc failures eachvariant, full bitmap/lookup/
+ABI/cache ownership checks. Seven actual input controls and six report controls.
+
+Both factory and app4F2C/ELFEB20 have three real inherited defects: wrong erased
+counts for ILLEGAL/alreadyERASED children, destructive 24-bit hash-collision
+candidate handling, final duplicate lookup ignoring BLOB chunk/generation.
+The published-index scenario retains a valid old index while mistakenly deleting
+its old data chunk. Full Storage.init/powercut is still untested. These are
+explicitly failing desired native contracts, not a parity success or a QEMU bug.
+No shared SDK, production app, VM/board/serial/reset/flash or push changed.
+
+New proof nvs-records-before-validation-20261026.json:9gzip/202203B/33sourcepins.
+Scratch .build/factory-nvs-records-20261026, source objects replay identical.
+NEXT local, exact-SHA-guarded SDK source corrections with FIXED_FACTORY marks;
+keep before app/ELF and source pins immutable, preferably use a separate task
+worktree for production changes. Fix counters, verify real namespace/key/chunk
+identity for hash candidates, pass exact chunk to final findItem. Retain type
+replacement semantics. Then fault/reopen tests, build/archive app, independent
+network/display checks. Other factory/TIM/lifetime/BSS/aliases and deferred1–3,
+full/24h/hardware remain open. Goal ACTIVE.
+
+Final before-evidence reader99701/e31951 terminal0:192CRC+528header+46record+22OOM;7input+6report controls. Staged scanner2d5a98 checked22files including9decompressed archives,33pins match Git index, no credential/contact/private-path findings. No push.
+
+## 26 October 2026 — correct inherited NVS recovery in a local component copy
+
+Previous checkpoint7ebe96846 preserved failing-before records. Created task
+worktree .worktree/small-tv-nvs-fixes / codex/small-tv-nvs-fixes from it, leaving
+factory-audit old source/4F2C/EB20 inputs immutable. Common SDK6.1 stays clean.
+Exact source SHA patcher + CMake replace only our NVS Page translation unit;
+FIXED_FACTORY comments describe count, identity and I/O corrections. New build
+postlink guard qualifies all20current direct-call closure bodies/3184B against
+source objects and validates generated source; factory19bodies/3368B preserved.
+
+Fixed ERASED/ILLEGAL span accounting, full namespace/key/chunk comparison for
+24-bit cache hash candidates, exact chunk for last duplicate search, and missing
+recovery I/O error propagation. Native-before136faults reproduce50hidden errors;
+factory108faults reproduce32. Selected current130faults surface0x104/INVALID,
+stop immediately, preserve physical prefixes, and fresh Page reopens retain keys
+and correct counts. A second reopen is stable/no programs. No secureerase claim.
+Additional damaged-tail probe reproduced count3 for twoERASEDslots in firstfixed
+candidate; corrected adjacent tail accounting too and added permanent vector.
+
+Build prototype initially failed configure because IDF_PATH used Windows
+backslashes while target SOURCES used forward slashes. Normalize declared path,
+require exactly one replacement; no broad basename fallback. First successful
+candidate89E8/0464 retained ignored with its passing checkpoint; final34CB/73BE
+includes the tail correction and mandatory NVS linkage guard. App1475968B,
+128Bmore than4F2C,60032Bpartition free. Source aggregatee3a1e0b5….
+Final build89297/b5a19d terminal0; app/bootloader/assets/metadata archived normally.
+
+Final machine check8105/f5ff8d terminal0:192actualROMCRC+528headers,23records and
+11OOM eachvariant;27native extra records+27reopens+12FULL/FREEING;130faults each
+with recovery/stable retries;652previous partial cases. Seven actual input and
+five source/link guards pass/reject. New counter/key/error contracts pass.
+Native gate first stopped on changed build inventory; reviewed changed files,
+added10NVS tool inputs, updated explicit hashes/disposition, did not bypass gate.
+Second native79334/946dd8 terminal0:6298checks,3727privacy,26nothrow,16map controls.
+Six artifact checks848adc terminal0 using new explicit --resources argument.
+
+Independent network58264/9f97ba terminal0: Wi-Fi setup/HTTP/settings persistence,
+reboot/coldboot/reset and threefresh SNTP phases, no LCD device. Independent
+LCD84889/71e571 terminal0: onefactory+onenative coldboot,57600pixels exact.
+All4ownedVMs exited; initial non-escalated CIM call was inaccessible and its
+absence inference discarded. Final fail-fast escalated CIM51acc3 verified all4
+matching owners absent. No foreign processes, physical board/serial/reset/flash,
+QEMU source, push or global SDK changed.
+
+Proof nvs-recovery-validation-20261026.json:23gzip/250808B/51sourcepins. Final
+reader62193 is collecting/replaying; obtain terminal0 before committing. Next
+full Storage.init/multisector repair/power cuts and TIM/null/station+820/BSS/
+aliases. Deferred1–3/full/24h/hardware remain open, goal ACTIVE.
+
+Final evidence reader62193/e7059c terminal0: all CPU phases repeated exactly,51sourcepins,7input+5source+6report/runtime controls,6298native/3727privacy/3networkphases/2exactLCDframes. Goal remains active; ready for staged confidentiality/pin checks and focused commit.
+
+Staged confidentiality check1686ee:52files,23expanded gzip,2actualLFS payloads,51sourcepins and all archived payload hashes match index. Four PEM header matches are individually confirmed NUL-terminated parser format constants from official tf-psa-crypto/extras/pk_internal.h, without key bodies; no unresolved sensitive findings. No push.
+
+## 26 October 2026 — full Storage init/read and multi-sector before evidence
+
+Previous goal turn made concrete progress in c95e3674b. Verified clean HEAD and
+continued user factory item4 in small-tv-nvs-fixes without changing production
+34CB/73BE or any existing proof/build/network/LCD input. Added only analysis
+sources/tests/docs, source SDK5.5.4/6.1 and QEMU remain unchanged.
+
+Compiled unchanged SDK5.5.4 PageManager/Storage twice with the same qualified
+GCC14 profile; objects5bcb5625/aed3fbcf, canonical provenance and resolved DWARF
+carrier ELF are byte-identical. The full factory Storage.init is42041d38/314B,
+PageManager.load42043314/620B, Storage.readItem42041740. New strict qualification
+follows every named direct call from init/read,71factory bodies8750B and53native
+7630B; no unqualified NVS algorithm/relaxed identity. Standard array new/delete,
+allocator/string copies and synthetic Partition API are explicit boundaries;
+actual C2 ROM CRC code/table executed. Factory array OOM abort is not replaced
+by a claimed real NULL path; this fixture boundary is explicitly synthetic.
+
+Resolved DWARF independently verifies Storage104B/PageManager40B/Page84B/
+NamespaceEntry28B/BlobIndexNode40B and all used offsets/virtualslots. First CPU
+prototype used get_readonly slot36, reached PC0, and was corrected to real slot40
+before accepted runs; actual slot guards and offset mutants prevent recurrence.
+No QEMU emulation defect or production SDK fix was inferred from that fixture bug.
+
+Full literal CPU baseline:9wire images pervariant plus fresh stable reopens,
+ordering/duplicates/FREEING before and after target activation/BLOB publication/
+two-chunk reads. Real Storage.readItem returns factoryNOT_FOUND for old valid
+BLOB + uncommitted new generation in the same page; current returns oldA.
+Cross-page uncommitted generation retainsA, published new index returnsB,
+two-chunk returnsAB. Thus prior Page fix now has a complete Storage witness.
+Six additional cases use sixactualNVS sectors24576B:5used+reserve,6writable
+NO_FREE_PAGES,6readonly successful unchanged reads. No fabricated sector size.
+
+460actual faults (224factory/236native) cover every observed non-512-byte I/O
+ordinal on4new inter-sector paths, each before/half-transfer. Retained media
+is independently replayed from issued physical program/erase prefixes. All460
+fresh Storage retries retain expected values. However higher layers hide130
+factory and134native errors: error contract false. PageManager ignores some
+search/erase returns; Storage lookup loops and private void cleanup helpers lose
+I/O errors, init can become ACTIVE despite an underlying failure. This is new
+unfinished corrective work, not a pass waived by successful fresh retry.
+
+8actual source/frame/call/ABI mutations are rejected. Repeated analysis builds
+13e573 and public strict closure90cd77 completed0. Producer24173/0c164f completed0;
+geometry29546/bb5f43 completed0. Proof nvs-storage-before-validation-20261026.json
+archives9newgzip536773B/60sourcepins and reuses prior3objects/config/ROM witness.
+Consumer53022 is replaying; require terminal0 including5report controls before
+staging/committing. No new firmware build, VM, board/serial/reset/flash or push.
+
+NEXT exact I/O propagation through PageManager/Storage, no subsequent I/O,
+INVALID storage, preserve normal NOT_FOUND. Return status from private cleanup
+helpers with consistent declarations/definitions. Use exact-SHA guarded local
+NVS component source/header copy; do not patch shared SDK, invent global error
+state, misuse enum fields, or leave inconsistent class declarations across TUs.
+Preserve all34CB/73BE before inputs in this worktree; create separate task
+worktree for the production correction. Then rerun before/after fault matrix,
+archive new app, independent native/network/LCD checks. Remaining TIM/null/
+station+820/BSS/aliases and deferred1–3/full/24h/hardware remain open. Goal ACTIVE.
+
+Reader53022/e75c1c replayed both460fault matrices correctly but rejected JSON
+comparison: private retained_allocations had numeric Python keys, decoded JSON
+has strings. Canonicalize only those dictionary keys to str in fixture output;
+archived serialized wire evidence remains byte-identical. No oracle/body matcher
+was weakened. Final source pins refreshed and reader47042 launched against the
+same exact34CB/73BE/ROM/NVS inputs; await terminal0.
+
+Additional full-Storage OOM investigation found a real temporary-list leak.
+Two independent BLOB indices allocate40B at ordinals6/7 after Page/namespace
+setup. At second NULL, both factory/native return0x101/INVALID but retain the
+first40Btemporary node; successful init frees both. Four custom malloc failures
+in nvs_storage_oom.py prove this; standard array-new abort/NULL not claimed.
+These nodes belong to the automatic BlobIndex list, not persistent namespace/
+Page/cache members. No attribution to old unexplained H10 warnings is claimed.
+Newproof now10gzip539365B/61pins. Next production correction must clean temporary
+nodes on every early return as well as propagate exact I/O errors. Consistent
+private header declarations across all component TUs are required; use local
+source/header overlay, retain shared SDK and frozen before inputs.
+
+Final reader47042/2a9a74 completed0:71/53full bodies;18baseline+18reopen+460fault+460retry+6geometry+4customOOM;8actualinput+6report controls. Desired upper I/O/temporary cleanup contracts remain explicitly false. App SHA34CB unchanged. Staged confidentiality scan a05408 checked26files/10expandedarchives/61pins with no findings; final docs/status refresh then repeat scan before focused commit.
+
+## 26 October 2026 — fix upper Storage recovery errors and temporary ownership
+
+Previous goal turn made progress in a3ebb45d0 with a complete failing-before
+Storage witness. Verified clean HEAD; created .worktree/small-tv-storage-fixes /
+codex/small-tv-storage-fixes from a3ebb45d0. Old small-tv-nvs-fixes remains frozen
+with34CB/73BE, source pins and full before proofs. No shared SDK/QEMU mutation.
+
+Five C++ fragments in storage/nvs correct PageManager.load, Storage index
+collection/mismatch/orphan cleanup and init. PageManager consolidates predecessor
+erase with preserved FREEING skip, first match, TYPE_MISMATCH miss and legacy
+BLOB fallback. All failed scans/erases return the original status. Storage stays
+INVALID until all recovery succeeds. Cleanup helpers return esp_err_t; local
+scope guard frees every temporary index even after a later OOM/I/O failure.
+No global error slot or overloaded enum state is used. FIXED_FACTORY comments
+mark the corrected functions and explain ownership/nontrivial cases.
+
+prepare_nvs_component checks45source/header SHA and exactly5fragments, copies35
+src files locally, patches the private header consistently, retains the oldPage
+patch/report, and redirects all17component TUs. Postlink guard verifies allinput
+bytes, compile commands and56native bodies7776B; factory71bodies8750B. No private
+header disagreement across TUs or vendor checkout edits. Unsafe source/report
+outputs are rejected. Full normal I/O sequences in9native baselines remain
+byte-identical to before (1bbe8e), so no added flash operations in those paths.
+
+First patch application was rejected atomically for duplicate CMake patch
+operations; corrected before any generator write. First build33896 failed
+configure because3target_sources paths were relative; resolve them against the
+pinned component directory, retain strict source containment. Build15955/0d74c2
+completed0. Added output-path/fragment-inventory guards, then final build97551/
+e9a7e4 completed0 and archived app8758BD09/ELFDA1ED0CE/sourceF2699B39. App1476112B,
+144Bmore than34CB,59888Bpartition free. Existing WARN/DEBUGoff/JPEG policy remains.
+JPEG long try-compile path warnings did not cause a failed dependency build.
+
+Producer19839/bacb08 completed0: all236native I/O failures now0x104/INVALID with
+no further I/O; all retained-media retries preserve values. Before replay still
+reproduces134native false successes. Four customOOM failures leave0temporary
+bytes native; two replacement cases + two same-object retries pass. Sixgeometry
+cases and previousPage records/652partial executions pass. Standard arrayOOM is
+an explicit nullable fixture boundary, not a new full-VM OOM claim.
+
+Native40197/710c8d completed0:6300checks/3727privacy/26nothrow, mapping controls.
+Artifact681d8c completed0 with7tests including component metadata consistency.
+Overlay62988/3b14e6 completed0: unchanged private copied fixture passes,8real
+vendor/header/TU/app/archive/output mutations reject, original SDK/overlay intact.
+Network45257/972668 completed0: setup/HTTP/NVS persistence/reboot/coldboot/reset/
+3fresh SNTP phases, no LCD. Display48754/a34d42 completed0:1factory+1native cold
+frame exact. CIM a73edb verified all4matching owners absent. No physical board,
+serial/reset/flash or outside process touched. No push.
+
+Inspected raw-settings witnesses locally without printing suspected values:
+password empty, SSID synthetic, country/city compiled defaults, unused bytes only
+zero/erased. Weather field is the fixed8B test token at offset0x11c/width65 in
+pinned small_tv_network.seed_network, not a user key; NTP is private VM service
+address. Initial empty-key/zero-tail assumptions rejected and were replaced by
+exact fixture comparison plus padding check; all3phases pass d6980d. No user
+credential values were printed or exported by this inspection.
+
+Proof nvs-storage-fix-validation-20261026.json:23newgzip405247B/74sourcepins.
+Final reader59401/fd6be3 terminal0: complete before/after CPU rerun, Page652,
+8input+8overlay+5report/runtime controls, full production source/resource hashes,
+6300native/3727privacy and independent3network/2LCD witnesses. Allthree native
+contracts pass; physical/full-VM powercut/whole-image flags remain false.
+
+NEXT factory TIM/null-completion/station+820/BSSoverflow/aliases and remaining
+whole-image gaps; fullpublicNVS/API/arbitrary physical cuts and deferred1–3,
+fullsuite/24h/hardware acceptance remain open. Preserve allold/new proof inputs;
+no long VM is pending. Goal ACTIVE. Stage exact focused fix, inspect archives/
+LFS/metadata locally and commit after clean staged checks; do not push implicitly.
+
+Staged audit27964/dd2404:57files,23decompressed archives,2actualLFS payloads,74sourcepins and all payload hashes match index. Four standalone PEM parser markers classified against official SDK pk_internal.h; no unresolved sensitive findings. Decoded raw-settings privacy check d6980d confirms fixed seed_network token, empty password, compiled location defaults and VM/padding fields; no values printed. Final focused commit follows, no push.
+
+## 26 October 2026 — execute the complete factory/current TIM bodies
+
+Continued factory comparison after671ecdf59. Preserved all current app/ELF and
+source-overlay inputs; added only analysis/tests/docs/evidence. Requalified the
+old9E reference, independently rebound9full native SDK bodies to current
+8758BD09/DA1ED0CE and checked local anchors, absolute/public symbols, PM/config
+sizes, OSI wrappers and timer11 table. The first attempt used a helper excluding
+absolute symbols for g_osi_funcs_p; switched this new qualifier to the existing
+unique-symbol reader, without changing old guards or SDK bytes.
+
+Literal2404cases/image,4808executions pass: every TIM instruction (168old/128new),
+exact PM/counters, untouched buffers/config and ABI, clock/deadline widths,
+counter wrap and oldpredicate boundaries. Models/probes/linkage are separate
+modules with function comments. Factorypredicate/null requests differ from the
+modern event11 mechanism; no new production defect established. RF/slice/sleep
+boundaries remain external and full path/physical equivalence is not claimed.
+
+Producerfa341c and independent readercb431f both terminal0.9static controls
+reject bad identities/SDK/reference and4private code mutations;6evidence controls
+reject changed effects/counts/coverage/pair. Proof16sourcepins,1gzip33240B,
+458146Bexpanded. Updated plan/readme and WIFI_TIM with exact limitations.
+No liveVM, physicalboard, serial/reset/flash, SDK/QEMU mutation or push.
+Next null/failure completions, station+820 lifetime, BSS ranges/overflow,
+aliases/whole-image gaps; deferred1–3 and finalfull/24h/hardware remain open.
+
+## 28 October 2026 — full null-completion, quick-wake and state comparison
+
+Revalidated clean c8e672cf0 and its synchronized origin branch after the previous
+successful push. Continued factory priority with untouched saved factory,
+reference and production inputs. Added separate qualifier/model/CPU/test/replay
+modules, documentation and bounded evidence; no production or emulator changes.
+
+The new qualifier initially assumed the quick helper was globally bound; it is
+object-local. Scoped identity now comes from the exact matched parent calls,
+while the full source-object matcher, data anchors and current symbol checks
+stay strict. All six selected bodies match and execute unchanged.
+
+8331 cases per image / 16662 executions pass with every parent, quick-wake and
+state-setter instruction visited (519 starts / 1524 linked bytes). Ordered PM
+and counter writes, untouched buffers/configuration, ABI and station/peer read
+gates match a separate model. Checked ready/retry/pending paths, 64-bit sleep
+deadline, byte/word wrapping, exact status-equality and quick helper return.
+Factory/native differences are recorded; no new production defect established.
+
+Producer session 6244 (3ee096), independent reader 19325 (caeea6), both terminal
+0. Nine static controls include real helper and parent-field changes; eight
+report controls reject changed effects, coverage and a false lifetime claim.
+Proof has 17 source pins and one 36734-byte gzip (538755 bytes expanded).
+Updated plan, working notes and test entry points. No VM, hardware or push.
+
+Remaining: actual callback producer/status semantics and concurrent station/peer
+lifetime including field 820; BSS setters/ranges/overflow; computed aliases and
+whole-image reachability; deferred points 1–3 and final full/24h/hardware gates.
+
+## 28 October 2026 — bind producers and preserve conditional BSS timer failure
+
+Revalidated 141b7eb4e clean. Strict full matching now covers 20 producer/init/
+association functions, 5322 B, against own pinned libpp/net80211. Callback packet
+and descriptor fields are verified through the real completion closure. IE peer
+stores survive into actual cnx -> PM setter -> rearm. 25266 CPU executions cover
+all 119 instruction starts in ten small producers, complete status/option byte
+domains and selected period/context/fallback boundaries. Larger bodies are
+statically matched; no full association or concurrent ownership acceptance.
+
+Field820 is now traced to BSS options bit0; period818 to IE bytes2/3. SDK public
+header names protected_keep_alive and 1.024-second units. pm_attach/wifi_hmac
+registration bodies and two direct wake completion calls are identified, with
+runtime registration, descriptor enums and station lifetime still open.
+
+Found conditional timer-range defects: native4197 produces760704us instead of
+4295728000us; factory32772 produces0ms with BSS enabled. Both are actual private
+CPU witnesses. Native 61339 wrapping periods are a separate arithmetic inventory.
+Production archived sdkconfig disables BSS Max Idle; live feature word was not
+read. Safety gate stays false. Preserve full range in the correction, do not
+copy factory overflow or silently enable this feature.
+
+Producer 48017/e88318, independent reader 68662/178df8 terminal0. Five static and
+eight evidence controls pass, including rejection of a false safety claim.
+Proof20pins, one68341 B gzip /1037251 B expanded. Isolated GNU --defsym experiment
+also proves same-object calls can target local C without SDK patching; the timer
+correction itself is not implemented. New task worktree required to preserve
+this baseline's absolute app/ELF/source pins. No VM/hardware/SDK/QEMU mutation.
+No push. Remaining full objective and deferred gates stay open.
+
+## 28 October 2026 — correct full-range BSS keep-alive timers
+
+Added a small FIXED_FACTORY network module and a definition redirect covering
+all four SDK callers, including same-object calls. Complete compiled matching
+and ABI/source guards bind the replacement, OSI adapters, cancellation and real
+legacy timer backends. The original us path stays for representable intervals;
+long periods use the existing ms backend and its 64-bit conversion. SDK and
+feature enablement are unchanged. Archived successful production app1C23AE3F /
+ELFEF23C81E / sourceB0530201; app1476192 B,59808 B free.
+
+65836 CPU executions cover every valid period and all177 instruction starts in
+the selected536 B closure, with seven rejection controls. Native6298/privacy3727/
+nothrow26/artifact8 pass. Separate network3phases and display1+1 cold boots pass.
+Actual QEMU API receives67105840000us; typed long alarm is cancelled by station
+leave. One explicit2-byte synthetic peer-period write occurs after PM setup;
+the first two harness attempts wrote too early and failed. They were preserved,
+and no firmware change was needed for the corrected test fixture. Final VM
+exited0, UART clean, input hashes unchanged. Runtime BSS feature bit remains off.
+
+Saved bounded reports and tests/WIFI_KEEP_ALIVE_RANGE.md for the user-requested
+commit/push checkpoint. No standalone evidence consumer or final full/24h/
+hardware acceptance is claimed. Continue factory comparison under the existing
+plan; other branches/worktrees and root main remain untouched.
+
+## 28 October 2026 — independently replay BSS timer correction
+
+Previous progress checkpoint0d0320861 was committed and pushed with141b7eb4e/
+a2732f83e; origin confirmed. Added an offline consumer with a separate typed
+runtime validator. Final24322/6a6b19 terminal0:25266 failing-before and65836
+after CPU executions, seven current static and23 semantic evidence rejections,
+32raw timer reads, independent SNTP math, two57600-pixel frames, five exact
+owner absence records. Production source aggregate and every file/resource hash
+match. Final records preserve original raw owner/frame bytes. No new VM/build.
+First verifier run exposed a copied SDK-config hash missing its last digit;
+second reached owner checking and rejected PowerShell's datetime normalization.
+Corrected collection with DateKind String and rechecked actual CIM absence.
+Original timer validation remains immutable; supplement records selected replay.
+
+Private scratch probe also executes the complete native association prefix and
+actual getter/setter with only ROM rates/log boundaries. With synthetic feature
+bit on, short BSS IE payloads0/1/2 reach reads beyond the exact packet end; all
+four cases with feature off skip the setter, and payload3 is safe. This is an
+investigation, not complete factory/driver acceptance or a production fix.
+Preserve .build/bss-timer-fixed-20261028/probe_assoc_bounds.py and assoc-probe.json
+in this worktree. Next qualify both images, expand length/IE-boundary controls,
+then correct in a fresh worktree to preserve current replay inputs.
+
+User now requests common smart-tv integration in chronological branch order.
+Save this focused evidence checkpoint before creating the integration worktree.
+Root main, old worktrees, full plan and deferred full/24h/hardware gates remain.
+
+## 28 October 2026 — common smart-tv branch and checkout cleanup
+
+Merged seven device branches chronologically from main DA103347F; all 43 local/remote
+device branch names covered, 81 commits beyond base including merge history.
+Only two journal conflicts; unique older checkpoints retained separately.
+Published smart-tv before retiring checkouts. Verified native 6302 / privacy 3727 /
+nothrow 26 / artifact 8 and 25266 before + 65836 after replay with 23 semantic controls.
+Production source/app unchanged. A canonical LF evidence-reference hash is
+recorded alongside the original working-copy hash, preserving raw reports.
+
+Snapshotted 394082 files / 62310 unique objects, XZ 9 extreme / SHA-256,
+fully verified compressed members and source bytes. Restored-file check passed.
+Removed eight idle published Small TV worktrees and temporary raw object store;
+branches, root main, other devices and shared SDK retained. Archive is local
+.build/worktree-archives/small-tv-20261028; restoration keeps old absolute paths
+available for offline replay. See ../SMART_TV.md and integration proof.
+Full improvement objective remains active, not completed by integration.

@@ -1,6 +1,79 @@
 # Функциональные тесты Small TV ESP32-C2
 
+Short BSS Max Idle IE correction and 15,435 cross-image RV32 executions:
+[WIFI_BSS_LENGTH.md](WIFI_BSS_LENGTH.md).
+
+Offline production JPEG dependency и проверки повреждённых исходников/сборочного
+кэша описаны в [JPEG_DEPENDENCY_BUILD.md](JPEG_DEPENDENCY_BUILD.md). Компиляция
+adapter modules не означает включение нового декодера в UI/upload.
+В обычный native gate включён [JPEG privacy contract](JPEG_PRIVACY.md): metadata
+между scans, границы буфера, truncation, I/O и остановки проверяются отдельно от
+entropy decoding. Реальный upload finish использует этот модуль.
+
 ## Полнота переноса
+
+[Callback/BSS producers](WIFI_PRODUCERS.md): 25266 CPU executions связывают
+descriptor status/flag с реальным null-completion и IE → peer → PM timer.
+Поле +820 идентифицировано как BSS options bit; 20 полных SDK bodies matched.
+Сохранён failing-before: native period4197 переполняет microseconds, factory
+period32772 превращается в нулевой интервал. В archived sdkconfig поддержка BSS
+Max Idle отключена; runtime enablement/lifetime и исправление ещё открыты.
+
+[Null completion](WIFI_NULL_COMPLETION.md): 16662 literal RV32 executions,
+полные parent/quick-wake/state-setter bodies обеих SDK (519 instruction starts).
+Проверены pending/retry/sleep-deadline branches, counter wrap и guarded station
+reads; 9 static и 8 evidence controls проходят. Actual pointer lifetime и RF
+producer/status contracts остаются открытыми, executable code не менялся.
+
+[TIM](WIFI_TIM.md): 4808 literal RV32 executions покрывают все инструкции обоих
+обработчиков (168/168 factory, 128/128 native), clock/counter boundaries и все
+записи PM/counters. Native привязан к app8758BD09/ELFDA1ED0CE после Storage fix;
+9 static и 6 evidence controls проходят. Transitive RF/slice/lifetime ещё открыты.
+
+[Storage fix](NVS_STORAGE_FIX.md) исправляет верхний I/O contract и temporary
+OOM leak в согласованной локальной SDK copy. Before/after fault matrix, Page
+regressions, native tests и отдельные сеть/LCD gates проверены; широкий scope открыт.
+
+[Full Storage before](NVS_STORAGE.md) квалифицирует замыкание init/read,
+исполняет межсекторные сценарии и подтверждает исправление BLOB. 460 fault/retry cases
+воспроизводят оставшийся верхний I/O error contract false; это следующий fix.
+
+[NVS recovery](NVS_RECOVERY.md) исправляет унаследованные счётчики, hash/chunk
+identity и скрытые I/O ошибки в локальной SDK source copy. Машинные fault/reopen
+checks, новая production app и отдельные сеть/LCD gates проходят. Full Storage/
+power-cut/whole-image приёмка остаётся открытой; failing-before proof сохранён.
+
+[Partial-record repair](NVS_PARTIAL_REPAIR.md) исполняет bitmap/purge, сохраняет
+частичные flash effects и проверяет652CPU executions. Остальные типы записей,
+полный entry-table loader и full VM power cuts остаются открытыми.
+
+[Factory NVS](FACTORY_NVS.md) связывает весь312-byte caller с Page::load source:
+394caller +442find +2actual OOM cases, полные120/118caller instruction starts.
+Source Page::load/CRC совпадает; новая entry-table purge policy требует отдельной
+проверки repair/writes/faults. Весь NVS и whole-image этим не объявляются принятыми.
+
+[Разметка runtime](RUNTIME_METADATA.md) восстанавливает десять проверенных полных
+тел в отдельном read-only сеансе Ghidra. Все 453 C.JAL получили точные call edges;
+20 altered-input controls проходят. Полнота образа и всех indirect calls остаётся
+открытой.
+
+[Nothrow allocation](NOTHROW_ALLOCATION.md) сохраняет real failing-before и
+проверяет CPP source, compiled RV32 wrappers и NVS error propagation. Network
+и exact LCD запускаются отдельно; hardware/24h/full gates этим не закрываются.
+
+[Живое сравнение PM и отмены keep-alive](WIFI_PM_RUNTIME.md) дополняет частные
+RV32-тесты: native отменяет таймер через `cnx_sta_leave` после `pm_stop` и
+восстанавливает HTTP. Неуспешный factory reconnect сохранён отдельным результатом;
+полный сетевой цикл и аппаратная приёмка ещё не подтверждены.
+
+[Жизненный цикл обработчиков Wi-Fi](WIFI_EVENT_LIFETIME.md) объясняет заводской
+reconnect stall: после первого GOT_IP приложение удаляет свои callbacks.
+Доставка события очередью и SDK подтверждена; наша версия сохраняет обработчики
+и восстанавливает HTTP. Добавлены literal RV32, metadata и runtime regression checks.
+
+[Жизненный цикл станции и peer](WIFI_STATION_LIFETIME.md) связывает выделение,
+публикацию и освобождение объектов с адресами в обоих образах. В QEMU проверены
+отмена ассоциации, повторное подключение и штатный перезапуск.
 
 [Двусторонняя карта](../reference/BIDIRECTIONAL_AUDIT.md) учитывает каждый
 экспортированный factory entry и каждую прикладную C-функцию. Проверка
@@ -16,6 +89,16 @@ native AP и native STA в отдельных ВМ без LCD/debugger, с на�
 [54F4 scoped proof](../../qemu/parity/captive-portal-validation-20261020.json)
 не заменяет полный suite/24h новой версии.
 
+## Переинициализация после смены города
+
+`city_theme.inc` проверяет четыре темы, одинаковые/новые города, отказы без
+побочных эффектов, отсутствие лишних flash commits и сохранение настроек,
+изменённых во время HTTP body I/O. `city_theme_qemu.py` выполняет восемь реальных
+city commands и наблюдает первые init events и завершённый вывод всех тем.
+`photo_reinit_qemu.py --command city` отдельно проверяет active fade с original
+и native VM и точным literal factory frame. По умолчанию остаётся `--command theme`.
+См. [CITY_REINIT.md](CITY_REINIT.md); это не полная или аппаратная приёмка.
+
 ## Цвета и подготовка нового JPEG
 
 Pure color module имеет отдельные host/RV32 проверки grayscale/RGB/CMYK2–16бит
@@ -28,9 +111,44 @@ Host libjpeg allocation/I/O faults и recovery после abort проверяю
 [JPEG_FAULT_RECOVERY.md](JPEG_FAULT_RECOVERY.md). Эти результаты не заменяют
 NOR/HTTP/LCD или полный/суточный прогон будущей firmware.
 
+Actual libjpeg с одним общим NOR scratch проверен отдельной матрицей pixels,
+logical faults и 2238 partial physical error recoveries. Это host execution,
+не target UI integration. См. [JPEG_SHARED_SCRATCH.md](JPEG_SHARED_SCRATCH.md).
+Сокращение actual NOR traffic через reversible DC/AC temporary encoding, flat
+tradeoffs и независимые pixel/fault gates: [JPEG_COEFFICIENTS.md](JPEG_COEFFICIENTS.md).
+Portable decoder API, resource preflight/typed refusals, RGB565 pixels, callback
+faults/reuse и RV32 binding: [JPEG_DECODER.md](JPEG_DECODER.md).
+Новый API с actual NOR/packed backing проверен также в standalone C2 QEMU:
+[JPEG_BACKING.md](JPEG_BACKING.md). Это ещё не UI/upload/cache workflow или
+доказательство общего RAM/stack/time fit приложения с Wi-Fi и дисплеем.
+Persistent source/SHA/rows/journal workflow с реальным JPEG decoder, cold readonly
+cache и проверкой transient source reads: [JPEG_CACHE_PIPELINE.md](JPEG_CACHE_PIPELINE.md).
+Этот cache owner пока host/RV32-linked, не native UI/HTTP/ESP-IDF runtime.
+
 Read-only [JPEG_STORAGE_LAYOUT.md](JPEG_STORAGE_LAYOUT.md) проверяет safe sectors
 для scratch и пяти RGB565 caches:30unsafe cases/4controls, ни одна flash write
 не выполняется. Это capacity/ownership plan, не готовый NOR backend.
+
+Portable NOR storage core реализован отдельно: 3000random operations,83partial
+fault/reopen scenarios,7actual-layout stores и6compiled mutation controls.
+См. [JPEG_NOR_STORAGE.md](JPEG_NOR_STORAGE.md). Он не подключён к production.
+Readonly resource/layout guard также подготовлен отдельно:27payloads + ownership
+stamp, partial read/hash failures и10compiled mutants проверены. См.
+[JPEG_OWNERSHIP_GUARD.md](JPEG_OWNERSHIP_GUARD.md). Atomic metadata, authorization/
+SHA transport, matching assets build и codec integration ещё нужны.
+
+Portable [JPEG_CACHE_JOURNAL.md](JPEG_CACHE_JOURNAL.md): two-bank snapshots,
+durable invalidation, mandatory physical frame hash на publish/каждый hit;
+33400NOR/power-cut cases,769corruptions,6boot read failures и12compiled mutants.
+Independent Python wire parser проверяет реальные persisted records. Это ещё
+не actual source-upload/HTTP integration, ESP-IDF/hardware или production decoder.
+
+[JPEG_TRANSPORT.md](JPEG_TRANSPORT.md): shared revocable I/O/time budgets и
+настоящий ESP-IDF flash/partition/PSA adapter.31host cases/14compiled mutants;
+standalone probe исполняется в QEMU:4variants/5owned processes, real sector RMW,
+fresh-process persistence, rejected legacy stamp/unknown raw flags/extra partition.
+Основная app3E03/TJpgd не менялась; это storage gate без network/LCD criteria,
+не готовый libjpeg codec/shared subfiles/upload integration или hardware acceptance.
 
 ## JPEG Huffman selectors
 

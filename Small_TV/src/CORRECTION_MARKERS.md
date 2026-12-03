@@ -13,7 +13,17 @@
 | `REQUESTED_CHANGE` | Добавлено поведение по явному запросу пользователя | Проверка отсутствия приватных метаданных в загружаемой фотографии |
 | `FIXED_TEST` | Исправлена проверка или наблюдение; поведение приложения не меняется | Ожидание календаря ограничено отдельно гостевым и хостовым временем, чтобы незавершённая загрузка медленной ВМ не считалась неправильной датой |
 
+`codec/jpeg_privacy` и его upload adapter помечены `REQUESTED_CHANGE`: отдельная
+metadata policy проходит все scans, разрешает только fixed JFIF/structural Adobe
+и отвергает private APP/COM, thumbnails и trailing data. Это не изменение
+JPEG-алгоритма factory; codec support проверяется отдельно.
+
 Host-квалификация новой JPEG-библиотеки также использует эти метки:
+`FIXED_RECONSTRUCTION` в `storage/jpeg_cache.c#jpeg_cache_read_source` относится
+к подтверждённому дефекту нового cache adapter: тихая ошибка чтения внутри decoder
+публиковала неправильные pixels под исходным source SHA. Это не утверждение об
+ошибке заводской программы; новый модуль ещё не включён в production UI.
+
 `REQUESTED_CHANGE` в отдельном upstream patch обозначает запрошенную оптимизацию
 памяти, `FIXED_TEST` в `jpeg_library_probe/probe_memory.c` — корректное ограничение
 виртуальных окон стенда. Эти метки не утверждают ошибку заводской программы и не
@@ -43,6 +53,22 @@ Read-only `jpeg_storage_layout.make_plan` использует `REQUESTED_CHANGE
 этого теста не записывала изменённый image на диск или устройство.
 
 ## Как ставить метку
+
+`FIXED_FACTORY` в `network/wifi_timer.c` относится к подтверждённому чтению
+`table[id].id` до проверки границ в vendor dispatcher. Восстановленная прошивка
+отвергает invalid IDs до этого чтения и сохраняет message ownership. Сам vendor
+body остаётся как контроль; ROM/table ingress проверен отдельно:
+[WIFI_TIMER_GUARD.md](tests/WIFI_TIMER_GUARD.md).
+
+`FIXED_TEST` в `tools/reverse/ExportFactoryXrefs.java#address` относится к
+формату выгрузки анализа: RAM-адреса числовые, внешние адресные пространства
+сохраняются отдельно. GP-relative ссылки дополнены независимым разбором bytes;
+это исправление наблюдения, а не ошибка или изменение заводской прошивки.
+
+`FIXED_TEST` в `network_clients_contract.validate` исправляет предположение
+наблюдателя об AID: он относится к текущей ассоциации и может быть повторно
+выдан другому MAC после ухода клиентов. Проверяются уникальность среди активных
+ассоциаций и соответствие AID при disconnect; постоянный AID для MAC не требуется.
 
 Метка находится в первом комментарии внутри исправленной функции, рядом с
 описанием её назначения. Комментарий кратко описывает ошибку и итоговое поведение.
@@ -103,6 +129,10 @@ Read-only `jpeg_storage_layout.make_plan` использует `REQUESTED_CHANGE
 | `Save-State`, очистка в `tools/runtime_supervisor.ps1`, функции `runtime_cleanup.psm1` и `runtime_state_io.psm1` | `FIXED_TEST`: ошибка записи лога не прерывает остановку остальных детей и своей ВМ; sharing conflict откладывает только heartbeat, финальная ошибка не становится pass |
 
 Найти все отметки из корня репозитория:
+
+`small_tv_wifi_set_bss_max_idle_period` in `app/network/wifi_bss.c` adds
+`FIXED_FACTORY` for short BSS Max Idle IEs, preserving valid period/options
+and logging. See [WIFI_BSS_LENGTH.md](tests/WIFI_BSS_LENGTH.md).
 
 ```powershell
 rg -n 'FIXED_FACTORY|FIXED_RECONSTRUCTION|FIXED_TEST|REQUESTED_CHANGE' Small_TV/src/app Small_TV/src/third_party/tjpgd Small_TV/src/tests Small_TV/src/tools

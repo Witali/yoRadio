@@ -20,6 +20,8 @@ from urllib.parse import urlsplit
 from runtime_memory import MemorySnapshot, native_layout
 from runtime_state import GuestMicroseconds, RuntimeJournal
 from runtime_weather import WeatherSnapshot
+from runtime_failure_capture import FailureCapture
+from runtime_failure_layout import failure_layout
 
 
 def main():
@@ -28,6 +30,7 @@ def main():
     parser.add_argument('--yoradio', type=Path, required=True)
     parser.add_argument('--dependency-root', type=Path, help='Shared SDK/ROM/oracle packages for an isolated worktree')
     parser.add_argument('--qemu-root', type=Path, default=Path('C:/Work/QEMU-ESP32'))
+    parser.add_argument('--qemu', type=Path, help='Explicit candidate executable; preserve the tool bundle')
     parser.add_argument('--output', type=Path, required=True)
     length = parser.add_mutually_exclusive_group()
     length.add_argument('--cycles', type=int)
@@ -35,7 +38,13 @@ def main():
     parser.add_argument('--interval-seconds', type=float, default=1.2)
     parser.add_argument('--outage-every', type=int, default=0)
     parser.add_argument('--outage-seconds', type=float, default=1)
+    parser.add_argument('--heap-topology', action='store_true',
+                        help='Read/replay allocator metadata in this owned diagnostic VM')
+    parser.add_argument('--tcp-topology', action='store_true',
+                        help='Observe quiet TCP lists and attribute their allocations; implies heap topology')
     args = parser.parse_args()
+    if args.tcp_topology:
+        args.heap_topology = True
     if args.cycles is None and args.duration_seconds is None:
         args.cycles = 20
     if args.cycles is not None and not 1 <= args.cycles <= 100000:
@@ -68,6 +77,7 @@ def main():
     app = root / 'firmware/development/small-tv-esp32c2-reconstructed/app.bin'
     profile = root / 'Small_TV/qemu/profiles/small-tv-c2.json'
     layout = native_layout(elf)
+    photo_failure_layout = failure_layout(elf)
     weather_layout = weather.native_layout()
     weather_objects = object_symbols(elf.read_bytes(), ('cached_weather', 'request_state'))
     rom = deps / '.idf/tools-v6.1/tools/esp-rom-elfs/20260528/esp32c2_rev200_rom.elf'
@@ -76,7 +86,9 @@ def main():
         raise ValueError('Archived app and inspected ELF do not match')
     files = [Path(__file__), Path(__file__).with_name('runtime_memory.py'),
              Path(__file__).with_name('runtime_heap_rom.py'), Path(__file__).with_name('runtime_state.py'),
-             Path(__file__).with_name('runtime_weather.py'), elf, app, profile, rom,
+             Path(__file__).with_name('runtime_weather.py'),
+             Path(__file__).with_name('runtime_failure_capture.py'),
+             Path(__file__).with_name('runtime_failure_layout.py'), elf, app, profile, rom,
              root / 'Small_TV/qemu/parity/compare.py',
              root / 'Small_TV/src/tests/fixtures/jpeg/rgb-420.jpg']
     files += [root / 'Small_TV/src/tests' / name for name in ('gdb_observer.py', 'weather_qemu.py', 'time_qemu.py')]
@@ -88,12 +100,26 @@ def main():
         'components/freertos/FreeRTOS-Kernel/portable/riscv/include/freertos/portmacro.h')]
     files += [args.qemu_root / 'tools' / name for name in
               ('small_tv_vm.py', 'small_tv_http_test.py', 'small_tv_network.py', 'small_tv_web.py', 'esp_board.py', 'esp_services.py', 'small_tv_display.py', 'esp_elf.py')]
-    executable = args.qemu_root / 'bin/qemu-system-riscv32.exe'
+    # FIXED_TEST: qualify a candidate without replacing the frozen tool bundle's binary.
+    executable = (args.qemu or args.qemu_root / 'bin/qemu-system-riscv32.exe').resolve()
     files.append(executable)
+    topology = None
+    if args.heap_topology:
+        from runtime_heap_topology import HeapTopology
+        topology = HeapTopology(rom, elf, layout)
+        files += [Path(__file__).with_name(name) for name in
+                  ('runtime_heap_topology.py', 'runtime_tlsf_instructions.py', 'runtime_instruction_image.py')]
+    tcp = None
+    if args.tcp_topology:
+        from runtime_tcp_snapshot import TcpSnapshot
+        tcp = TcpSnapshot(elf)
+        files += [Path(__file__).with_name(name) for name in
+                  ('runtime_tcp_snapshot.py', 'runtime_tcp_layout.py', 'runtime_tcp_allocations.py', 'runtime_tcp_gate.py')]
     inputs = {str(path.resolve()): digest(path) for path in files}
-    result = {'schema_version': 4, 'passed': False, 'all_functionality_verified': False,
+    result = {'schema_version': 7 if tcp else 6 if topology else 5, 'passed': False, 'all_functionality_verified': False,
               'scope': __doc__, 'native_elf_sha256': layout['elf_sha256'],
-              'app_sha256': digest(app), 'qemu_sha256': digest(executable), 'cycles_requested': args.cycles,
+              'app_sha256': digest(app), 'qemu_sha256': digest(executable),
+              'qemu_executable': str(executable), 'cycles_requested': args.cycles,
               'duration_requested_guest_seconds': args.duration_seconds,
               'interval_guest_seconds': args.interval_seconds,
               'outage_every_cycles': args.outage_every, 'outage_guest_seconds': args.outage_seconds,
@@ -102,6 +128,9 @@ def main():
                               'Short workload is not the 24-hour H10 or physical-board acceptance.',
                               'Stack fill is a historical SDK watermark; sampled frames do not prove all execution peaks.',
                               'Sum of per-heap minimum counters follows SDK semantics, not a simultaneous global minimum.']}
+    if tcp:
+        result['tcp_layout'] = tcp.layout
+        result['tcp_gate_layout'] = tcp.gate.layout
     fixture = weather.WeatherFixture(['Shenzhen,CN', 'Fixture,CN'])
     fixture.set_response(200)
     with socket.socket() as reservation:
@@ -130,7 +159,10 @@ def main():
         symbols = {name: row['address'] for name, row in layout['symbols'].items()}
         if layout['symbols']['connected']['size'] != 1:
             raise ValueError('Expected a one-byte atomic station connection flag')
-        with vm.QMP(session['qmp_port'], session['name']) as qmp:
+        # FIXED_TEST: the right-hand context saves failures before QMP __exit__
+        # and before the outer finally closes RSP/the owned VM.
+        with vm.QMP(session['qmp_port'], session['name']) as qmp, \
+                FailureCapture(observer, qmp, layout, photo_failure_layout, args.output, result, session) as failure:
             def guest_seconds():
                 """Unwrap the radio's low 32 bits without changing guest clock state."""
                 raw = int.from_bytes(weather.read_bytes(qmp, 0x6004d000, 4), 'little')
@@ -147,6 +179,7 @@ def main():
 
             def capture(label):
                 """Pause at an SDK entry where allocator/state-list edits are complete."""
+                failure.operation = {'kind': 'snapshot', 'label': label}
                 observer.interrupt()
                 try:
                     address = symbols['vTaskDelay']
@@ -157,6 +190,10 @@ def main():
                     row = {'label': label, 'guest_seconds': guest_seconds(),
                            'heap': reader.heaps(), 'tasks': reader.tasks()}
                     row['weather'] = weather_reader.sample(row['guest_seconds'])
+                    if topology:
+                        row['heap_topology'] = topology.sample(reader, row['heap'])
+                    if tcp:
+                        row['tcp_topology'] = tcp.sample(reader.memory, row, topology)
                     journal.append('snapshot', row)
                     result['summary'] = journal.summary()
                     if row['heap']['minimum_free_bytes'] == 0 or any(
@@ -168,6 +205,7 @@ def main():
 
             def request(path, payload=None, content_type='application/json'):
                 """Record only method/path/status/timing, never HTTP contents."""
+                failure.operation = {'kind': 'http', 'path': path}
                 started = guest_seconds()
                 if isinstance(payload, bytes):
                     endpoint = urlsplit(url)
@@ -211,6 +249,7 @@ def main():
                     request('/setclocktype', {'clocktype': cycle % 4})
                     request('/setgifvalue', {'gif': cycle % 5})
                     request('/updateCity', {'city': ['Shenzhen,CN', 'Fixture,CN'][cycle % 2]})
+                    failure.operation = {'kind': 'concurrent-http', 'paths': ['/getsettings', '/get_checkbox_state']}
                     # Two clients are real concurrent network requests; their results
                     # are recorded outside this worker pool to keep QMP framing serial.
                     started = guest_seconds()
@@ -228,6 +267,7 @@ def main():
                     if cycle % 4 == 2:
                         upload_photo()
                     if args.outage_every and (cycle + 1) % args.outage_every == 0:
+                        failure.operation = {'kind': 'station-outage', 'cycle': cycle}
                         def station_connected():
                             """Read the guest's actual atomic flag, independent of UART verbosity."""
                             value = weather.read_bytes(qmp, symbols['connected'], 1)[0]
@@ -258,6 +298,7 @@ def main():
                             'guest_reconnected': reconnected})
                         if not ap_online or not disconnected or not reconnected:
                             raise AssertionError('No real guest disconnect/reconnect observed')
+                    failure.operation = {'kind': 'guest-interval', 'cycle': cycle}
                     target = guest_seconds() + args.interval_seconds
                     if until is not None:
                         target = min(target, until)
