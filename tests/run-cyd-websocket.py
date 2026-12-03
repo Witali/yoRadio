@@ -28,8 +28,12 @@ def main():
     implementation.add_argument('--source-ref', help='Qualify a historical production implementation with the current regression harness')
     implementation.add_argument('--source-file', type=Path, help='Qualify an immutable private implementation/control copy')
     parser.add_argument('--include-overlay', type=Path, help='Private json_sink/json_buffer/json_string_span header draft directory')
-    parser.add_argument('--capture-control', choices=('drop-byte','reset-deadline','reuse-partial'),
+    controls = parser.add_mutually_exclusive_group()
+    controls.add_argument('--capture-control', choices=('drop-byte','reset-deadline','reuse-partial'),
                         help='Require rejection by the isolated wire oracle; does not qualify production')
+    controls.add_argument('--shutdown-control', choices=('wrong-code','skip-close','allow-commands',
+                        'drop-pending','skip-first-sweep','abort-frame','skip-reply'),
+                        help='Require the server-shutdown suite to reject one private semantic mutation')
     parser.add_argument('--rtc-status', action='store_true',
                         help='Exercise the RTC status option with a host section attribute; target memory is a separate check')
     args = parser.parse_args()
@@ -179,6 +183,44 @@ esp_err_t httpd_resp_send_err(httpd_req_t *,int,const char *);
               (frozen_main / 'websocket_service.c').read_bytes())
     if args.rtc_status and b'CONFIG_YORADIO_WS_STATUS_RTC_SLOW' not in source:
         raise ValueError('The selected implementation does not support the RTC status option')
+    shutdown_marker = None
+    original_source_sha256 = hashlib.sha256(source).hexdigest()
+    if args.shutdown_control:
+        if args.source_ref:
+            raise ValueError('Server-shutdown controls require a current implementation')
+        text = source.decode('utf-8').replace('\r\n','\n')
+        def mutate_function(name, before, after):
+            nonlocal text
+            begin = text.index(name+'(')
+            begin = text.rfind('\n',0,begin)+1
+            end = text.index('\n}\n',begin)+3
+            function = text[begin:end]
+            assert function.count(before)==1,(name,args.shutdown_control)
+            text=text[:begin]+function.replace(before,after,1)+text[end:]
+        if args.shutdown_control=='wrong-code':
+            mutate_function('close_clients_work','{0x03, 0xe9}','{0x03, 0xe8}')
+            shutdown_marker=b'shutdown-close-1001'
+        elif args.shutdown_control=='skip-close':
+            mutate_function('close_clients_work','if (!client->message.close_sent) {','if (false) {')
+            shutdown_marker=b'shutdown-close-frame-count'
+        elif args.shutdown_control=='allow-commands':
+            mutate_function('receive_and_handle','    if (atomic_load(&s_closing) && !control) return ESP_OK;','    /* shutdown command gate omitted */')
+            shutdown_marker=b'shutdown-command-admission'
+        elif args.shutdown_control=='drop-pending':
+            mutate_function('websocket_service_close_clients','        return ESP_ERR_TIMEOUT;','        return ESP_OK;')
+            shutdown_marker=b'shutdown-pending-work-retained'
+        elif args.shutdown_control=='skip-first-sweep':
+            mutate_function('websocket_service_close_clients',' ||\n            atomic_load(&s_close_remaining) > WS_CLIENT_LIMIT','')
+            shutdown_marker=b'shutdown-first-sweep-required'
+        elif args.shutdown_control=='abort-frame':
+            mutate_function('send_status_frame','    client->frame_deadline_us = 0;',
+                            '    if (atomic_load(&s_closing)) sent = false;\n    client->frame_deadline_us = 0;')
+            shutdown_marker=b'shutdown-current-frame-completes'
+        else:
+            mutate_function('receive_and_handle','            if (atomic_load(&s_closing)) finish_client(client, true);',
+                            '            /* Close reply transport completion omitted */')
+            shutdown_marker=b'shutdown-close-reply-completes-transport'
+        source=text.encode('utf-8')
     (out / 'websocket-under-test.c').write_bytes(source)
     fixture = (frozen / 'tests/native/cyd_websocket_test.c').read_text().replace(
         '#include "../../idf/esp32-cyd2usb-native/main/websocket_service.c"',
@@ -205,6 +247,19 @@ esp_err_t httpd_resp_send_err(httpd_req_t *,int,const char *);
                    'UBSAN_OPTIONS=halt_on_error=1', 'timeout', '30', host(binary)])
     except subprocess.CalledProcessError as error:
         (out / 'failure.log').write_bytes(error.output)
+        if args.shutdown_control:
+            rejected = (build_succeeded and error.returncode != 124 and b'Assertion' in error.output and
+                        shutdown_marker in error.output and b'ERROR: AddressSanitizer' not in error.output and
+                        b'runtime error:' not in error.output)
+            (out/'report.json').write_text(json.dumps(dict(kind='SERVER_SHUTDOWN_NEGATIVE_CONTROL',
+                passed=rejected,control=args.shutdown_control,production_qualified=False,
+                build_succeeded=build_succeeded,expected_assertion_rejected=rejected,
+                expected_marker=shutdown_marker.decode('ascii'),source_sha256=hashes,
+                original_implementation_sha256=original_source_sha256,
+                control_implementation_sha256=hashlib.sha256(source).hexdigest()),indent=2)+'\n')
+            if rejected:
+                print('PASS server-shutdown semantic rejection: '+args.shutdown_control)
+                return
         if args.capture_control:
             marker={'drop-byte':b'wire-completion-required',
                     'reset-deadline':b'frame_deadline_us == capture->deadline_us',
@@ -220,12 +275,18 @@ esp_err_t httpd_resp_send_err(httpd_req_t *,int,const char *);
         print(error.output.decode(errors='replace'), file=sys.stderr)
         raise
     (out / 'test.log').write_bytes(log)
+    if args.shutdown_control:
+        (out/'report.json').write_text(json.dumps(dict(kind='SERVER_SHUTDOWN_NEGATIVE_CONTROL',
+            passed=False,control=args.shutdown_control,production_qualified=False,
+            category='negative-control-not-rejected'),indent=2)+'\n')
+        raise ValueError('The server-shutdown suite accepted its semantic negative control')
     if args.capture_control:
         (out / 'report.json').write_text(json.dumps(dict(kind='WIRE_ORACLE_NEGATIVE_CONTROL',
             passed=False, control=args.capture_control, production_qualified=False,
             category='negative-control-not-rejected'),indent=2)+'\n')
         raise ValueError('The wire oracle accepted its negative control')
     maximum = maximum_bytes = fixture_groups = streaming_groups = None
+    server_close_groups = None
     streaming_samples = []
     for line in log.decode().splitlines():
         if line.startswith('WS_MAX='):
@@ -244,6 +305,10 @@ esp_err_t httpd_resp_send_err(httpd_req_t *,int,const char *);
         elif line.startswith('WS_STREAM_GROUPS='):
             streaming_groups = int(line.split('=', 1)[1])
             assert streaming_groups == 15
+            print(line)
+        elif line.startswith('WS_SERVER_CLOSE_GROUPS='):
+            server_close_groups=int(line.split('=',1)[1])
+            assert server_close_groups >= 10
             print(line)
         elif line.startswith('WS_STREAM_SAMPLE='):
             expected_bytes, raw_json = line.removeprefix('WS_STREAM_SAMPLE=').split('\t',1)
@@ -278,6 +343,9 @@ esp_err_t httpd_resp_send_err(httpd_req_t *,int,const char *);
               'qualified_implementation_sha256': hashlib.sha256(source).hexdigest(),
               'status_capacity': 5120, 'websocket_client_limit': 2, 'queued_status_work_limit': 1,
               'application_send_frame_budget_us': 1000000, 'application_receive_handler_budget_us': 1000000,
+              'server_close_fixture_groups': server_close_groups,
+              'server_close_code': 1001 if server_close_groups is not None else None,
+              'server_close_scope': 'HTTPD-owned Close1001, real stopped-producer receive override, retained pending work/retry, nonresponsive fallback and concurrent in-flight frame completion' if server_close_groups is not None else None,
               'separate_budgets': 'HTTPD opcode read before handler and SDK control reads use separate finite per-read fallback budgets; TCP/RTOS timing remains unverified.',
               'source_sha256': hashes,
               'status_streaming': streaming_groups is not None,

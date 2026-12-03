@@ -388,8 +388,52 @@ static esp_err_t capabilities_handler(httpd_req_t *request) {
 }
 
 static atomic_bool s_started;
+static atomic_flag s_lifecycle_busy = ATOMIC_FLAG_INIT;
+static httpd_handle_t s_httpd;
+// Opaque identity only, after SDK join; never passed back into the SDK.
+static httpd_handle_t s_stopped_httpd;
+static bool s_health_boot_id_ready;
 
-esp_err_t web_service_start(native_state_t *state) {
+static esp_err_t web_service_stop_owned(void) {
+    if (!atomic_load(&s_started)) return ESP_OK;
+    if (s_state) {
+        if (!xSemaphoreTake(s_state->lock, pdMS_TO_TICKS(100))) return ESP_ERR_TIMEOUT;
+        s_state->web_ready = false;
+        xSemaphoreGive(s_state->lock);
+    }
+    web_wifi_deactivate();
+    web_ota_deactivate();
+    web_upload_deactivate();
+    // Live peers need a Close handshake while HTTPD still owns their transport.
+    // After a successful SDK join, retries must not queue through its old handle.
+    esp_err_t result = s_httpd ? websocket_service_close_clients() : websocket_service_stop();
+    if (result != ESP_OK) return result;
+    // Async static requests own SDK session/request memory until completion.
+    result = web_static_quiesce();
+    if (result != ESP_OK) return result;
+    if (s_httpd) {
+        result = httpd_stop(s_httpd);
+        if (result != ESP_OK) return result;
+        s_stopped_httpd = s_httpd;
+        s_httpd = NULL;
+        native_health_track_task(NATIVE_HEALTH_HTTP, NULL);
+    }
+    if (s_stopped_httpd) {
+        result = websocket_service_server_stopped(s_stopped_httpd);
+        if (result != ESP_OK) return result;
+        s_stopped_httpd = NULL;
+    }
+    result = native_web_transport_release();
+    if (result != ESP_OK) return result;
+    web_static_abort();
+    result = web_reboot_abort();
+    if (result != ESP_OK) return result;
+    s_state = NULL;
+    atomic_store(&s_started, false);
+    return ESP_OK;
+}
+
+static esp_err_t web_service_start_owned(native_state_t *state) {
     if (!state || !state->lock) return ESP_ERR_INVALID_ARG;
     bool expected = false;
     if (!atomic_compare_exchange_strong(&s_started, &expected, true)) return ESP_ERR_INVALID_STATE;
@@ -412,7 +456,10 @@ esp_err_t web_service_start(native_state_t *state) {
         return result;
     }
     s_state = state;
-    esp_fill_random(&s_health_boot_id,sizeof(s_health_boot_id));
+    if (!s_health_boot_id_ready) {
+        esp_fill_random(&s_health_boot_id, sizeof(s_health_boot_id));
+        s_health_boot_id_ready = true;
+    }
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.stack_size = 6144;
     // LWIP has ten descriptors: HTTPD uses three internal sockets, five
@@ -422,11 +469,11 @@ esp_err_t web_service_start(native_state_t *state) {
     config.max_uri_handlers = 24; // 23 HTTP routes and the WebSocket route.
     config.lru_purge_enable = true;
     config.uri_match_fn = httpd_uri_match_wildcard;
-    httpd_handle_t server = NULL;
     result = native_web_transport_prepare(&config);
     if (result != ESP_OK) goto failed;
-    result = httpd_start(&server, &config);
+    result = httpd_start(&s_httpd, &config);
     if (result != ESP_OK) goto failed;
+    httpd_handle_t server = s_httpd;
     httpd_uri_t status = {
         .uri = "/api/native/status",
         .method = HTTP_GET,
@@ -506,25 +553,22 @@ esp_err_t web_service_start(native_state_t *state) {
     ESP_LOGI(TAG, "Native %s server started", native_web_transport_secure() ? "HTTPS" : "HTTP");
     return ESP_OK;
 failed:
-    web_wifi_deactivate();
-    web_ota_deactivate();
-    web_upload_deactivate();
-    // Keep the server/session workspace alive if a producer has not exited.
-    // All ordinary startup failures happen before its task is created.
-    if (websocket_service_stop() != ESP_OK) {
-        ESP_LOGE(TAG, "WebSocket producer did not stop; retaining server resources");
-        return result;
-    }
-    if (server) {
-        if (httpd_stop(server) != ESP_OK) {
-            ESP_LOGE(TAG, "HTTP server did not stop; retaining server resources");
-            return result;
-        }
-        websocket_service_server_stopped(server);
-    }
-    if (native_web_transport_release() != ESP_OK) return result;
-    web_static_abort();
-    if (web_reboot_abort() != ESP_OK) return result;
-    atomic_store(&s_started, false);
+    if (web_service_stop_owned() != ESP_OK)
+        ESP_LOGE(TAG, "Web server cleanup incomplete; retaining resources for retry");
+    return result;
+}
+
+esp_err_t web_service_start(native_state_t *state) {
+    if (!state || !state->lock) return ESP_ERR_INVALID_ARG;
+    if (atomic_flag_test_and_set(&s_lifecycle_busy)) return ESP_ERR_INVALID_STATE;
+    esp_err_t result = web_service_start_owned(state);
+    atomic_flag_clear(&s_lifecycle_busy);
+    return result;
+}
+
+esp_err_t web_service_stop(void) {
+    if (atomic_flag_test_and_set(&s_lifecycle_busy)) return ESP_ERR_INVALID_STATE;
+    esp_err_t result = web_service_stop_owned();
+    atomic_flag_clear(&s_lifecycle_busy);
     return result;
 }

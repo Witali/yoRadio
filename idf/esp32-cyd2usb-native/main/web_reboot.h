@@ -31,6 +31,7 @@ esp_err_t web_reboot_commit(web_reboot_lease_t *lease, unsigned delay_ms);
 // with the lease still reserved; the caller still owns that same lease.
 esp_err_t web_reboot_restart_reserved_now(web_reboot_lease_t *lease);
 
-// Startup rollback only, while upload routes are inactive. A pending reboot
-// cannot be cancelled after credentials were committed.
+// Web lifecycle owner only: before route activation, or after HTTPD has joined.
+// Refuses pending reboots and external network/OTA reservations; committed
+// actions cannot be cancelled by stopping the web service.
 esp_err_t web_reboot_abort(void);

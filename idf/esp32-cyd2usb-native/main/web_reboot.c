@@ -123,7 +123,8 @@ esp_err_t web_reboot_restart_reserved_now(web_reboot_lease_t *lease) {
 }
 
 esp_err_t web_reboot_abort(void) {
-    // Startup owns this operation; no route may concurrently request reboot.
+    // The web lifecycle owner has excluded its handlers. Pending requests or
+    // external network/OTA leases pin the task against deletion below.
     portENTER_CRITICAL(&s_deadline_lock);
     if (s_pending || s_reserved_epoch) {
         portEXIT_CRITICAL(&s_deadline_lock);

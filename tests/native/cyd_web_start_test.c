@@ -12,7 +12,7 @@ typedef struct { int unused; } httpd_req_t;
 typedef struct { const char *uri; int method; int (*handler)(httpd_req_t *); } httpd_uri_t;
 typedef struct { unsigned stack_size,max_open_sockets,send_wait_timeout,max_uri_handlers;
                  bool lru_purge_enable;void *uri_match_fn; } httpd_config_t;
-enum { ESP_OK=0,ESP_ERR_INVALID_ARG=-1,ESP_ERR_INVALID_STATE=-2,ESP_FAIL=-3,
+enum { ESP_OK=0,ESP_ERR_INVALID_ARG=-1,ESP_ERR_INVALID_STATE=-2,ESP_FAIL=-3,ESP_ERR_TIMEOUT=-4,
        HTTP_GET=0,HTTP_POST=1,HTTPD_500_INTERNAL_SERVER_ERROR=500 };
 #define HTTPD_DEFAULT_CONFIG() ((httpd_config_t){0})
 #define CONFIG_YORADIO_WEB_SEND_TIMEOUT_SECONDS 1
@@ -30,11 +30,16 @@ static unsigned network_settings_get_routes,network_settings_post_routes;
 static unsigned reboot_aborted;
 static int fail_transport,fail_transport_release;
 static bool transport_prepared;
+static int fail_static_quiesce,fail_ws_reset,fail_state_lock,fail_ws_close;
+static unsigned quiesce_calls,health_cleared,random_calls,close_calls;
+static bool stop_during_start;
+enum { NATIVE_HEALTH_HTTP };
+esp_err_t web_service_stop(void);
 static native_state_t *s_state;
 static uint64_t s_health_boot_id;
 static char body[1536];
-static void esp_fill_random(void *data,size_t size) { memset(data,0x33,size); }
-static int xSemaphoreTake(void *lock,unsigned ticks) { assert(lock && ticks==100);return 1; }
+static void esp_fill_random(void *data,size_t size) { random_calls++;memset(data,0x33+random_calls,size); }
+static int xSemaphoreTake(void *lock,unsigned ticks) { assert(lock && ticks==100);return !fail_state_lock; }
 static void xSemaphoreGive(void *lock) { assert(lock); }
 static const char *native_audio_output_name(void) { return "PDM \"test\""; }
 static int httpd_resp_set_type(httpd_req_t *r,const char *v) { (void)r;assert(strstr(v,"application/json"));return 0; }
@@ -56,15 +61,18 @@ static int native_web_transport_prepare(httpd_config_t *config) { assert(config-
 bool native_web_transport_secure(void) { return false; }
 static int native_web_transport_release(void) { assert(!server_live);if(fail_transport_release)return ESP_FAIL;transport_prepared=false;return 0; }
 static int web_static_start(void) { assert(storage_ready && reboot_ready);if(fail_static)return fail_static;allocations++;return 0; }
-static void web_static_abort(void) { assert(!activated && !server_live);aborted++;allocations--; }
+static int web_static_quiesce(void) { quiesce_calls++;activated=0;return fail_static_quiesce; }
+static void web_static_abort(void) { assert(!activated && !server_live);if(allocations){aborted++;allocations--;} }
 static void web_static_activate(void) { assert(server_live && ws_running);activated++; }
+static void native_health_track_task(unsigned role,void *handle) { assert(role==NATIVE_HEALTH_HTTP && !handle && !server_live);health_cleared++; }
 static int httpd_start(void **server,const httpd_config_t *config) {
     assert(config->stack_size==6144 && config->max_open_sockets==5 && config->max_uri_handlers==24);
     assert(config->send_wait_timeout==1 && config->lru_purge_enable && config->uri_match_fn);
     if(fail_server)return fail_server;
-    server_live++;*server=(void *)1;return 0;
+    if(stop_during_start)assert(web_service_stop()==ESP_ERR_INVALID_STATE);
+    route_calls=0;server_live++;*server=(void *)1;return 0;
 }
-static int httpd_stop(void *server) { assert(server && server_live && !ws_running);if(fail_server_stop)return ESP_FAIL;server_live--;server_stopped++;return 0; }
+static int httpd_stop(void *server) { assert(server && server_live && !ws_running && !activated && quiesce_calls && close_calls);if(fail_server_stop)return ESP_FAIL;server_live--;server_stopped++;return 0; }
 static int web_wifi_info_handler(httpd_req_t *),web_wifi_edit_handler(httpd_req_t *);
 static int web_time_info_handler(httpd_req_t *),web_time_edit_handler(httpd_req_t *);
 static int web_network_settings_info_handler(httpd_req_t *),web_network_settings_edit_handler(httpd_req_t *);
@@ -95,7 +103,8 @@ static int websocket_service_start(void) {
     assert(ws_registered);if(fail_ws_start)return fail_ws_start;ws_running++;return 0;
 }
 static int websocket_service_stop(void) { stop_calls++;if(fail_ws_stop)return fail_ws_stop;ws_running=0;return 0; }
-static int websocket_service_server_stopped(void *server) { assert(server && !server_live);server_resets++;ws_registered=0;return 0; }
+static int websocket_service_close_clients(void) { assert(server_live);close_calls++;int result=websocket_service_stop();return result ? result : fail_ws_close; }
+static int websocket_service_server_stopped(void *server) { assert(server && !server_live);if(fail_ws_reset)return fail_ws_reset;server_resets++;ws_registered=0;return 0; }
 #define HANDLER(name) static int name(httpd_req_t *r) { (void)r;return 0; }
 HANDLER(network_handler) HANDLER(status_handler) HANDLER(health_handler) HANDLER(reconnect_handler)
 HANDLER(radio_handler) HANDLER(play_handler) HANDLER(stop_handler) HANDLER(settings_handler)
@@ -109,7 +118,8 @@ HANDLER(web_network_settings_info_handler) HANDLER(web_network_settings_edit_han
 
 static native_state_t state={.lock=(void *)1};
 static void reset(void) {
-    atomic_store(&s_started,false);state.web_ready=false;
+    atomic_store(&s_started,false);atomic_flag_clear(&s_lifecycle_busy);state.web_ready=false;
+    s_httpd=s_stopped_httpd=NULL;s_state=NULL;s_health_boot_id_ready=false;s_health_boot_id=0;
     allocations=aborted=activated=server_live=route_calls=ws_registered=ws_running=0;
     stop_calls=server_stopped=server_resets=fail_route=0;
     fail_static=fail_server=fail_ws_register=fail_ws_start=fail_ws_stop=0;
@@ -119,13 +129,21 @@ static void reset(void) {
     wifi_get_routes=wifi_post_routes=time_get_routes=time_post_routes=0;
     network_settings_get_routes=network_settings_post_routes=0;
     fail_transport=fail_transport_release=0;transport_prepared=false;
+    fail_static_quiesce=fail_ws_reset=fail_state_lock=fail_ws_close=0;
+    quiesce_calls=health_cleared=random_calls=close_calls=0;stop_during_start=false;
 }
 static void assert_failure(void) {
     assert(web_service_start(&state)==ESP_FAIL);
     assert(!atomic_load(&s_started) && !state.web_ready && !server_live && !allocations && !activated && !ws_running && !upload_active && !ota_active && !wifi_active && !reboot_ready && !transport_prepared);
     assert(aborted==1);
 }
+static void assert_stopped(void) {
+    assert(!atomic_load(&s_started) && !s_httpd && !s_stopped_httpd && !s_state);
+    assert(!state.web_ready && !server_live && !allocations && !activated && !ws_running && !ws_registered);
+    assert(!upload_active && !ota_active && !wifi_active && !reboot_ready && !transport_prepared);
+}
 int main(void) {
+    assert(web_service_stop()==ESP_OK);
     assert(web_service_start(NULL)==ESP_ERR_INVALID_ARG);
     native_state_t invalid={0};assert(web_service_start(&invalid)==ESP_ERR_INVALID_ARG);
     reset();fail_storage=ESP_FAIL;assert(web_service_start(&state)==ESP_FAIL && !allocations && !reboot_ready && !atomic_load(&s_started));
@@ -155,6 +173,69 @@ int main(void) {
     assert(server_resets==1 && !aborted && !reboot_aborted && transport_prepared);
     reset();fail_server=ESP_FAIL;fail_reboot_abort=ESP_FAIL;
     assert(web_service_start(&state)==ESP_FAIL && !server_live && !allocations && reboot_ready && atomic_load(&s_started));
-    puts("PASS HTTP startup: invalid state, every route failure, WS/worker/server rollback, duplicate start, retained resources on stop timeout");
+    fail_reboot_abort=0;assert(web_service_stop()==ESP_OK);assert_stopped();
+
+    reset();stop_during_start=true;assert(web_service_start(&state)==ESP_OK);
+    uint64_t boot=s_health_boot_id;
+    for(unsigned cycle=0;cycle<3;++cycle) {
+        assert(web_service_stop()==ESP_OK);assert_stopped();
+        unsigned joins=server_stopped,clears=health_cleared;
+        assert(web_service_stop()==ESP_OK);assert_stopped();
+        assert(server_stopped==joins && health_cleared==clears);
+        assert(web_service_start(&state)==ESP_OK && state.web_ready && s_httpd);
+        assert(s_health_boot_id==boot && random_calls==1);
+    }
+    assert(web_service_stop()==ESP_OK);assert_stopped();
+
+    reset();assert(web_service_start(&state)==ESP_OK);
+    assert(!atomic_flag_test_and_set(&s_lifecycle_busy));
+    assert(web_service_stop()==ESP_ERR_INVALID_STATE && web_service_start(&state)==ESP_ERR_INVALID_STATE);
+    atomic_flag_clear(&s_lifecycle_busy);assert(web_service_stop()==ESP_OK);assert_stopped();
+
+    reset();assert(web_service_start(&state)==ESP_OK);fail_state_lock=1;
+    assert(web_service_stop()==ESP_ERR_TIMEOUT && server_live && state.web_ready);
+    assert(web_service_start(&state)==ESP_ERR_INVALID_STATE);
+    fail_state_lock=0;assert(web_service_stop()==ESP_OK);assert_stopped();
+
+    reset();assert(web_service_start(&state)==ESP_OK);fail_ws_stop=ESP_FAIL;
+    assert(web_service_stop()==ESP_FAIL && server_live && allocations && reboot_ready && !state.web_ready);
+    assert(!server_stopped && !server_resets && !aborted && transport_prepared);
+    assert(web_service_start(&state)==ESP_ERR_INVALID_STATE);
+    fail_ws_stop=0;assert(web_service_stop()==ESP_OK);assert_stopped();
+
+    reset();assert(web_service_start(&state)==ESP_OK);fail_ws_close=ESP_ERR_TIMEOUT;
+    assert(web_service_stop()==ESP_ERR_TIMEOUT && server_live && allocations && reboot_ready);
+    assert(!server_stopped && !server_resets && !aborted && transport_prepared);
+    assert(web_service_start(&state)==ESP_ERR_INVALID_STATE);
+    fail_ws_close=0;assert(web_service_stop()==ESP_OK);assert_stopped();
+
+    reset();assert(web_service_start(&state)==ESP_OK);fail_static_quiesce=ESP_ERR_TIMEOUT;
+    assert(web_service_stop()==ESP_ERR_TIMEOUT && server_live && allocations && reboot_ready);
+    assert(!server_stopped && !server_resets && !aborted && transport_prepared);
+    fail_static_quiesce=0;assert(web_service_stop()==ESP_OK);assert_stopped();
+
+    reset();assert(web_service_start(&state)==ESP_OK);fail_server_stop=1;
+    assert(web_service_stop()==ESP_FAIL && s_httpd && server_live && allocations && !server_resets);
+    fail_server_stop=0;assert(web_service_stop()==ESP_OK);assert_stopped();assert(server_stopped==1);
+
+    reset();assert(web_service_start(&state)==ESP_OK);fail_ws_reset=ESP_FAIL;
+    assert(web_service_stop()==ESP_FAIL && !s_httpd && s_stopped_httpd && !server_live && allocations);
+    assert(server_stopped==1 && !server_resets && health_cleared==1 && transport_prepared);
+    fail_ws_reset=0;assert(web_service_stop()==ESP_OK);assert_stopped();
+    assert(server_stopped==1 && server_resets==1 && health_cleared==1);
+
+    reset();assert(web_service_start(&state)==ESP_OK);fail_transport_release=1;
+    assert(web_service_stop()==ESP_FAIL && !s_httpd && !s_stopped_httpd && allocations && transport_prepared);
+    fail_transport_release=0;assert(web_service_stop()==ESP_OK);assert_stopped();assert(server_stopped==1);
+
+    reset();assert(web_service_start(&state)==ESP_OK);fail_reboot_abort=ESP_FAIL;
+    assert(web_service_stop()==ESP_FAIL && !server_live && !allocations && reboot_ready);
+    assert(web_service_start(&state)==ESP_ERR_INVALID_STATE);
+    fail_reboot_abort=0;assert(web_service_stop()==ESP_OK);assert_stopped();assert(aborted==1 && server_stopped==1);
+
+    reset();fail_route=2;fail_ws_reset=ESP_FAIL;
+    assert(web_service_start(&state)==ESP_FAIL && !server_live && s_stopped_httpd && atomic_load(&s_started));
+    fail_ws_reset=0;assert(web_service_stop()==ESP_OK);assert_stopped();assert(server_stopped==1);
+    puts("PASS HTTP lifecycle: every startup failure, live stop/restart, stable boot identity, concurrent lifecycle rejection and retained-owner retries");
     return 0;
 }

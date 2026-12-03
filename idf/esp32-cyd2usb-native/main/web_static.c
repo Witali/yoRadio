@@ -18,7 +18,24 @@
 
 static QueueHandle_t s_requests;
 static TaskHandle_t s_workers[CONFIG_YORADIO_WEB_STATIC_WORKERS];
+// Activation is one-shot until abort/start; quiesce must not be reopened.
 static atomic_bool s_active;
+// Bit zero admits handlers; each admitted handler/async request holds two.
+// Closing and acquiring share one atomic so a late HTTPD handler cannot be
+// missed between an active snapshot and incrementing an independent counter.
+static atomic_uint s_admission;
+
+static bool admit_static(void) {
+    unsigned state = atomic_load(&s_admission);
+    while (state & 1U) {
+        if (atomic_compare_exchange_weak(&s_admission, &state, state + 2U)) return true;
+    }
+    return false;
+}
+
+static void release_static(void) {
+    atomic_fetch_sub(&s_admission, 2U);
+}
 
 static const char *content_type(const char *path) {
     const char *extension = strrchr(path, '.');
@@ -132,6 +149,9 @@ static void complete_static(httpd_req_t *request) {
     shutdown(httpd_req_to_sockfd(request), SHUT_RDWR);
     if (httpd_req_async_handler_complete(request) != ESP_OK)
         ESP_LOGW("web", "Static request completion failed");
+    // The pinned SDK frees every non-NULL async request before a possible
+    // control-socket wake failure. Never retry or dereference it after return.
+    release_static();
 }
 
 static void static_worker(void *argument) {
@@ -146,18 +166,33 @@ static void static_worker(void *argument) {
     }
 }
 
+esp_err_t web_static_quiesce(void) {
+    // Also prevent activation of a started-but-not-yet-exposed instance.
+    atomic_store(&s_active, true);
+    atomic_fetch_and(&s_admission, ~1U);
+    for (unsigned attempt = 0; attempt < 50U && atomic_load(&s_admission); ++attempt)
+        vTaskDelay(pdMS_TO_TICKS(10));
+    return atomic_load(&s_admission) ? ESP_ERR_TIMEOUT : ESP_OK;
+}
+
 void web_static_abort(void) {
-    // Startup rollback only: no route has been activated or queued work.
+    atomic_fetch_and(&s_admission, ~1U);
+    if (atomic_load(&s_admission)) {
+        ESP_LOGW("web", "Static requests still own the server");
+        return;
+    }
+    // Startup rollback, or quiesced workers after the SDK server has joined.
     for (unsigned i = 0; i < CONFIG_YORADIO_WEB_STATIC_WORKERS; ++i) {
         if (s_workers[i]) vTaskDelete(s_workers[i]);
         s_workers[i] = NULL;
     }
     if (s_requests) vQueueDelete(s_requests);
     s_requests = NULL;
+    atomic_store(&s_active, false);
 }
 
 esp_err_t web_static_start(void) {
-    if (s_requests) return ESP_ERR_INVALID_STATE;
+    if (s_requests || atomic_load(&s_admission)) return ESP_ERR_INVALID_STATE;
     atomic_store(&s_active, false);
     s_requests = xQueueCreate(STATIC_QUEUE_DEPTH, sizeof(httpd_req_t *));
     if (!s_requests) return ESP_ERR_NO_MEM;
@@ -172,7 +207,8 @@ esp_err_t web_static_start(void) {
 }
 
 void web_static_activate(void) {
-    atomic_store(&s_active, true);
+    if (!s_requests || atomic_exchange(&s_active, true)) return;
+    atomic_fetch_or(&s_admission, 1U);
     for (unsigned i = 0; i < CONFIG_YORADIO_WEB_STATIC_WORKERS; ++i)
         xTaskNotifyGive(s_workers[i]);
 }
@@ -181,14 +217,16 @@ esp_err_t web_static_handler(httpd_req_t *request) {
     httpd_resp_set_hdr(request, "Connection", "close");
     if (!native_wifi_public_static_uri(request->uri, request->method == HTTP_GET))
         return httpd_resp_send_err(request, HTTPD_404_NOT_FOUND, "File not found");
-    if (!atomic_load(&s_active)) {
+    if (!admit_static()) {
         httpd_resp_set_status(request, "503 Service Unavailable");
         return httpd_resp_sendstr(request, "Web service is starting");
     }
     httpd_req_t *async_request = NULL;
     if (httpd_req_async_handler_begin(request, &async_request) != ESP_OK) {
         httpd_resp_set_status(request, "503 Service Unavailable");
-        return httpd_resp_sendstr(request, "Static worker unavailable");
+        esp_err_t result = httpd_resp_sendstr(request, "Static worker unavailable");
+        release_static();
+        return result;
     }
     if (xQueueSend(s_requests, (const void *)&async_request, 0) != pdTRUE) {
         httpd_resp_set_status(async_request, "503 Service Unavailable");

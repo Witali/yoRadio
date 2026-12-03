@@ -49,6 +49,7 @@
 #define WS_TIMER_SCHEDULER 1
 #define WS_FRAME_BUDGET_US 1000000LL
 #define WS_GRACEFUL_CLOSE 1
+#define WS_SERVER_CLOSE_PHASE 1
 #define WS_MESSAGE_BUDGET_US 5000000ULL
 
 typedef struct {
@@ -79,6 +80,11 @@ typedef struct {
 static httpd_handle_t s_server;
 static native_state_t *s_state;
 static atomic_bool s_running;
+// Shutdown admission is separate from producer lifetime: an already-started
+// frame and the peer's Close reply must remain readable after producer stop.
+static atomic_bool s_closing;
+static atomic_bool s_close_work_pending;
+static atomic_uint s_close_remaining;
 enum { WS_WORK_IDLE, WS_WORK_EVENT, WS_WORK_HTTPD };
 static atomic_uint s_work_pending;
 // Bit zero admits callbacks; higher bits count callbacks that own admission.
@@ -124,7 +130,7 @@ static int send_complete_frame_bytes(httpd_handle_t server, int socket, const ch
         esp_timer_get_time() + WS_FRAME_BUDGET_US;
     size_t written = 0;
     while (written < size) {
-        if (!atomic_load(&s_running)) return HTTPD_SOCK_ERR_FAIL;
+        if (!atomic_load(&s_running) && !atomic_load(&s_closing)) return HTTPD_SOCK_ERR_FAIL;
         if (esp_timer_get_time() >= deadline) return HTTPD_SOCK_ERR_TIMEOUT;
         bool writable;
         ssize_t sent = native_web_transport_send(server, socket,
@@ -161,7 +167,7 @@ static int receive_complete_frame_bytes(httpd_handle_t server, int socket, char 
         esp_timer_get_time() + WS_FRAME_BUDGET_US;
     size_t received = 0;
     while (received < size) {
-        if (!atomic_load(&s_running)) return HTTPD_SOCK_ERR_FAIL;
+        if (!atomic_load(&s_running) && !atomic_load(&s_closing)) return HTTPD_SOCK_ERR_FAIL;
         if (esp_timer_get_time() >= deadline) return HTTPD_SOCK_ERR_TIMEOUT;
         bool writable;
         ssize_t count = native_web_transport_recv(server, socket,
@@ -229,7 +235,7 @@ static ws_client_t *find_client(int socket) {
 }
 
 static esp_err_t send_text(ws_client_t *client, const char *text) {
-    if (!current_client(client) || client->message.close_sent ||
+    if (atomic_load(&s_closing) || !current_client(client) || client->message.close_sent ||
         client->message.close_received) return ESP_ERR_INVALID_STATE;
     httpd_ws_frame_t frame = {.final = true, .type = HTTPD_WS_TYPE_TEXT,
         .payload = (uint8_t *)text, .len = strlen(text)};
@@ -417,7 +423,7 @@ static bool write_status_stream(void *context, const char *data, size_t size) {
 }
 
 static esp_err_t send_status_frame(ws_client_t *client) {
-    if (!current_client(client) || client->message.close_sent ||
+    if (atomic_load(&s_closing) || !current_client(client) || client->message.close_sent ||
         client->message.close_received) return ESP_ERR_INVALID_STATE;
     // A server sends one unmasked FIN/TEXT frame. Coalesce its canonical
     // header with the first payload bytes, retaining the full logical limit.
@@ -481,11 +487,12 @@ static esp_err_t send_status(ws_client_t *client, bool force) {
 
 static void status_work(void *argument) {
     (void)argument;
-    if (atomic_load(&s_running)) {
+    if (atomic_load(&s_running) && !atomic_load(&s_closing)) {
         size_t count = CONFIG_LWIP_MAX_SOCKETS;
         if (httpd_get_client_list(s_server, &count, s_sockets) == ESP_OK) {
             bool prepared = false;
             for (size_t i = 0; i < count; ++i) {
+                if (atomic_load(&s_closing)) break;
                 if (httpd_ws_get_fd_info(s_server, s_sockets[i]) != HTTPD_WS_CLIENT_WEBSOCKET) continue;
                 if (!prepared) {
                     if (!prepare_status()) break;
@@ -504,6 +511,28 @@ static void status_work(void *argument) {
         }
     }
     atomic_store(&s_work_pending, false);
+}
+
+static void close_clients_work(void *argument) {
+    (void)argument;
+    unsigned remaining = 0;
+    // Only this HTTPD callback and ordinary HTTPD handlers inspect clients.
+    // No fd/session pointer or stack-owned request survives in the work queue.
+    for (size_t i = 0; i < WS_CLIENT_LIMIT; ++i) {
+        ws_client_t *client = &s_clients[i];
+        if (!current_client(client)) continue;
+        if (!client->message.close_sent) {
+            const uint8_t going_away[2] = {0x03, 0xe9}; // RFC 6455 code 1001.
+            if (send_control(client, HTTPD_WS_TYPE_CLOSE, going_away, sizeof(going_away)) != ESP_OK)
+                continue; // The write failure already requested transport abort.
+        }
+        if (client->message.close_received) finish_client(client, true);
+        else ++remaining;
+    }
+    atomic_store(&s_close_remaining, remaining);
+    // Publish last: the external owner can neither requeue nor release state
+    // while this callback still uses any HTTPD/session workspace.
+    atomic_store(&s_close_work_pending, false);
 }
 
 static bool producer_enter(void) {
@@ -621,6 +650,7 @@ static esp_err_t receive_and_handle(httpd_req_t *request, ws_client_t *client) {
         result = httpd_ws_recv_frame(request, &frame, sizeof(payload));
         if (result != ESP_OK) return result;
     }
+    if (atomic_load(&s_closing) && !control) return ESP_OK;
     websocket_message_result_t message = websocket_message_feed(&client->message,
         (uint8_t)frame.type, frame.final, payload, frame.len,
         (uint64_t)esp_timer_get_time());
@@ -631,7 +661,10 @@ static esp_err_t receive_and_handle(httpd_req_t *request, ws_client_t *client) {
     case WEBSOCKET_MESSAGE_PING:
         return send_control(client, HTTPD_WS_TYPE_PONG, message.data, message.size);
     case WEBSOCKET_MESSAGE_CLOSE:
-        if (client->message.close_sent) return ESP_OK;
+        if (client->message.close_sent) {
+            if (atomic_load(&s_closing)) finish_client(client, true);
+            return ESP_OK;
+        }
         return send_control(client, HTTPD_WS_TYPE_CLOSE, message.data, message.size);
     case WEBSOCKET_MESSAGE_BINARY:
         // Radio commands use text; RFC 6455 permits closing unsupported data.
@@ -651,8 +684,15 @@ static esp_err_t websocket_handler(httpd_req_t *request) {
     if (request->method == HTTP_GET)
         return httpd_resp_send_err(request, HTTPD_400_BAD_REQUEST,
                                    "WebSocket upgrade required");
-    if (!atomic_load(&s_running)) return ESP_ERR_INVALID_STATE;
-    ws_client_t *client = find_client(httpd_req_to_sockfd(request));
+    if (!atomic_load(&s_running) && !atomic_load(&s_closing)) return ESP_ERR_INVALID_STATE;
+    int socket = httpd_req_to_sockfd(request);
+    ws_client_t *client = NULL;
+    if (atomic_load(&s_closing)) {
+        void *context = httpd_sess_get_ctx(s_server, socket);
+        for (size_t i = 0; i < WS_CLIENT_LIMIT; ++i)
+            if (context == &s_clients[i]) client = &s_clients[i];
+        if (!current_client(client)) return ESP_ERR_INVALID_STATE;
+    } else client = find_client(socket);
     if (!client) return ESP_ERR_NO_MEM;
     // The first opcode byte was read by HTTPD before dispatch. Header length,
     // mask and payload reads made by the handler share this single deadline.
@@ -667,7 +707,7 @@ void websocket_service_notify_playlist_changed(void) {
 }
 
 static esp_err_t websocket_handshake_transport(httpd_req_t *request) {
-    if (!atomic_load(&s_running)) return ESP_ERR_INVALID_STATE;
+    if (!atomic_load(&s_running) || atomic_load(&s_closing)) return ESP_ERR_INVALID_STATE;
     // IDF consumes the upgrade GET without invoking websocket_handler. Install
     // both overrides before SDK reads any opcode/control bytes on this session.
     return find_client(httpd_req_to_sockfd(request)) ? ESP_OK : ESP_ERR_NO_MEM;
@@ -690,7 +730,7 @@ esp_err_t websocket_service_register(httpd_handle_t server, native_state_t *stat
 }
 
 esp_err_t websocket_service_start(void) {
-    if (!s_server || atomic_load(&s_running) || s_poll_timer) return ESP_ERR_INVALID_STATE;
+    if (!s_server || atomic_load(&s_running) || atomic_load(&s_closing) || s_poll_timer) return ESP_ERR_INVALID_STATE;
     // Process-lifetime registration: late payload-free events remain safe
     // across Stop/restart, without unregistering under another event handler.
     if (!s_event_registered) {
@@ -732,12 +772,43 @@ esp_err_t websocket_service_stop(void) {
     return ESP_OK;
 }
 
+esp_err_t websocket_service_close_clients(void) {
+    if (!s_server) return websocket_service_stop();
+    if (!atomic_exchange(&s_closing, true))
+        atomic_store(&s_close_remaining, WS_CLIENT_LIMIT + 1U); // First sweep required.
+    esp_err_t result = websocket_service_stop();
+    if (result != ESP_OK) return result;
+    for (unsigned attempt = 0; attempt < 50U; ++attempt) {
+        if (!atomic_load(&s_close_work_pending) &&
+                atomic_load(&s_work_pending) == WS_WORK_IDLE) {
+            if (!atomic_load(&s_close_remaining)) return ESP_OK;
+            atomic_store(&s_close_work_pending, true);
+            result = httpd_queue_work(s_server, close_clients_work, NULL);
+            if (result != ESP_OK) {
+                atomic_store(&s_close_work_pending, false);
+                return result;
+            }
+        }
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+    // A slow HTTPD callback may still be finishing a frame. Never SDK-stop or
+    // reset its workspace until the retained work has completed on a retry.
+    if (atomic_load(&s_close_work_pending) || atomic_load(&s_work_pending) != WS_WORK_IDLE ||
+            atomic_load(&s_close_remaining) > WS_CLIENT_LIMIT)
+        return ESP_ERR_TIMEOUT;
+    // Every Close sweep completed. An unresponsive peer does not hold server
+    // shutdown indefinitely; the subsequent SDK stop owns transport fallback.
+    return ESP_OK;
+}
+
 esp_err_t websocket_service_server_stopped(httpd_handle_t server) {
-    if (s_poll_timer || atomic_load(&s_producers) || atomic_load(&s_running)) return ESP_ERR_INVALID_STATE;
+    if (s_poll_timer || atomic_load(&s_producers) || atomic_load(&s_running) ||
+            atomic_load(&s_close_work_pending)) return ESP_ERR_INVALID_STATE;
     if (s_server && s_server != server) return ESP_ERR_INVALID_ARG;
     s_server = NULL; s_state = NULL;
     memset(s_clients, 0, sizeof(s_clients));
     s_have_previous = false; s_status_revision = 0;
+    atomic_store(&s_closing, false); atomic_store(&s_close_remaining, 0);
     atomic_store(&s_work_pending, false); atomic_store(&s_playlist_revision, 0);
     return ESP_OK;
 }

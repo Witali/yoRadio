@@ -23,6 +23,12 @@ esp_err_t websocket_service_start(void);
 // freed here. Call server_stopped only AFTER httpd_stop() has joined HTTPD.
 // A timeout leaves all static state intact; retry stop before resetting it.
 esp_err_t websocket_service_stop(void);
+// Serialized external lifecycle owner, never HTTPD itself. Enters closing mode
+// before stopping producers, queues HTTPD-owned Close 1001 and accepts replies.
+// Local polling is bounded; pending callback timeout retains state for retry.
+// ESP_OK permits SDK stop after completed sweeps, including transport fallback
+// for a peer that ignored Close. Only server_stopped clears closing admission.
+esp_err_t websocket_service_close_clients(void);
 esp_err_t websocket_service_server_stopped(httpd_handle_t server);
 void websocket_service_notify_playlist_changed(void);
 

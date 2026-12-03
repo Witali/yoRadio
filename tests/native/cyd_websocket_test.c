@@ -84,6 +84,14 @@ static bool mutate_on_status_write, stop_on_status_write;
 static int limited_socket = -1;
 static size_t transport_limit;
 static int timed_socket = -1;
+#if defined(WS_SERVER_CLOSE_PHASE) && WS_SERVER_CLOSE_PHASE
+static bool close_phase_pump, close_phase_reply, close_phase_test_gates;
+static unsigned close_phase_replies, close_phase_delays, close_phase_defer_work_until;
+static void drive_close_phase(void);
+static pthread_mutex_t close_io_mutex = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t close_io_condition = PTHREAD_COND_INITIALIZER;
+static bool close_io_hold, close_io_entered, close_io_release;
+#endif
 
 #if defined(WS_STATUS_STREAMING) && WS_STATUS_STREAMING
 _Static_assert(WS_STATUS_STAGE_BYTES == 1024U, "status staging must remain1024 bytes");
@@ -309,6 +317,15 @@ ssize_t lwip_send(int socket, const void *data, size_t size, int flags) {
     if (transport_limit && socket == limited_socket && result > (ssize_t)transport_limit)
         result=(ssize_t)transport_limit;
     if (framed && result > 0) capture_wire_bytes(socket, data, (size_t)result);
+#if defined(WS_SERVER_CLOSE_PHASE) && WS_SERVER_CLOSE_PHASE
+    if (framed && close_io_hold) {
+        pthread_mutex_lock(&close_io_mutex);
+        close_io_entered = true; pthread_cond_broadcast(&close_io_condition);
+        while (!close_io_release) pthread_cond_wait(&close_io_condition, &close_io_mutex);
+        close_io_hold = false;
+        pthread_mutex_unlock(&close_io_mutex);
+    }
+#endif
     if (framed && stop_on_status_write) { stop_on_status_write=false; atomic_store(&s_running,false); }
     return result;
 }
@@ -442,6 +459,9 @@ static void execute_events(void) {
 static void *event_thread(void *argument) { (void)argument; execute_events(); return NULL; }
 #endif
 void vTaskDelay(unsigned ticks) {
+#if defined(WS_SERVER_CLOSE_PHASE) && WS_SERVER_CLOSE_PHASE
+    if (ticks == 10 && close_phase_pump) { ++close_phase_delays; drive_close_phase(); }
+#endif
 #ifdef WS_TIMER_SCHEDULER
     if (stop_poll_scope) {
         assert(ticks == pdMS_TO_TICKS(10) && "stop-poll-delay-ticks");
@@ -485,6 +505,11 @@ static void reset(void) {
     for (int i = 0; i < 16; ++i) close_socket(i);
     queued_work = NULL; // Models httpd_stop joining/discarding queued work.
     assert(websocket_service_server_stopped(s_server) == ESP_OK);
+#if defined(WS_SERVER_CLOSE_PHASE) && WS_SERVER_CLOSE_PHASE
+    close_phase_pump = close_phase_reply = close_phase_test_gates = false;
+    close_phase_replies = close_phase_delays = close_phase_defer_work_until = 0;
+    close_io_hold = close_io_entered = close_io_release = false;
+#endif
 #ifdef WS_TIMER_SCHEDULER
     assert(!timer_created && !timer_active && !atomic_load(&s_producers));
     s_event_registered = false; event_handler = NULL; atomic_store(&queued_events, 0);
@@ -528,6 +553,40 @@ static esp_err_t frame_bytes(int socket, httpd_ws_type_t type, bool final,
         .payload=payload, .length=length, .type=type, .final=final};
     return registered_route.handler(&request);
 }
+#if defined(WS_SERVER_CLOSE_PHASE) && WS_SERVER_CLOSE_PHASE
+static void drive_close_phase(void) {
+    if (close_phase_delays < close_phase_defer_work_until) return;
+    if (close_phase_test_gates) {
+        close_phase_test_gates = false;
+        unsigned commands = command_calls;
+        uint8_t previous_volume = volume;
+        esp_err_t command_result = command_bytes(7, "volume=3", 8);
+        assert(command_result == ESP_OK && command_calls == commands && volume == previous_volume &&
+               "shutdown-command-admission");
+        open_socket(9, true);
+        httpd_req_t upgrade = {.socket=9,.method=HTTP_GET};
+        assert(registered_route.ws_pre_handshake_cb(&upgrade) == ESP_ERR_INVALID_STATE &&
+               !sockets[9].context && "shutdown-upgrade-admission");
+    }
+    if (queued_work) execute_work();
+    if (!close_phase_reply) return;
+    for (int socket=0; socket<16; ++socket) {
+        ws_client_t *client = sockets[socket].context;
+        if (!sockets[socket].live || !client || !current_client(client) ||
+                !client->message.close_sent || client->message.close_received) continue;
+        const uint8_t reply[2] = {0x03,0xe9};
+        memset(wire,0,5);memcpy(wire+5,reply,sizeof(reply));wire_size=7;wire_position=0;
+        unsigned reads = raw_receive_calls;
+        httpd_req_t request={.socket=socket,.method=HTTP_POST,.payload=(const char *)reply,.length=2,
+            .type=HTTPD_WS_TYPE_CLOSE,.final=true,.transport_reads=true};
+        assert(registered_route.handler(&request)==ESP_OK && "shutdown-close-reply-readable");
+        assert(client->message.close_received && client->closing && raw_receive_calls==reads+3 &&
+               "shutdown-close-reply-completes-transport");
+        ++close_phase_replies;
+        close_socket(socket); // Models SDK cleanup after the Close handler.
+    }
+}
+#endif
 static void command(const char *text) { assert(command_bytes(7, text, strlen(text)) == ESP_OK); }
 static esp_err_t transport_command(const char *text) {
     wire[0]=0; memset(wire+1,0,4); memcpy(wire+5,text,strlen(text)); wire_size=5+strlen(text); wire_position=0;
@@ -812,6 +871,120 @@ static void rejected_capture_control(void) {
 #else
 #error Unknown wire capture negative control
 #endif
+}
+#endif
+
+#if defined(WS_SERVER_CLOSE_PHASE) && WS_SERVER_CLOSE_PHASE
+static void require_going_away_frames(unsigned expected) {
+    unsigned found = 0;
+    for (unsigned i=0; i<delivery_count; ++i) if (deliveries[i].type==HTTPD_WS_TYPE_CLOSE) {
+        assert(deliveries[i].size==2 && (uint8_t)deliveries[i].text[0]==0x03 &&
+               (uint8_t)deliveries[i].text[1]==0xe9 && "shutdown-close-1001");
+        ++found;
+    }
+    assert(found==expected && "shutdown-close-frame-count");
+}
+
+static void *close_status_thread(void *argument) { (void)argument; execute_work(); return NULL; }
+
+static void server_close_regressions(void) {
+    unsigned before_cases = cases;
+    reset();
+    assert(websocket_service_close_clients()==ESP_OK && !atomic_load(&s_closing));
+
+    reset(); start(); close_phase_pump=true;
+    assert(websocket_service_close_clients()==ESP_OK && atomic_load(&s_closing));
+    assert(!atomic_load(&s_running) && !timer_created && !s_poll_timer && !queued_work);
+    assert(websocket_service_start()==ESP_ERR_INVALID_STATE);
+
+    reset(); start(); open_socket(7,true); open_socket(8,true); cycle();
+    close_phase_pump=close_phase_reply=close_phase_test_gates=true;
+    assert(websocket_service_close_clients()==ESP_OK && "shutdown-healthy-close");
+    require_going_away_frames(2);
+    assert(close_phase_replies==2 && graceful_shutdowns==2 && !aborted_shutdowns);
+    assert(!atomic_load(&s_close_work_pending) && !atomic_load(&s_close_remaining) && !queued_work);
+    unsigned queues=queue_calls;
+    assert(websocket_service_close_clients()==ESP_OK && queue_calls==queues && "shutdown-close-idempotent");
+    for(int fd=0;fd<16;++fd)close_socket(fd); // The real SDK join owns cleanup.
+    assert(websocket_service_server_stopped((void *)1)==ESP_OK);
+    assert(!atomic_load(&s_closing) && !atomic_load(&s_close_work_pending));
+    assert(websocket_service_register((void *)2,&state)==ESP_OK && websocket_service_start()==ESP_OK);
+    open_socket(7,true); cycle();
+    assert(sockets[7].context && !((ws_client_t *)sockets[7].context)->message.close_sent &&
+           "shutdown-no-stale-close-after-restart");
+
+    reset(); start(); open_socket(7,true); open_socket(8,true); cycle(); close_phase_pump=true;
+    assert(websocket_service_close_clients()==ESP_OK && "shutdown-unresponsive-fallback");
+    require_going_away_frames(2);
+    assert(close_phase_delays==50 && !atomic_load(&s_close_work_pending) &&
+           atomic_load(&s_close_remaining)==2 && !graceful_shutdowns && !aborted_shutdowns);
+
+    reset(); start(); open_socket(7,true); cycle();
+    assert(websocket_service_close_clients()==ESP_ERR_TIMEOUT && "shutdown-pending-work-retained");
+    assert(queued_work && atomic_load(&s_close_work_pending) && s_server && !shutdown_count);
+    queues=queue_calls;
+    assert(websocket_service_server_stopped((void *)1)==ESP_ERR_INVALID_STATE && "shutdown-reset-pending-rejected");
+    assert(websocket_service_start()==ESP_ERR_INVALID_STATE);
+    assert(websocket_service_close_clients()==ESP_ERR_TIMEOUT && queue_calls==queues &&
+           "shutdown-one-close-work");
+    close_phase_pump=close_phase_reply=true;
+    assert(websocket_service_close_clients()==ESP_OK && close_phase_replies==1);
+    require_going_away_frames(1);
+
+    reset(); start(); open_socket(7,true); cycle(); poll_status(); execute_events();
+    assert(queued_work && atomic_load(&s_work_pending)==WS_WORK_HTTPD);
+    queues=queue_calls;unsigned deliveries_before=delivery_count;
+    assert(websocket_service_close_clients()==ESP_ERR_TIMEOUT && !atomic_load(&s_close_work_pending) &&
+           queue_calls==queues && "shutdown-waits-for-old-status-work");
+    close_phase_pump=close_phase_reply=true;
+    assert(websocket_service_close_clients()==ESP_OK && delivery_count==deliveries_before+1);
+    require_going_away_frames(1);
+    assert(atomic_load(&s_work_pending)==WS_WORK_IDLE && !queued_work);
+
+    // Completing old status work on the final poll must not skip the first
+    // Close sweep and falsely authorize transport-only SDK shutdown.
+    reset(); start(); open_socket(7,true); cycle(); poll_status(); execute_events();
+    close_phase_pump=true;close_phase_defer_work_until=50;
+    assert(websocket_service_close_clients()==ESP_ERR_TIMEOUT && !queued_work &&
+           !atomic_load(&s_close_work_pending) && atomic_load(&s_work_pending)==WS_WORK_IDLE &&
+           atomic_load(&s_close_remaining)>WS_CLIENT_LIMIT && "shutdown-first-sweep-required");
+    close_phase_defer_work_until=0;close_phase_reply=true;
+    assert(websocket_service_close_clients()==ESP_OK);require_going_away_frames(1);
+
+    reset(); start(); open_socket(7,true); cycle(); queue_failure=true;
+    assert(websocket_service_close_clients()==ESP_FAIL && !atomic_load(&s_close_work_pending) &&
+           !queued_work && s_server && "shutdown-enqueue-failure-retains-owner");
+    queue_failure=false;close_phase_pump=close_phase_reply=true;
+    assert(websocket_service_close_clients()==ESP_OK);require_going_away_frames(1);
+
+    reset(); start(); open_socket(7,true); open_socket(8,true); cycle(); failed_socket=7;
+    close_phase_pump=close_phase_reply=true;
+    assert(websocket_service_close_clients()==ESP_OK);
+    require_going_away_frames(1);
+    assert(close_phase_replies==1 && graceful_shutdowns==1 && aborted_shutdowns==1 &&
+           "shutdown-write-failure-is-abort");
+
+    // The external closer begins while HTTPD is partway through a real frame.
+    // Its bounded wait must retain the owner, not truncate that frame or queue
+    // another callback concurrently with the old status callback.
+    reset(); start(); open_socket(7,true); cycle(); worst_status_for_test();
+    poll_status();execute_events();unsigned first=delivery_count;
+    close_io_hold=true;limited_socket=7;transport_limit=64;
+    pthread_t httpd;assert(!pthread_create(&httpd,NULL,close_status_thread,NULL));
+    pthread_mutex_lock(&close_io_mutex);
+    while(!close_io_entered)pthread_cond_wait(&close_io_condition,&close_io_mutex);
+    pthread_mutex_unlock(&close_io_mutex);
+    assert(websocket_service_close_clients()==ESP_ERR_TIMEOUT && "shutdown-inflight-frame-retained");
+    assert(!atomic_load(&s_close_work_pending) && atomic_load(&s_work_pending)==WS_WORK_HTTPD);
+    pthread_mutex_lock(&close_io_mutex);close_io_release=true;
+    pthread_cond_broadcast(&close_io_condition);pthread_mutex_unlock(&close_io_mutex);
+    assert(!pthread_join(httpd,NULL));
+    assert(status_delivery_after(first,7) && status_delivery_after(first,7)->size==4899 &&
+           !aborted_shutdowns && !abandoned_partial_frames && "shutdown-current-frame-completes");
+    close_phase_pump=close_phase_reply=true;
+    assert(websocket_service_close_clients()==ESP_OK);require_going_away_frames(1);
+    assert_no_partial_captures();
+    printf("WS_SERVER_CLOSE_GROUPS=%u\n",cases-before_cases);
 }
 #endif
 
@@ -1278,6 +1451,9 @@ int main(void) {
     reset(); start(); open_socket(7,true); cycle(); failed_socket=7;
     assert(send_text(find_client(7),"failed status") != ESP_OK);
     assert(!graceful_shutdowns && aborted_shutdowns == 1);
+#endif
+#if defined(WS_SERVER_CLOSE_PHASE) && WS_SERVER_CLOSE_PHASE
+    server_close_regressions();
 #endif
     printf("PASS CYD WebSocket core: %u fixture groups, two clients, bounded async work, fd reuse, malformed commands, maximum JSON\n", cases);
     reset();
