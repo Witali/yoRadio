@@ -62,6 +62,10 @@ static void execute_events(void);
 static pthread_mutex_t queue_mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t queue_condition = PTHREAD_COND_INITIALIZER;
 static bool queue_hold, queue_entered, queue_release;
+// Only the stopping thread measures the synchronized blocked-producer call.
+static _Thread_local bool stop_poll_scope;
+static _Thread_local unsigned stop_poll_calls;
+static _Thread_local uint64_t stop_poll_ticks;
 #endif
 static native_state_t state;
 static radio_control_snapshot_t radio;
@@ -438,6 +442,13 @@ static void execute_events(void) {
 static void *event_thread(void *argument) { (void)argument; execute_events(); return NULL; }
 #endif
 void vTaskDelay(unsigned ticks) {
+#ifdef WS_TIMER_SCHEDULER
+    if (stop_poll_scope) {
+        assert(ticks == pdMS_TO_TICKS(10) && "stop-poll-delay-ticks");
+        ++stop_poll_calls;
+        stop_poll_ticks += ticks;
+    }
+#endif
     assert(ticks == 1 || ticks == 10 || ticks == 100);
     if (ticks == 1) { ++transport_yields; now_us += 1000; }
     if (ticks == 100 && stop_task_after_delay) atomic_store(&s_running,false);
@@ -1029,7 +1040,14 @@ int main(void) {
     pthread_mutex_lock(&queue_mutex);
     while (!queue_entered) pthread_cond_wait(&queue_condition, &queue_mutex);
     pthread_mutex_unlock(&queue_mutex);
-    assert(websocket_service_stop() == ESP_ERR_TIMEOUT);
+    assert(!stop_poll_scope);
+    stop_poll_calls = 0; stop_poll_ticks = 0;
+    stop_poll_scope = true;
+    esp_err_t blocked_stop_result = websocket_service_stop();
+    stop_poll_scope = false;
+    assert(blocked_stop_result == ESP_ERR_TIMEOUT);
+    assert(stop_poll_calls == 50U && "stop-poll-count");
+    assert(stop_poll_ticks == 50ULL * (uint64_t)pdMS_TO_TICKS(10) && "stop-poll-total");
     assert(websocket_service_start() == ESP_ERR_INVALID_STATE);
     assert(websocket_service_server_stopped((void *)1) == ESP_ERR_INVALID_STATE);
     timer_callback(NULL); // A late timer callback must not enter the closed gate.
@@ -1037,6 +1055,8 @@ int main(void) {
     pthread_cond_broadcast(&queue_condition); pthread_mutex_unlock(&queue_mutex);
     assert(!pthread_join(blocked, NULL));
     assert(websocket_service_stop() == ESP_OK); execute_work(); assert(!delivery_count);
+    assert(!stop_poll_scope && stop_poll_calls == 50U);
+    assert(stop_poll_ticks == 50ULL * (uint64_t)pdMS_TO_TICKS(10));
 
     reset(); start(); open_socket(7,true); event_post_failure = true; timer_callback(NULL);
     assert(!atomic_load(&s_work_pending) && !atomic_load(&queued_events) && !queue_calls);

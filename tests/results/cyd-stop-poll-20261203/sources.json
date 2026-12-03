@@ -1,0 +1,400 @@
+{
+  "apply_exact_tested_harness_after_frozen_matrix": true,
+  "implementation_commit": "95672e8f673ec977b6f61b78eeba6958d0d992ac",
+  "mutations": {
+    "delay11": {
+      "after": "vTaskDelay(pdMS_TO_TICKS(11));",
+      "assertion": "stop-poll-delay-ticks",
+      "before": "vTaskDelay(pdMS_TO_TICKS(10));"
+    },
+    "loop51": {
+      "after": "attempt < 51U && atomic_load(&s_producers)",
+      "assertion": "stop-poll-count",
+      "before": "attempt < 50U && atomic_load(&s_producers)"
+    }
+  },
+  "normalization": "canonical_LF_sha256 replaces CRLF bytes with LF only; raw sha256 remains a separate byte identity",
+  "path_scope": "repository-relative source labels only",
+  "preserved_original_CRLF_suite_proposal_SHA256": "87f587db06d499013a52db16d3d2ef58d421ea3d5a20fe65c4c6ae1440d689c2",
+  "preserved_original_evidence_verification": {
+    "original_CRLF_preparation_byte_pins_verified": true,
+    "original_CRLF_six_receipt_result_links_verified": true,
+    "prior_two_public_host_proof_byte_pins_verified": true,
+    "private_original_bindings": [
+      {
+        "bytes": 4225,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF-proposal",
+        "sha256": "87f587db06d499013a52db16d3d2ef58d421ea3d5a20fe65c4c6ae1440d689c2"
+      },
+      {
+        "bytes": 6134,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF-summary",
+        "sha256": "abc391ae05489bdbb3afbcdedea891f39ff23a2389f105ba0e2c68b6d92df52f"
+      },
+      {
+        "bytes": 849,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF/positive-dram/record",
+        "sha256": "bc197e9a1f08f7e5b74ce54572b891bf6d93d64cf0fbf0dc73472a2ce8e1de03"
+      },
+      {
+        "bytes": 8144,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF/positive-dram/result",
+        "sha256": "03c631f87ceaab3c94a2f75e747e95698f43d663011f2920cb940449e8fa564c"
+      },
+      {
+        "bytes": 868,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF/positive-rtc/record",
+        "sha256": "a34c827300a4e4ca1e3bb3a57fc961845bc3f0f5c2447b46f41ff136673160ef"
+      },
+      {
+        "bytes": 8143,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF/positive-rtc/result",
+        "sha256": "cfed65b888933b14f4233afb6244059e7e1737dad4df435f1d9d128e5c2df2d4"
+      },
+      {
+        "bytes": 900,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF/loop51-dram/record",
+        "sha256": "d4deb8fc9daee9e5a76904563e1521c1665c0c7777c10b51f47a4b1802ad29fc"
+      },
+      {
+        "bytes": 266,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF/loop51-dram/result",
+        "sha256": "1750df7266ed417b6f7bb52bdcba1b4381682fbe66b2b3d1e2e73f9d50da892d"
+      },
+      {
+        "bytes": 919,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF/loop51-rtc/record",
+        "sha256": "8232eeae099dfc37ca60db0027d518f8224b2038f15d9efa61f0f4c958455fb0"
+      },
+      {
+        "bytes": 265,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF/loop51-rtc/result",
+        "sha256": "e1380bcc6c7b1608a228ecc2642342dae8fddbaa99aef44bee6ed867b16b48c2"
+      },
+      {
+        "bytes": 909,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF/delay11-dram/record",
+        "sha256": "cc23783134e040472d4fbf92f76754b263a50ed3127a32cf684be0b44ec90f3f"
+      },
+      {
+        "bytes": 282,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF/delay11-dram/result",
+        "sha256": "342d7596123c8865519e0094097d77d77a0b526753ae8668f33abca4e8a322ca"
+      },
+      {
+        "bytes": 928,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF/delay11-rtc/record",
+        "sha256": "cef5232b198240cbe66ec0e06346027be720ce2e29ef04b3f6f17d9b537c6331"
+      },
+      {
+        "bytes": 281,
+        "kind": "private-original-bytes-not-published",
+        "label": "private-original:preserved-CRLF/delay11-rtc/result",
+        "sha256": "7d09ece4778bc2162e3e6a1bcf0f7ce8b34e4c105ca34ff158ed026667669dad"
+      }
+    ],
+    "rerun_or_reclassification": false
+  },
+  "preserved_prior_public_proofs": {
+    "cyd-host-final": {
+      "preserved_groups": 82,
+      "rerun": false,
+      "sha256": "1c9fc834390dbad5956d87962ecd464adc0afaf9ab322f4f61f96c46ec1aec1c"
+    },
+    "cyd-rtc-host-final": {
+      "preserved_groups": 82,
+      "rerun": false,
+      "sha256": "a49f83d7c468e2f59231ecf79ff1ef383e8bdcdc13d1f2d52df3b12f9d01e937"
+    }
+  },
+  "production_source": {
+    "bytes": 35109,
+    "canonical_LF_sha256": "fc2a931c9ae665cdefcd2cb400c5b6d6a2596e1a39b6e69f45511d0d2d7bbf9a",
+    "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+    "sha256": "fc2a931c9ae665cdefcd2cb400c5b6d6a2596e1a39b6e69f45511d0d2d7bbf9a"
+  },
+  "schema": "cyd-stop-poll-sanitized-source-bindings-v1",
+  "snapshot_files": {
+    "idf/components/native_audio_settings/native_audio_settings.h": {
+      "bytes": 1468,
+      "canonical_LF_sha256": "6ce88fa4a56c4a680b5e2bff0f931eb848a6fdf19dfcdaa14b4387e344714bfe",
+      "sha256": "21d0492056a4f52a2d065918d975bc461db677fe82fb739eaacd6b3786ce19c7"
+    },
+    "idf/components/native_network_power/include/native_network_power.h": {
+      "bytes": 1423,
+      "canonical_LF_sha256": "9217d1a0e8039a2933b1dc83b27f62010d510e1d7ee9727dc9c4c78bade341a4",
+      "sha256": "9217d1a0e8039a2933b1dc83b27f62010d510e1d7ee9727dc9c4c78bade341a4"
+    },
+    "idf/components/native_storage/include/radio_control.h": {
+      "bytes": 1424,
+      "canonical_LF_sha256": "0fe4601ebc471905b4f80c7ac3dec321cd41fcbf02a5873d275295f123c7eb18",
+      "sha256": "53781046f01bb24c33e461f5e070a65a55d92d5109c14f27e92121332d1e6e74"
+    },
+    "idf/components/native_stream/include/json_buffer.h": {
+      "bytes": 1310,
+      "canonical_LF_sha256": "44f4699aad6d04a4ed57f5724564d55f3a7c1c763ded3b2043c5912b249668af",
+      "sha256": "878cedfc75662a8a67e51e40ccf47f279b25ecbd428f74c0aadad3cf6492f183"
+    },
+    "idf/components/native_stream/include/json_sink.h": {
+      "bytes": 1879,
+      "canonical_LF_sha256": "1b57982ae2ce1c4f0c4eda98c2e2eb2b12b6298c4c138bb18b67e8eac358e141",
+      "sha256": "c5ae11e5339c1ce0fd25bad06e13950501e89d3a1b85319e35490126978016d3"
+    },
+    "idf/components/native_stream/include/json_string_span.h": {
+      "bytes": 2134,
+      "canonical_LF_sha256": "79305f71a91da54b0f228d5601f272a8049d7fa75a3527e2c14d0363daad5f32",
+      "sha256": "31c8f2bf53560ecc240a7e383df279d92d5b1da3210d084ce460d9ca25d35973"
+    },
+    "idf/components/native_stream/include/pcm_channel_layout.h": {
+      "bytes": 277,
+      "canonical_LF_sha256": "08447dfda865d21668ee12114d9e8dd680e19edce076dcbd6ffda9bb670dba66",
+      "sha256": "08447dfda865d21668ee12114d9e8dd680e19edce076dcbd6ffda9bb670dba66"
+    },
+    "idf/components/native_stream/include/websocket_message.h": {
+      "bytes": 8005,
+      "canonical_LF_sha256": "02d182bde95296c483ffc783e6852b60a83faa004e72a4f1b60fd9fdffd5851d",
+      "sha256": "02d182bde95296c483ffc783e6852b60a83faa004e72a4f1b60fd9fdffd5851d"
+    },
+    "idf/components/native_web_transport/include/native_web_transport.h": {
+      "bytes": 2484,
+      "canonical_LF_sha256": "c4122c3f2d960e8922ceaa1c179c415e15e3d74abdea86424e6fde4633e0a045",
+      "sha256": "c4122c3f2d960e8922ceaa1c179c415e15e3d74abdea86424e6fde4633e0a045"
+    },
+    "idf/esp32-cyd2usb-native/main/aac_public_config.h": {
+      "bytes": 359,
+      "canonical_LF_sha256": "2566eef86464868475b308c0c2bcc03a46bec46703698ef7666ee6f857152b37",
+      "sha256": "2566eef86464868475b308c0c2bcc03a46bec46703698ef7666ee6f857152b37"
+    },
+    "idf/esp32-cyd2usb-native/main/audio_channel_policy.h": {
+      "bytes": 2365,
+      "canonical_LF_sha256": "1f2bf3dec1894bbf496130c827152f3ec1723d5f5ad0cb4d4fa21d7573ca7112",
+      "sha256": "1f2bf3dec1894bbf496130c827152f3ec1723d5f5ad0cb4d4fa21d7573ca7112"
+    },
+    "idf/esp32-cyd2usb-native/main/audio_service.h": {
+      "bytes": 1718,
+      "canonical_LF_sha256": "a3f85002e710a8bde3cec35d9467365bfd23ab5ed31aea9ce74e0703dfc66e7b",
+      "sha256": "2ec37c788d923e8ffab54579f35c84dfefb12a0852b8954f9f688f013e72b689"
+    },
+    "idf/esp32-cyd2usb-native/main/board_config.h": {
+      "bytes": 1023,
+      "canonical_LF_sha256": "f6c6f3b81ac25ec75b3bdaa91e44859af81de00059a1e26f857010c8d27f93b6",
+      "sha256": "40f71ebbc27171d0e2ac0b56dd3b6c32ada0b21b712a62824955776400c3f91e"
+    },
+    "idf/esp32-cyd2usb-native/main/cyd_display.h": {
+      "bytes": 1376,
+      "canonical_LF_sha256": "87427d785aa8264e3b459774a274608346c8c0be725109f8334f671fbe2e3bf3",
+      "sha256": "aa9a5ff7f671488c72a9c21fdd776b36432f2b938c86f128f53c186c236f3f6e"
+    },
+    "idf/esp32-cyd2usb-native/main/decoder_registration.h": {
+      "bytes": 360,
+      "canonical_LF_sha256": "54f427c8f3b9cf5dbfb4a8c304f5aa27755ccd321454fcf1bd3c39445b6f72e0",
+      "sha256": "54f427c8f3b9cf5dbfb4a8c304f5aa27755ccd321454fcf1bd3c39445b6f72e0"
+    },
+    "idf/esp32-cyd2usb-native/main/http_request_buffer.h": {
+      "bytes": 361,
+      "canonical_LF_sha256": "70b3eccc1d0f8ee51094edaf205fe2a2c317b9c877a4d3d55ea6999480b28deb",
+      "sha256": "70b3eccc1d0f8ee51094edaf205fe2a2c317b9c877a4d3d55ea6999480b28deb"
+    },
+    "idf/esp32-cyd2usb-native/main/input_prefill.h": {
+      "bytes": 998,
+      "canonical_LF_sha256": "f58a2305605c6af327ac25232ffe67f2e17190788524066caa2e6f4bdbaa1f96",
+      "sha256": "f58a2305605c6af327ac25232ffe67f2e17190788524066caa2e6f4bdbaa1f96"
+    },
+    "idf/esp32-cyd2usb-native/main/native_audio_output.h": {
+      "bytes": 2849,
+      "canonical_LF_sha256": "935e6ed3ca4586f860848824ef6315184d3cf40bd22a8c6d13f4b61da148f582",
+      "sha256": "f17daa71cfabc81668c8c5a8aaaa8cd92ef00395b321d4e7dbbb01be4d282390"
+    },
+    "idf/esp32-cyd2usb-native/main/native_health.h": {
+      "bytes": 3166,
+      "canonical_LF_sha256": "56227c14f6100b1dd1230a7740b07737cf2a6a98fd2e0ce71be64cec81f15f96",
+      "sha256": "5c286050755d4201e989b81721824407782d89cb344c4c4f7a8d3be8145a8b0c"
+    },
+    "idf/esp32-cyd2usb-native/main/native_input_reclaim.h": {
+      "bytes": 1498,
+      "canonical_LF_sha256": "2a6ce80817df10e20c1d44e694a27dbce7acb5484f869897f2f0590d1e72f8d3",
+      "sha256": "2a6ce80817df10e20c1d44e694a27dbce7acb5484f869897f2f0590d1e72f8d3"
+    },
+    "idf/esp32-cyd2usb-native/main/native_output_metrics.h": {
+      "bytes": 1631,
+      "canonical_LF_sha256": "67dd24bce5f1a97a4fca986af3853a6469173d0ecd5687112f6529ad4a6bcae9",
+      "sha256": "67dd24bce5f1a97a4fca986af3853a6469173d0ecd5687112f6529ad4a6bcae9"
+    },
+    "idf/esp32-cyd2usb-native/main/native_state.h": {
+      "bytes": 3471,
+      "canonical_LF_sha256": "57472abe4d60ce632bf8f7ad29db2498d12a3fa7098e5655148955100237e8f7",
+      "sha256": "28757ce7ac676bd1251539e53a5545c29e52bdeb884e88b13ee8a223f1727185"
+    },
+    "idf/esp32-cyd2usb-native/main/native_tls_early_mpi.h": {
+      "bytes": 536,
+      "canonical_LF_sha256": "2f5244849db636bfe738548d4196f24cbdac5236b6b94bee3642993ea587eb77",
+      "sha256": "2f5244849db636bfe738548d4196f24cbdac5236b6b94bee3642993ea587eb77"
+    },
+    "idf/esp32-cyd2usb-native/main/native_tls_rx_reserve.h": {
+      "bytes": 976,
+      "canonical_LF_sha256": "45d1a19433885425f3a54697b54be7de27d88b59d5f1481b959d6412dbec4b86",
+      "sha256": "45d1a19433885425f3a54697b54be7de27d88b59d5f1481b959d6412dbec4b86"
+    },
+    "idf/esp32-cyd2usb-native/main/network_netif.h": {
+      "bytes": 921,
+      "canonical_LF_sha256": "cc53f1590ecabe6a72ee023b95d7cb09919eadd6aba545306adc8343be1b8b24",
+      "sha256": "cc53f1590ecabe6a72ee023b95d7cb09919eadd6aba545306adc8343be1b8b24"
+    },
+    "idf/esp32-cyd2usb-native/main/network_profiles.h": {
+      "bytes": 730,
+      "canonical_LF_sha256": "7f01b3c850e5f5f13950e4bbcf4c26e2a5a2fa837e633ba0035bdbb2710a64ea",
+      "sha256": "7f01b3c850e5f5f13950e4bbcf4c26e2a5a2fa837e633ba0035bdbb2710a64ea"
+    },
+    "idf/esp32-cyd2usb-native/main/network_runtime.h": {
+      "bytes": 1349,
+      "canonical_LF_sha256": "db696c324c1ef92202b8bcea61a8a58220a76ee24cc5a9a884c325a04e478a5f",
+      "sha256": "44906b5208143021f3f2f42699545c2e96a3b0c2dceb96e6b8b9ace35433fd72"
+    },
+    "idf/esp32-cyd2usb-native/main/network_service.h": {
+      "bytes": 1659,
+      "canonical_LF_sha256": "c8e15862c92822f7535eb95e0dd5688a20b367544ae5f6faede5f30f46f5dacb",
+      "sha256": "ea2b158159975a6bd13963eb461bbb39269f91e9910388d9d8a0916b162e5b2d"
+    },
+    "idf/esp32-cyd2usb-native/main/network_settings.h": {
+      "bytes": 1313,
+      "canonical_LF_sha256": "fc7c79da8fb40872fb36a43c9bfdc32015a2aa4e74b2232a5925e649ff8d24b6",
+      "sha256": "fc7c79da8fb40872fb36a43c9bfdc32015a2aa4e74b2232a5925e649ff8d24b6"
+    },
+    "idf/esp32-cyd2usb-native/main/network_status.h": {
+      "bytes": 1440,
+      "canonical_LF_sha256": "f0399c00aa561dac086531c691c12f2c909e095e92cb29890e8fb12407cd8611",
+      "sha256": "3e5006a5eecfc3ea896af90f7c0bddba8200bca78f2af251129f76a122867b44"
+    },
+    "idf/esp32-cyd2usb-native/main/ogg_playback.h": {
+      "bytes": 19093,
+      "canonical_LF_sha256": "077201fae015b77576cd6667d60c343d8ba3f483c8b82c918bc8fe0135d8d800",
+      "sha256": "077201fae015b77576cd6667d60c343d8ba3f483c8b82c918bc8fe0135d8d800"
+    },
+    "idf/esp32-cyd2usb-native/main/opus_family1_decoder.h": {
+      "bytes": 8881,
+      "canonical_LF_sha256": "3e884fe5f1590c298c5b5f68c6ce7dc8934792a39b8bdf1bf572e5bb349e701a",
+      "sha256": "3e884fe5f1590c298c5b5f68c6ce7dc8934792a39b8bdf1bf572e5bb349e701a"
+    },
+    "idf/esp32-cyd2usb-native/main/opus_family1_playback.h": {
+      "bytes": 22426,
+      "canonical_LF_sha256": "ade1a2e79dd4bce402fb34446c72c52333515d5c698561b4376559bb38abcb07",
+      "sha256": "ade1a2e79dd4bce402fb34446c72c52333515d5c698561b4376559bb38abcb07"
+    },
+    "idf/esp32-cyd2usb-native/main/radio_control.h": {
+      "bytes": 80,
+      "canonical_LF_sha256": "a57ed94971c10294a55076261d03a4c1442d50d66ed42af2f2dc7bb8a54c711b",
+      "sha256": "a57ed94971c10294a55076261d03a4c1442d50d66ed42af2f2dc7bb8a54c711b"
+    },
+    "idf/esp32-cyd2usb-native/main/radio_control_platform.h": {
+      "bytes": 159,
+      "canonical_LF_sha256": "c1e8658c113bd1995fd94707acce9e743b4dc299e67eed1ed79bb4fb04632c9b",
+      "sha256": "c1e8658c113bd1995fd94707acce9e743b4dc299e67eed1ed79bb4fb04632c9b"
+    },
+    "idf/esp32-cyd2usb-native/main/time_service.h": {
+      "bytes": 824,
+      "canonical_LF_sha256": "ec288898ac91a6295f1f28b7ee40127e2d984815bad0c3bff71a8c70d6dc0b4a",
+      "sha256": "ec288898ac91a6295f1f28b7ee40127e2d984815bad0c3bff71a8c70d6dc0b4a"
+    },
+    "idf/esp32-cyd2usb-native/main/time_settings.h": {
+      "bytes": 610,
+      "canonical_LF_sha256": "c9649a330e44d86aaf866534f169a93220b0a4b4bfed6b9aed3763d247de8f12",
+      "sha256": "c9649a330e44d86aaf866534f169a93220b0a4b4bfed6b9aed3763d247de8f12"
+    },
+    "idf/esp32-cyd2usb-native/main/vorbis_repair_abi.h": {
+      "bytes": 19182,
+      "canonical_LF_sha256": "7450fbcc738d10596a89e86bc4cba452669644d71b9d15778d4af95ed6d5ae1c",
+      "sha256": "e60e572a2cfc21ea7d9abdeb4994b1c1320c626d75ad64f980eb5ca375255f60"
+    },
+    "idf/esp32-cyd2usb-native/main/web_network_settings.h": {
+      "bytes": 178,
+      "canonical_LF_sha256": "e78555d1a9d708dd3933d0ce7ef4d046a5b59a0f7ae3491092d0173e8fc79319",
+      "sha256": "e78555d1a9d708dd3933d0ce7ef4d046a5b59a0f7ae3491092d0173e8fc79319"
+    },
+    "idf/esp32-cyd2usb-native/main/web_ota.h": {
+      "bytes": 313,
+      "canonical_LF_sha256": "31eb71b6bd425311f17ceddba60c173666267cbfd2cf2ba689ebc302fdf1f409",
+      "sha256": "31eb71b6bd425311f17ceddba60c173666267cbfd2cf2ba689ebc302fdf1f409"
+    },
+    "idf/esp32-cyd2usb-native/main/web_pages.h": {
+      "bytes": 116,
+      "canonical_LF_sha256": "43329d2e883f1c2441f42d0fe0bf2556d7690f6fb68a396b3a57227daa578960",
+      "sha256": "43329d2e883f1c2441f42d0fe0bf2556d7690f6fb68a396b3a57227daa578960"
+    },
+    "idf/esp32-cyd2usb-native/main/web_reboot.h": {
+      "bytes": 1835,
+      "canonical_LF_sha256": "281b0e908d5432589394564a31d9d030c43f2ab7ea9138be4e58eb84bb8748e9",
+      "sha256": "281b0e908d5432589394564a31d9d030c43f2ab7ea9138be4e58eb84bb8748e9"
+    },
+    "idf/esp32-cyd2usb-native/main/web_service.h": {
+      "bytes": 122,
+      "canonical_LF_sha256": "c5ebdb15a40523a7320e50924cd183c71529410602ae2881a3eddac419781488",
+      "sha256": "8e01388cbdc78378fd44fcd9d370df36399351a3881d9576547b9f27d195ce66"
+    },
+    "idf/esp32-cyd2usb-native/main/web_static.h": {
+      "bytes": 263,
+      "canonical_LF_sha256": "71245617169ee6bb011981f98aa0296940a4e975242617c6ae363b707f221578",
+      "sha256": "71245617169ee6bb011981f98aa0296940a4e975242617c6ae363b707f221578"
+    },
+    "idf/esp32-cyd2usb-native/main/web_time.h": {
+      "bytes": 154,
+      "canonical_LF_sha256": "589ae0577cfd13f2eac4a72bb7b657f3415704307fe732476c68b6589412b612",
+      "sha256": "589ae0577cfd13f2eac4a72bb7b657f3415704307fe732476c68b6589412b612"
+    },
+    "idf/esp32-cyd2usb-native/main/web_upload.h": {
+      "bytes": 671,
+      "canonical_LF_sha256": "c13fbe33f581520e2b92fd1cbbfe116d5e6f0036e77a2de9517300533b7df6b0",
+      "sha256": "c13fbe33f581520e2b92fd1cbbfe116d5e6f0036e77a2de9517300533b7df6b0"
+    },
+    "idf/esp32-cyd2usb-native/main/web_wifi.h": {
+      "bytes": 215,
+      "canonical_LF_sha256": "5ddaa1855ebe13e35015f016947b09c79cf1341c872b01d5c041a4c115ef0bca",
+      "sha256": "5ddaa1855ebe13e35015f016947b09c79cf1341c872b01d5c041a4c115ef0bca"
+    },
+    "idf/esp32-cyd2usb-native/main/websocket_service.c": {
+      "bytes": 35109,
+      "canonical_LF_sha256": "fc2a931c9ae665cdefcd2cb400c5b6d6a2596e1a39b6e69f45511d0d2d7bbf9a",
+      "sha256": "fc2a931c9ae665cdefcd2cb400c5b6d6a2596e1a39b6e69f45511d0d2d7bbf9a"
+    },
+    "idf/esp32-cyd2usb-native/main/websocket_service.h": {
+      "bytes": 1909,
+      "canonical_LF_sha256": "56e48009d410a06b95d38f53a6ae7cecb9ac32ba37378876591ca3b726389083",
+      "sha256": "56e48009d410a06b95d38f53a6ae7cecb9ac32ba37378876591ca3b726389083"
+    },
+    "tests/native/cyd_websocket_test.c": {
+      "bytes": 74033,
+      "canonical_LF_sha256": "50817dd097096d132c1f79e7700d29a5893afcf174b7c8e9bf44a863d8364c91",
+      "sha256": "50817dd097096d132c1f79e7700d29a5893afcf174b7c8e9bf44a863d8364c91"
+    },
+    "tests/run-cyd-websocket.py": {
+      "bytes": 17784,
+      "canonical_LF_sha256": "856e8e30de8b712a3742848c1c5d9dc88fecdda44037213d9628801efc297486",
+      "sha256": "fcc5653ec6ecb8a457665e5e5bdaba59799e74c9387d77af66bdf7d5e56505e1"
+    },
+    "tools/codec_benchmark/run_output_dma_host.py": {
+      "bytes": 5788,
+      "canonical_LF_sha256": "1d3ce181327cd8522a78345b03afdffb685464c0a00c3c2dc090c716452fa94e",
+      "sha256": "5e4141132d46f26ca0ab056b23524b30d72addd1ac3551f08dd6af2d8b76c145"
+    }
+  },
+  "source_epoch": "d40fc753b7b1b736ed02e986bdc374f1686f0eb2",
+  "tested_canonical_LF_harness": {
+    "bytes": 74033,
+    "canonical_LF_sha256": "50817dd097096d132c1f79e7700d29a5893afcf174b7c8e9bf44a863d8364c91",
+    "file": "tests/native/cyd_websocket_test.c",
+    "sha256": "50817dd097096d132c1f79e7700d29a5893afcf174b7c8e9bf44a863d8364c91"
+  },
+  "tracked_harness_before_application_SHA256": "e5d9caf55791501f002ca0d18087884300e8ac88c91c3fb44524894aea530cc8"
+}

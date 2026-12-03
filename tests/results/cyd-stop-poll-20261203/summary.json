@@ -1,0 +1,103 @@
+{
+  "canonical_LF_harness_SHA256": "50817dd097096d132c1f79e7700d29a5893afcf174b7c8e9bf44a863d8364c91",
+  "collection_UTC": "2026-12-03T16:51:21.536109+00:00",
+  "excluded_claims": [
+    "physical 500ms",
+    "native whole-service Stop or HTTPD join bound",
+    "physical Wi-Fi/audio/RTC timing",
+    "target RTC layout or execution"
+  ],
+  "execution_UTC": null,
+  "generator": {
+    "bytes": 27201,
+    "file": "collect-stop-evidence-proposal-01.py",
+    "sha256": "b6a2082732823bb969f34df2ea4c1c86e2b70169f491e19493a2941371c93800"
+  },
+  "hash_policy": "private-original hashes bind retained raw inputs; package.json hashes exact sanitized projection bytes",
+  "host_contract": {
+    "delay_argument": "pdMS_TO_TICKS(10)",
+    "host_conversion_seam": "pdMS_TO_TICKS(value) = value",
+    "poll_calls": 50,
+    "total_argument_ticks": "50 * pdMS_TO_TICKS(10)"
+  },
+  "implementation_commit": "95672e8f673ec977b6f61b78eeba6958d0d992ac",
+  "intended_assertion_negative_runs": 4,
+  "positive_groups_per_run": 82,
+  "positive_runs": 2,
+  "private_original_bindings": [
+    {
+      "bytes": 6242,
+      "kind": "private-original-bytes-not-published",
+      "label": "private-original:execution-summary",
+      "sha256": "d895bbfaf184f0b0740d76048b08c600f8240366bf743d6111c5709bb5d51c98"
+    },
+    {
+      "bytes": 4678,
+      "kind": "private-original-bytes-not-published",
+      "label": "private-original:prepared-proposal",
+      "sha256": "2f92d4ac210de43b7a4f7565e088f6c239ab1bc0393ac44dfcef3ecba98b6a86"
+    },
+    {
+      "bytes": 4632,
+      "kind": "private-original-bytes-not-published",
+      "label": "private-original:execution-driver",
+      "sha256": "3ae641923406c86737893a915fd46f97d8fd21dda9ad21c7747683581827cba8"
+    }
+  ],
+  "proposal_only": true,
+  "raw_paths_argv_logs_or_binary_bodies_copied": false,
+  "rows": [
+    {
+      "file": "rows/positive-dram.json",
+      "host_fixture_groups": 82,
+      "mode": "positive",
+      "outcome": "POSITIVE_PASS",
+      "storage": "dram"
+    },
+    {
+      "file": "rows/positive-rtc.json",
+      "host_fixture_groups": 82,
+      "mode": "positive",
+      "outcome": "POSITIVE_PASS",
+      "storage": "rtc"
+    },
+    {
+      "expected_assertion": "stop-poll-count",
+      "file": "rows/loop51-dram.json",
+      "mode": "loop51",
+      "outcome": "INTENDED_ASSERTION_REJECTION",
+      "storage": "dram"
+    },
+    {
+      "expected_assertion": "stop-poll-count",
+      "file": "rows/loop51-rtc.json",
+      "mode": "loop51",
+      "outcome": "INTENDED_ASSERTION_REJECTION",
+      "storage": "rtc"
+    },
+    {
+      "expected_assertion": "stop-poll-delay-ticks",
+      "file": "rows/delay11-dram.json",
+      "mode": "delay11",
+      "outcome": "INTENDED_ASSERTION_REJECTION",
+      "storage": "dram"
+    },
+    {
+      "expected_assertion": "stop-poll-delay-ticks",
+      "file": "rows/delay11-rtc.json",
+      "mode": "delay11",
+      "outcome": "INTENDED_ASSERTION_REJECTION",
+      "storage": "rtc"
+    }
+  ],
+  "sanitizers": [
+    "ASan",
+    "UBSan"
+  ],
+  "schema": "cyd-stop-poll-sanitized-summary-v1",
+  "scope": "Host software polling-count and converted-tick contract with synchronized blocked producer",
+  "source_bindings": "sources.json",
+  "source_epoch": "d40fc753b7b1b736ed02e986bdc374f1686f0eb2",
+  "state": "ALL_SIX_ACTUAL_EXPECTED_OUTCOMES_VERIFIED",
+  "timestamp_scope": "Retained receipts contain no execution UTC timestamps; collection UTC only"
+}
