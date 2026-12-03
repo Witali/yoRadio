@@ -1,0 +1,3552 @@
+[
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 3,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'ssize_t' (aka 'int') is implementation-defined",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "function 'strncasecmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.NullDereference",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "Access to field 'ctx' results in a dereference of a null pointer (loaded from field 'sd')",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "narrowing conversion from 'unsigned int' to signed type 'int' is implementation-defined",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcat' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcat'. CWE-119",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-branch-clone",
+    "count": 2,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.cpp",
+    "message": "if with identical then and else branches",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "performance-enum-size",
+    "count": 1,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.h",
+    "message": "enum 'custom_legacy_kind_t' uses a larger base type ('unsigned int', size: 4 bytes) than necessary for its value set, consider using 'std::uint8_t' (1 byte) as the base type to reduce its size",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_ota/native_ota_form.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_storage/include/web_file_form.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 15,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 9,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_opus_audio_packets.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_stream/include/ogg_opus_timeline.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.NullDereference",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_page_input.h",
+    "message": "Array access (via field 'page') results in a null pointer dereference",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-unix.Malloc",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_page_input.h",
+    "message": "Potential leak of memory pointed to by 'larger'",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_stream/include/opus_family1_mapping.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_stream/include/opus_tags_stream.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.UndefinedBinaryOperatorResult",
+    "count": 1,
+    "file": "idf/components/native_stream/include/pcm_speaker_mix.h",
+    "message": "The left operand of '*' is a garbage value",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/components/native_stream/include/stream_frames.h",
+    "message": "The value '0' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_web_transport/native_web_transport.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_wifi_store/native_wifi_file.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_http.c",
+    "message": "function 'strcasecmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/app_main.c",
+    "message": "The value '-1' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/audio_channel_policy.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-deadcode.DeadStores",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "Although the value stored to 'result' is used in the enclosing expression, the value is never actually read from 'result'",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-implicit-widening-of-multiplication-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "performing an implicit widening conversion to type 'unsigned long long' of a multiplication performed in type 'unsigned int'",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-incorrect-roundings",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "casting (double + 0.5) to integer leads to incorrect rounding; consider using lround (#include <cmath>) instead",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 4,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "narrowing conversion from 'int' to signed type 'int16_t' (aka 'short') is implementation-defined",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_state.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_runtime.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_runtime.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-not-null-terminated-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_settings.c",
+    "message": "the result from calling 'memcpy' is not null-terminated",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/network_settings.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/ogg_playback.h",
+    "message": "narrowing conversion from 'int' to signed type 'int16_t' (aka 'short') is implementation-defined",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-not-null-terminated-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "the result from calling 'memcpy' is not null-terminated",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_network_settings.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_time.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_upload.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'int64_t' (aka 'long long') to signed type 'int32_t' (aka 'int') is implementation-defined",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 5,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'uint32_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "vendor-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "vendor-pdm",
+    "scope": "focused-RTC-affected-whole-TU",
+    "severity": "warning",
+    "storage": "rtc"
+  },
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 3,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'ssize_t' (aka 'int') is implementation-defined",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "function 'strncasecmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.NullDereference",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "Access to field 'ctx' results in a dereference of a null pointer (loaded from field 'sd')",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "narrowing conversion from 'unsigned int' to signed type 'int' is implementation-defined",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcat' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcat'. CWE-119",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-branch-clone",
+    "count": 2,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.cpp",
+    "message": "if with identical then and else branches",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "performance-enum-size",
+    "count": 1,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.h",
+    "message": "enum 'custom_legacy_kind_t' uses a larger base type ('unsigned int', size: 4 bytes) than necessary for its value set, consider using 'std::uint8_t' (1 byte) as the base type to reduce its size",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_ota/native_ota_form.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_storage/include/web_file_form.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 15,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 9,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_opus_audio_packets.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_stream/include/ogg_opus_timeline.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.NullDereference",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_page_input.h",
+    "message": "Array access (via field 'page') results in a null pointer dereference",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-unix.Malloc",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_page_input.h",
+    "message": "Potential leak of memory pointed to by 'larger'",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_stream/include/opus_family1_mapping.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_stream/include/opus_tags_stream.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.UndefinedBinaryOperatorResult",
+    "count": 1,
+    "file": "idf/components/native_stream/include/pcm_speaker_mix.h",
+    "message": "The left operand of '*' is a garbage value",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/components/native_stream/include/stream_frames.h",
+    "message": "The value '0' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_web_transport/native_web_transport.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_wifi_store/native_wifi_file.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_http.c",
+    "message": "function 'strcasecmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/app_main.c",
+    "message": "The value '-1' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/audio_channel_policy.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-deadcode.DeadStores",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "Although the value stored to 'result' is used in the enclosing expression, the value is never actually read from 'result'",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-incorrect-roundings",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "casting (double + 0.5) to integer leads to incorrect rounding; consider using lround (#include <cmath>) instead",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 3,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "narrowing conversion from 'int' to signed type 'int16_t' (aka 'short') is implementation-defined",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_state.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_runtime.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_runtime.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-not-null-terminated-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_settings.c",
+    "message": "the result from calling 'memcpy' is not null-terminated",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/network_settings.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/ogg_playback.h",
+    "message": "narrowing conversion from 'int' to signed type 'int16_t' (aka 'short') is implementation-defined",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-not-null-terminated-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "the result from calling 'memcpy' is not null-terminated",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_network_settings.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_time.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_upload.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'int64_t' (aka 'long long') to signed type 'int32_t' (aka 'int') is implementation-defined",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 5,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'uint32_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "vendor-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "vendor-continuous",
+    "scope": "focused-RTC-affected-whole-TU",
+    "severity": "warning",
+    "storage": "rtc"
+  },
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 3,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'ssize_t' (aka 'int') is implementation-defined",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "function 'strncasecmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.NullDereference",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "Access to field 'ctx' results in a dereference of a null pointer (loaded from field 'sd')",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "narrowing conversion from 'unsigned int' to signed type 'int' is implementation-defined",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcat' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcat'. CWE-119",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-branch-clone",
+    "count": 2,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.cpp",
+    "message": "if with identical then and else branches",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "performance-enum-size",
+    "count": 1,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.h",
+    "message": "enum 'custom_legacy_kind_t' uses a larger base type ('unsigned int', size: 4 bytes) than necessary for its value set, consider using 'std::uint8_t' (1 byte) as the base type to reduce its size",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_ota/native_ota_form.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_storage/include/web_file_form.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 15,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 9,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_opus_audio_packets.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_stream/include/ogg_opus_timeline.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.NullDereference",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_page_input.h",
+    "message": "Array access (via field 'page') results in a null pointer dereference",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-unix.Malloc",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_page_input.h",
+    "message": "Potential leak of memory pointed to by 'larger'",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_stream/include/opus_family1_mapping.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_stream/include/opus_tags_stream.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.UndefinedBinaryOperatorResult",
+    "count": 1,
+    "file": "idf/components/native_stream/include/pcm_speaker_mix.h",
+    "message": "The left operand of '*' is a garbage value",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/components/native_stream/include/stream_frames.h",
+    "message": "The value '0' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_web_transport/native_web_transport.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_wifi_store/native_wifi_file.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_http.c",
+    "message": "function 'strcasecmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/app_main.c",
+    "message": "The value '-1' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/audio_channel_policy.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-deadcode.DeadStores",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "Although the value stored to 'result' is used in the enclosing expression, the value is never actually read from 'result'",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-incorrect-roundings",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "casting (double + 0.5) to integer leads to incorrect rounding; consider using lround (#include <cmath>) instead",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 3,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "narrowing conversion from 'int' to signed type 'int16_t' (aka 'short') is implementation-defined",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "The value '21' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_state.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_runtime.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_runtime.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-not-null-terminated-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_settings.c",
+    "message": "the result from calling 'memcpy' is not null-terminated",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/network_settings.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/ogg_playback.h",
+    "message": "narrowing conversion from 'int' to signed type 'int16_t' (aka 'short') is implementation-defined",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-not-null-terminated-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "the result from calling 'memcpy' is not null-terminated",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_network_settings.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_time.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_upload.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'int64_t' (aka 'long long') to signed type 'int32_t' (aka 'int') is implementation-defined",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 5,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'uint32_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "vendor-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "vendor-legacy",
+    "scope": "focused-RTC-affected-whole-TU",
+    "severity": "warning",
+    "storage": "rtc"
+  },
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 3,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'ssize_t' (aka 'int') is implementation-defined",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "function 'strncasecmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.NullDereference",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "Access to field 'ctx' results in a dereference of a null pointer (loaded from field 'sd')",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "narrowing conversion from 'unsigned int' to signed type 'int' is implementation-defined",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcat' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcat'. CWE-119",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-branch-clone",
+    "count": 2,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.cpp",
+    "message": "if with identical then and else branches",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "performance-enum-size",
+    "count": 1,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.h",
+    "message": "enum 'custom_legacy_kind_t' uses a larger base type ('unsigned int', size: 4 bytes) than necessary for its value set, consider using 'std::uint8_t' (1 byte) as the base type to reduce its size",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_ota/native_ota_form.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_storage/include/web_file_form.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 15,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 9,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_opus_audio_packets.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_stream/include/ogg_opus_timeline.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.NullDereference",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_page_input.h",
+    "message": "Array access (via field 'page') results in a null pointer dereference",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-unix.Malloc",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_page_input.h",
+    "message": "Potential leak of memory pointed to by 'larger'",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_stream/include/opus_family1_mapping.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_stream/include/opus_tags_stream.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.UndefinedBinaryOperatorResult",
+    "count": 1,
+    "file": "idf/components/native_stream/include/pcm_speaker_mix.h",
+    "message": "The left operand of '*' is a garbage value",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/components/native_stream/include/stream_frames.h",
+    "message": "The value '0' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_web_transport/native_web_transport.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_wifi_store/native_wifi_file.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_http.c",
+    "message": "function 'strcasecmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/app_main.c",
+    "message": "The value '-1' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/audio_channel_policy.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-deadcode.DeadStores",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "Although the value stored to 'result' is used in the enclosing expression, the value is never actually read from 'result'",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-implicit-widening-of-multiplication-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "performing an implicit widening conversion to type 'unsigned long long' of a multiplication performed in type 'unsigned int'",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-incorrect-roundings",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "casting (double + 0.5) to integer leads to incorrect rounding; consider using lround (#include <cmath>) instead",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 4,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "narrowing conversion from 'int' to signed type 'int16_t' (aka 'short') is implementation-defined",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_state.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_runtime.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_runtime.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-not-null-terminated-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_settings.c",
+    "message": "the result from calling 'memcpy' is not null-terminated",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/network_settings.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/ogg_playback.h",
+    "message": "narrowing conversion from 'int' to signed type 'int16_t' (aka 'short') is implementation-defined",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-not-null-terminated-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "the result from calling 'memcpy' is not null-terminated",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_network_settings.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_time.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_upload.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'int64_t' (aka 'long long') to signed type 'int32_t' (aka 'int') is implementation-defined",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 5,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'uint32_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "custom-flac-pdm",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "custom-flac-pdm",
+    "scope": "focused-RTC-affected-whole-TU",
+    "severity": "warning",
+    "storage": "rtc"
+  },
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 3,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'ssize_t' (aka 'int') is implementation-defined",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "function 'strncasecmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.NullDereference",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "Access to field 'ctx' results in a dereference of a null pointer (loaded from field 'sd')",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "narrowing conversion from 'unsigned int' to signed type 'int' is implementation-defined",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcat' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcat'. CWE-119",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-branch-clone",
+    "count": 2,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.cpp",
+    "message": "if with identical then and else branches",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "performance-enum-size",
+    "count": 1,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.h",
+    "message": "enum 'custom_legacy_kind_t' uses a larger base type ('unsigned int', size: 4 bytes) than necessary for its value set, consider using 'std::uint8_t' (1 byte) as the base type to reduce its size",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_ota/native_ota_form.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_storage/include/web_file_form.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 15,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 9,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_opus_audio_packets.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_stream/include/ogg_opus_timeline.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.NullDereference",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_page_input.h",
+    "message": "Array access (via field 'page') results in a null pointer dereference",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-unix.Malloc",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_page_input.h",
+    "message": "Potential leak of memory pointed to by 'larger'",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_stream/include/opus_family1_mapping.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_stream/include/opus_tags_stream.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.UndefinedBinaryOperatorResult",
+    "count": 1,
+    "file": "idf/components/native_stream/include/pcm_speaker_mix.h",
+    "message": "The left operand of '*' is a garbage value",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/components/native_stream/include/stream_frames.h",
+    "message": "The value '0' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_web_transport/native_web_transport.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_wifi_store/native_wifi_file.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_http.c",
+    "message": "function 'strcasecmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/app_main.c",
+    "message": "The value '-1' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/audio_channel_policy.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-deadcode.DeadStores",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "Although the value stored to 'result' is used in the enclosing expression, the value is never actually read from 'result'",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-incorrect-roundings",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "casting (double + 0.5) to integer leads to incorrect rounding; consider using lround (#include <cmath>) instead",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 3,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "narrowing conversion from 'int' to signed type 'int16_t' (aka 'short') is implementation-defined",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_state.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_runtime.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_runtime.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-not-null-terminated-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_settings.c",
+    "message": "the result from calling 'memcpy' is not null-terminated",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/network_settings.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/ogg_playback.h",
+    "message": "narrowing conversion from 'int' to signed type 'int16_t' (aka 'short') is implementation-defined",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-not-null-terminated-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "the result from calling 'memcpy' is not null-terminated",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_network_settings.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_time.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_upload.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'int64_t' (aka 'long long') to signed type 'int32_t' (aka 'int') is implementation-defined",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 5,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'uint32_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "custom-flac-continuous",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "custom-flac-continuous",
+    "scope": "focused-RTC-affected-whole-TU",
+    "severity": "warning",
+    "storage": "rtc"
+  },
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 3,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'ssize_t' (aka 'int') is implementation-defined",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "function 'strncasecmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.NullDereference",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "Access to field 'ctx' results in a dereference of a null pointer (loaded from field 'sd')",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "narrowing conversion from 'unsigned int' to signed type 'int' is implementation-defined",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcat' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcat'. CWE-119",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-branch-clone",
+    "count": 2,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.cpp",
+    "message": "if with identical then and else branches",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "performance-enum-size",
+    "count": 1,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.h",
+    "message": "enum 'custom_legacy_kind_t' uses a larger base type ('unsigned int', size: 4 bytes) than necessary for its value set, consider using 'std::uint8_t' (1 byte) as the base type to reduce its size",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_ota/native_ota_form.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_storage/include/web_file_form.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 15,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 9,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_opus_audio_packets.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_stream/include/ogg_opus_timeline.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.NullDereference",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_page_input.h",
+    "message": "Array access (via field 'page') results in a null pointer dereference",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-unix.Malloc",
+    "count": 1,
+    "file": "idf/components/native_stream/include/ogg_page_input.h",
+    "message": "Potential leak of memory pointed to by 'larger'",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_stream/include/opus_family1_mapping.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_stream/include/opus_tags_stream.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-core.UndefinedBinaryOperatorResult",
+    "count": 1,
+    "file": "idf/components/native_stream/include/pcm_speaker_mix.h",
+    "message": "The left operand of '*' is a garbage value",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/components/native_stream/include/stream_frames.h",
+    "message": "The value '0' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_web_transport/native_web_transport.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_wifi_store/native_wifi_file.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_http.c",
+    "message": "function 'strcasecmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/app_main.c",
+    "message": "The value '-1' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/audio_channel_policy.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-deadcode.DeadStores",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "Although the value stored to 'result' is used in the enclosing expression, the value is never actually read from 'result'",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-incorrect-roundings",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "casting (double + 0.5) to integer leads to incorrect rounding; consider using lround (#include <cmath>) instead",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 3,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "narrowing conversion from 'int' to signed type 'int16_t' (aka 'short') is implementation-defined",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_audio_output.c",
+    "message": "The value '21' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/native_state.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_runtime.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_runtime.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-not-null-terminated-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/network_settings.c",
+    "message": "the result from calling 'memcpy' is not null-terminated",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/network_settings.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/ogg_playback.h",
+    "message": "narrowing conversion from 'int' to signed type 'int16_t' (aka 'short') is implementation-defined",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-not-null-terminated-result",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "the result from calling 'memcpy' is not null-terminated",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/time_settings.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_network_settings.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_time.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/web_upload.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'int64_t' (aka 'long long') to signed type 'int32_t' (aka 'int') is implementation-defined",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 5,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'uint32_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "custom-flac-legacy",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "normal"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32-cyd2usb-native/main/websocket_service.c",
+    "message": "narrowing conversion from 'int' to signed type 'int8_t' (aka 'signed char') is implementation-defined",
+    "profile": "custom-flac-legacy",
+    "scope": "focused-RTC-affected-whole-TU",
+    "severity": "warning",
+    "storage": "rtc"
+  },
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 3,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "narrowing conversion from 'size_t' (aka 'unsigned int') to signed type 'ssize_t' (aka 'int') is implementation-defined",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "function 'strncasecmp' is called without explicitly comparing result",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "clang-analyzer-core.NullDereference",
+    "count": 2,
+    "file": "generated/native-httpd-rfc6455/httpd_parse.c",
+    "message": "Access to field 'ctx' results in a dereference of a null pointer (loaded from field 'sd')",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "narrowing conversion from 'unsigned int' to signed type 'int' is implementation-defined",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcat' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcat'. CWE-119",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "clang-analyzer-security.insecureAPI.strcpy",
+    "count": 1,
+    "file": "generated/native-httpd-rfc6455/httpd_ws.c",
+    "message": "Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-branch-clone",
+    "count": 2,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.cpp",
+    "message": "if with identical then and else branches",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "performance-enum-size",
+    "count": 1,
+    "file": "idf/components/custom_legacy_codecs/custom_legacy_adapter.h",
+    "message": "enum 'custom_legacy_kind_t' uses a larger base type ('unsigned int', size: 4 bytes) than necessary for its value set, consider using 'std::uint8_t' (1 byte) as the base type to reduce its size",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/components/native_ota/native_ota_form.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "clang-analyzer-deadcode.DeadStores",
+    "count": 1,
+    "file": "idf/components/native_storage/include/radio_control_impl.h",
+    "message": "Value stored to 'elapsed_ms' during its initialization is never read",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_storage/include/web_file_form.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 20,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 12,
+    "file": "idf/components/native_storage/include/web_multipart.h",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_web_transport/native_web_transport.c",
+    "message": "function 'memcmp' is called without explicitly comparing result",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 3,
+    "file": "idf/components/native_wifi_store/native_wifi_file.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_http.c",
+    "message": "function 'strcasecmp' is called without explicitly comparing result",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "clang-analyzer-security.ArrayBound",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_json.c",
+    "message": "Out of bound access to memory after the end of 'action'",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-assignment-in-if-condition",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "an assignment within an 'if' condition is bug-prone",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/components/native_wifi_store/native_wifi_store.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-inc-dec-in-conditions",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "incrementing and referencing a variable in a complex condition can cause unintended side-effects due to C++'s order of evaluation, consider moving the modification outside of the condition to avoid misunderstandings",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "clang-analyzer-deadcode.DeadStores",
+    "count": 2,
+    "file": "idf/esp32-cyd2usb-native/main/compat/httpd_rfc6455/native_httpd_headers.h",
+    "message": "Although the value stored to 'result' is used in the enclosing expression, the value is never actually read from 'result'",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/aac_fill_parser.c",
+    "message": "narrowing conversion from 'uint32_t' (aka 'unsigned int') to signed type 'int32_t' (aka 'int') is implementation-defined",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/aac_fill_parser.c",
+    "message": "narrowing conversion from 'unsigned int' to signed type 'int32_t' (aka 'int') is implementation-defined",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-casting-through-void",
+    "count": 5,
+    "file": "idf/esp32c3-oled-native/main/aac_high_history_abi.h",
+    "message": "do not cast 'aac_high_channel_view_t *' to 'aac_high_channel_t *' through 'void *'; use reinterpret_cast instead",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "clang-analyzer-security.ArrayBound",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/aac_high_history_abi.h",
+    "message": "Out of bound access to memory preceding the field 'frame'",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "performance-no-int-to-ptr",
+    "count": 10,
+    "file": "idf/esp32c3-oled-native/main/aac_high_history_abi.h",
+    "message": "integer to pointer cast pessimizes optimization opportunities",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "clang-analyzer-optin.core.EnumCastOutOfRange",
+    "count": 2,
+    "file": "idf/esp32c3-oled-native/main/app_main.c",
+    "message": "The value '-1' provided to the cast expression is not in the valid range of values for the enum",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "clang-analyzer-deadcode.DeadStores",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/audio_service.c",
+    "message": "Value stored to 'load_tenths' during its initialization is never read",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "clang-analyzer-deadcode.DeadStores",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/audio_service.c",
+    "message": "Value stored to 'speed_hundredths' during its initialization is never read",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "idf/esp32c3-oled-native/main/native_audio_output.c",
+    "message": "narrowing conversion from 'int' to signed type 'int16_t' (aka 'short') is implementation-defined",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "clang-analyzer-deadcode.DeadStores",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/native_audio_output.c",
+    "message": "Value stored to 'tenths' during its initialization is never read",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 4,
+    "file": "idf/esp32c3-oled-native/main/oled_display.c",
+    "message": "narrowing conversion from 'unsigned int' to signed type 'int' is implementation-defined",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-signed-char-misuse,cert-str34-c",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/time_service.c",
+    "message": "'signed char' to 'int' conversion; consider casting to 'unsigned char' first.",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-multi-level-implicit-pointer-conversion",
+    "count": 2,
+    "file": "idf/esp32c3-oled-native/main/vorbis_repair/setup.c",
+    "message": "multilevel pointer conversion from 'int32_t **' (aka 'int **') to 'void *', please use explicit cast",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-multi-level-implicit-pointer-conversion",
+    "count": 2,
+    "file": "idf/esp32c3-oled-native/main/vorbis_repair/setup.c",
+    "message": "multilevel pointer conversion from 'void *' to 'int32_t **' (aka 'int **'), please use explicit cast",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-multi-level-implicit-pointer-conversion",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/vorbis_repair/setup.c",
+    "message": "multilevel pointer conversion from 'void *' to 'vorbis_info_floor **' (aka 'void **'), please use explicit cast",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-multi-level-implicit-pointer-conversion",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/vorbis_repair/setup.c",
+    "message": "multilevel pointer conversion from 'vorbis_info_floor **' (aka 'void **') to 'void *', please use explicit cast",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 2,
+    "file": "idf/esp32c3-oled-native/main/vorbis_repair/setup.c",
+    "message": "narrowing conversion from 'ogg_uint32_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/vorbis_repair/setup.c",
+    "message": "narrowing conversion from 'ogg_uint32_t' (aka 'unsigned int') to signed type 'long' is implementation-defined",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-switch-missing-default-case",
+    "count": 2,
+    "file": "idf/esp32c3-oled-native/main/vorbis_repair/setup.c",
+    "message": "switching on non-enum value without default case may not cover all cases",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "clang-analyzer-deadcode.DeadStores",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/vorbis_repair/setup.c",
+    "message": "Although the value stored to 'k' is used in the enclosing expression, the value is never actually read from 'k'",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-multi-level-implicit-pointer-conversion",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/web_service.c",
+    "message": "multilevel pointer conversion from 'httpd_req_t **' (aka 'struct httpd_req **') to 'const void *', please use explicit cast",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-multi-level-implicit-pointer-conversion",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/web_service.c",
+    "message": "multilevel pointer conversion from 'httpd_req_t **' (aka 'struct httpd_req **') to 'void *', please use explicit cast",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-suspicious-string-compare",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/web_upload.c",
+    "message": "function 'strcmp' is called without explicitly comparing result",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-branch-clone",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/websocket_service.c",
+    "message": "repeated branch body in conditional chain",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "clang-analyzer-deadcode.DeadStores",
+    "count": 1,
+    "file": "idf/esp32c3-oled-native/main/websocket_service.c",
+    "message": "Value stored to 'tenths' during its initialization is never read",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 1,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'int64_t' (aka 'long long') to signed type 'int32_t' (aka 'int') is implementation-defined",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  },
+  {
+    "check": "bugprone-narrowing-conversions",
+    "count": 5,
+    "file": "yoRadio/src/audioI2S/flac_decoder/flac_decoder.cpp",
+    "message": "narrowing conversion from 'uint32_t' (aka 'unsigned int') to signed type 'int' is implementation-defined",
+    "profile": "c3",
+    "scope": "full-project-and-selected-SDK-frontends",
+    "severity": "warning",
+    "storage": "baseline"
+  }
+]

@@ -1,5 +1,56 @@
 # План переноса улучшений ESP32 C3 на CYD
 
+Обновлено: 2026-12-03. Ветка: `codex/cyd-espressif-vorbis`.
+Worktree: `.worktree/esp32-cyd-c3-review`, исходная база `42bc7bd4`.
+
+Итоговый локальный production gate: **13/13 PASS (12 CYD + 1 C3)**.
+[Проверенная итоговая матрица](../tests/results/cyd-production-final-20261203/README.md) связывает 12 CYD строк (vendor/custom FLAC × PDM/continuous/legacy × normal/RTC)
+и отдельный C3 baseline с фактическими compiler/image/root доказательствами.
+Фактические UTC-даты root image qualification: 2026-11-26, 2026-11-27, 2026-12-03.
+Интервал: `2026-11-26T21:53:24.916220+00:00` — `2026-12-03T18:02:21.788373+00:00`.
+`20261126` в campaign name — постоянный идентификатор, не дата всех прогонов.
+
+Артефакты относятся к build checkout `d40fc753` и реализации `95672e8f`;
+последующие тестовые и документальные коммиты не меняют этот source epoch.
+Полный Clang normal/C3: 381 project units,
+23 SDK frontend checks,
+716 разобранных предупреждений, 0 ошибок.
+Шесть RTC-строк проверяют affected WebSocket whole TU отдельно; это не шесть
+повторных полных lint-прогонов. ELF/image/config/OTA и compiler frame limits
+не доказывают worst-case глубину стека, runtime high-water или physical timing.
+
+[Итоговая scoped Stop-регрессия](../tests/results/cyd-stop-poll-20261203/README.md):
+**6/6 expected outcomes (2 positive PASS, 4 intended assertion rejections)**, два положительных DRAM/RTC случая и четыре
+ожидаемых assertion-negative контроля loop51/delay11. Canonical-LF suite
+проверяется до переноса в tracked harness; применяется ровно проверенный LF body.
+В синхронизированном blocked-producer случае требуются ровно 50 локальных
+`vTaskDelay(pdMS_TO_TICKS(10))`; суммарный запрос — `50 * pdMS_TO_TICKS(10)` ticks.
+Общий producer wait делает не более 50 таких ожиданий. Это не global 500 ms
+bound: whole-service Stop/SDK HTTPD join и его длительность остаются unclaimed.
+Публичный `/api/native/stop` останавливает аудио; новый public server-stop API
+этой регрессией не вводится.
+
+Ранее сохранённый [трёхвыходный RTC-off TLS/HE-AAC/Close gate](../tests/results/cyd-ws-close-20261126/README.md)
+source `95672e8f` сохраняет 614400 точных PCM-кадров, WebUI после EOF,
+два Close 1000 и ноль final allocation failures. Minimum heap legacy/PDM/continuous:
+3260/4104/3548 B. [WS/WSS](../tests/results/cyd-ws-rfc-20261126/README.md)
+покрывает 85 определённых случаев на transport в continuous-DAC/RTC-off с idle
+audio: исходные 84 PASS + R06 INCOMPLETE сохранены, шесть отдельных trials
+добавляют R06 evidence. Это прежние QEMU/defined-case результаты, не физическая
+приёмка, не exhaustive RFC proof и не новый full-audio WSS cross-product.
+
+Плата, Wi-Fi/реальные выходы/длительная нагрузка/RAM margin/RTC sleep-wake и
+physical timing остаются отдельной приёмкой. Deferred custom Vorbis,
+compact/private AAC ABI/reset/owner-view и дополнительные FLAC target controls
+не возобновляются. Публикация и прошивка этим локальным этапом не заявляются.
+
+## История контрольных точек
+
+Ниже сохранены прежние результаты и формулировки следующих шагов на момент
+каждого checkpoint. Актуальный gated статус указан выше и в текущей очереди.
+
+### Сохранённый текущий статус на 26 ноября 2026 года
+
 Обновлено: 2026-11-26. Ветка: `codex/cyd-espressif-vorbis`.
 Worktree: `.worktree/esp32-cyd-c3-review`, исходная база `42bc7bd4`.
 
@@ -35,11 +86,6 @@ source и compiled continuous DAC теперь проверены: 84 исход
 Плата не подключена; её приёмка остаётся условным этапом. Deferred Vorbis/AAC/FLAC
 scopes не возобновляются. Ограничения дат аудиосертификата и границы stack/physical
 timing сохраняются; WSS-клиент использует свежую строго проверенную test identity.
-
-## История контрольных точек
-
-Ниже сохранены прежние результаты и формулировки следующих шагов на момент
-каждого checkpoint. Актуальный gated статус указан выше и в текущей очереди.
 
 Предыдущая точка 26 ноября (source 799f6787): [полный RTC-off TLS/HE-AAC на трёх выходах](../tests/results/cyd-ws-streaming-20261126/README.md)
 проходит после потоковой выдачи WS-статуса в `799f6787`. Постоянный rendered
@@ -304,7 +350,7 @@ allocation и численные настройки C3 являются канд
 | CYD-C3-12 | Программная часть выполнена; target errors отложены | [Optional custom FLAC runtime](CYD_FLAC_TRANSFER_DESIGN.md) подключён к actual CYD decoder task; vendor остаётся default. [Квалификация](../tests/results/cyd-flac-runtime-20261019/README.md): 520 exact PCM сравнений, 4304 metadata-prefix случая, 24 allocation failure/reopen и lifecycle/maintenance controls, actual Xtensa custom/vendor component compile. Source depth и PCM16 разделены; workspace освобождается до maintenance ACK. [Полный custom PDM app export](../tests/results/network-power-transfer-20261019/SDK.md) проверен по ELF/image/configuration; текущий host rerun повторяет 520 точных PCM сравнений. [Все три custom backend exports](../tests/results/cyd-network-settings-20261020/SDK.md) собраны и проверены; [QEMU adapter/core](../tests/results/cyd-flac-qemu-20261020/README.md) проходит 520 byte-exact PCM случаев и 48 guards на SDK6.0.2/Xtensa/core0+1; [Actual CYD task QEMU](../tests/results/cyd-flac-task-qemu-20261020/README.md) проходит три public-API случая: ordered EOF/exact PCM, Stop/reopen и three-owner maintenance/resume; пять реальных decoder/client cleanup, исходные cores/priorities/stacks. [Текущий ordinary watchdog gate](../tests/results/cyd-flac-ordinary-task-20261103/README.md) повторяет три lifecycle случая и 382 полных потока за 15 секунд при TWDT5s/no-panic/INT300ms; actual output остаётся публичным immediate seam. [Полное приложение с TLS/TFT и continuous DAC](../tests/results/cyd-flac-openeth-20261116/README.md) приняло все 528 000 кадров custom FLAC с совпадающей MD5 Xiph и рабочим WebUI после EOF. У Espressif в том же профиле зарегистрирован отказ выделения 18 432 байт. Target OOM/backpressure/semantic controls явно отложены. Custom FLAC прошёл полный TLS/TFT/WebUI прогон с production TWDT5s/INT300ms на PDM, continuous DAC и legacy DAC. При запуске исправлено вытеснение idle-задачи во время монтирования SPIFFS и чтения индекса плейлиста. Отказ штатного декодера на больших блоках локализован во внутреннем рабочем буфере библиотеки. Физический vendor/custom A/B остаётся. |
 | CYD-C3-13 | Перенос выполнен; ресурсные gates отдельно | [Освобождение GET TX-буфера](CYD_MEMORY_TRANSFER_DESIGN.md) подключено через проверяемый build-local overlay SDK6.0.2. Host SDK17/8, actual open_stream62/6, CMake9 и whole Xtensa compile проходят. Число 4096 — configured capacity, не измеренная экономия heap. [Освобождение IDLE slots при отказе TLS allocation](CYD_INPUT_RECLAIM_DESIGN.md) реализовано отдельной default-off опцией: binding после READY, SMP pin/retirement и фиксированный бюджет повторов. Host21/17, startup12/4, CMake8 и полный Clang54/86warnings/0errors проходят без новых предупреждений. [Actual SDK/QEMU](../tests/results/cyd-input-reclaim-qemu-20261020/README.md) проходит пять сценариев и четыре exact controls: реальный calloc NULL/recovery, health hook, оба ядра, retirement/refill и timer ISR. [Семь production exports](../tests/results/cyd-input-reclaim-20261020/SDK.md) из чистого `a1b9d5a1` проверены для vendor/custom FLAC × три выхода и disabled PDM control; ELF allocator/free, OTA и прежние task bindings подтверждены. [Аудит TLS reserve/MPI](../tests/results/cyd-tls-reserve-mpi-audit-20261020/README.md) завершён. [Ранняя MPI](CYD_EARLY_MPI_DESIGN.md) подключена default-off в `959f35486`: canonical startup, реальные SDK locks/heap, оба ядра и exact controls проходят; [архив проверок](../tests/results/cyd-early-mpi-20261020/README.md) сохранён. [Семь полных MPI exports](../tests/results/cyd-early-mpi-sdk-20261020/README.md) из чистого `1190aebce` также проверены: vendor/custom × три выхода и disabled PDM, actual first-call/allocator/free/config/OTA; минимальный запас OTA — 224912 B. [Статический TLS RX reserve](CYD_MEMORY_TRANSFER_DESIGN.md) также подключён default-off: host, 12 SDK/QEMU вариантов, [семь GCC exports и шесть Clang-профилей](../tests/results/cyd-tls-static-rx-sdk-20261020/README.md) проходят. [Actual TLS traffic](../tests/results/cyd-tls-traffic-20261101/README.md) также пройден: семь полных ответов, 28 full records, два клиента и реальный pressure/recovery. [Полное приложение в QEMU/OpenETH](../tests/results/cyd-openeth-tls-dynamic-20261111/README.md) с динамическими буферами TLS прошло Opus до EOF с точным объёмом PDM и рабочим WebUI. [Статический RX reserve с PDM](../tests/results/cyd-pdm-static-rx-20261113/README.md) дважды прошёл полный поток и WebUI после EOF на исправленном QEMU. Остаются физические замеры с Wi-Fi и приёмка аудиовыходов на плате. Экспериментальные опции по умолчанию выключены. |
 | CYD-C3-14 | Espressif — программно выполнен; custom — отложен | [Переиспользуется Espressif Vorbis/Ogg](CYD_ESPRESSIF_VORBIS_REUSE.md) с отдельными Xtensa/RISC-V архивами и прежними task bindings. CYD получил C3 yield/typed open errors; обе платы сохраняют короткие непрочитанные префиксы через общий owner. [CYD host/compile](../tests/results/cyd-espressif-reuse-20261030/PENDING_HOST.md), [C3: 39 decode/152 maintenance/13 controls](../tests/results/cyd-espressif-reuse-20261030/C3_PENDING.md) и [неизменённый vendor в SDK/QEMU обеих целей](../tests/results/cyd-espressif-reuse-20261030/NATIVE.md) проверены: полный PCM совпадает при 4096/257/1-byte feeds, прежний префикс точен. [Actual CYD audio task](../tests/results/cyd-vorbis-task-20261030/NATIVE.md) проходит EOF/Stop/reopen/maintenance; final-byte EOS сохраняет полный PCM. [Реальные Ogg backpressure и OOM recovery](../tests/results/cyd-ogg-runtime-controls-20261104/README.md) проверены. [Полный Vorbis/TLS/TFT/WebUI на всех трёх выходах](../tests/results/cyd-vorbis-openeth-20261117/README.md) уже пройден с точным PCM и нулём allocation/write failures; физическая приёмка остаётся. [Собственный расширенный decoder](CYD_VORBIS_EXTENDED_DEFERRED_20261028.md) отложен; прежние numerical/private scopes автоматически не возобновлять. [Public AAC-Plus и 48 actual-task сценариев](../tests/results/cyd-aac-playback-task-20261101/README.md) завершены; compact/private ABI/reset/owner-view scopes остаются отложенными. |
-| CYD-C3-15 | RTC-off QEMU выполнен; свежие production/C3 и физика открыты | [Production wrapper](../idf/esp32-cyd2usb-native/PRODUCTION_BUILD.md) и верифицированный экспорт реализованы; 42 host tests проходят, 1 symlink case пропущен. Изолированный sdkconfig сохраняет аппаратные настройки и обеспечивает минимум два SNTP servers. [Шесть CYD сборок после N5](../tests/results/cyd-network-settings-20261020/SDK.md) проверены: vendor/custom FLAC во всех трёх backend; [C3 N4 image](../tests/results/network-power-transfer-20261019/SDK.md) сохраняет отдельный baseline; конфигурации, image/ELF/compiler hashes, task affinity и запас OTA сохранены. Фактические DWARF размеры структур и static symbols зафиксированы без заявления об экономии heap. Единая физическая приёмка HTTP/HTTPS/кодеки/WebUI/OTA/длительное воспроизведение каждого backend ещё впереди. Текущие три RTC-off diagnostic gates source `95672e8f` [проходят](../tests/results/cyd-ws-close-20261126/README.md); свежие 12 CYD production exports и C3 compiler/artifact refresh ещё не выполнены. Старые production-образы сохраняют свои checkpoint. |
+| CYD-C3-15 | production 13/13; scoped Stop 6/6; local software gates complete; физическая приёмка отдельно | [Production wrapper](../idf/esp32-cyd2usb-native/PRODUCTION_BUILD.md) и верифицированный экспорт реализованы; 42 host tests проходят, 1 symlink case пропущен. Изолированный sdkconfig сохраняет аппаратные настройки и обеспечивает минимум два SNTP servers. [Шесть CYD сборок после N5](../tests/results/cyd-network-settings-20261020/SDK.md) проверены: vendor/custom FLAC во всех трёх backend; [C3 N4 image](../tests/results/network-power-transfer-20261019/SDK.md) сохраняет отдельный baseline; конфигурации, image/ELF/compiler hashes, task affinity и запас OTA сохранены. Фактические DWARF размеры структур и static symbols зафиксированы без заявления об экономии heap. Единая физическая приёмка HTTP/HTTPS/кодеки/WebUI/OTA/длительное воспроизведение каждого backend ещё впереди. Текущие три RTC-off diagnostic gates source `95672e8f` [проходят](../tests/results/cyd-ws-close-20261126/README.md); [итоговая локальная матрица](../tests/results/cyd-production-final-20261203/README.md): 13/13 PASS (12 CYD + 1 C3), 12 CYD + отдельный C3 baseline. Полный normal/C3 lint и шесть focused RTC whole-TU checks различаются; compiler frame limits не равны worst-case depth/high-water. [Scoped Stop](../tests/results/cyd-stop-poll-20261203/README.md): 6/6 expected outcomes (2 positive PASS, 4 intended assertion rejections); whole-service SDK HTTPD Stop/join не квалифицирован, `/api/native/stop` остаётся audio-only. Старые production-образы сохраняют свои checkpoint. |
 
 Полный [Vorbis/TLS с TFT и WebUI](../tests/results/cyd-vorbis-openeth-20261117/README.md)
 выявил нехватку памяти при одновременном хранении проверенной Ogg-страницы
@@ -475,6 +521,24 @@ DMA-памяти завершилось ошибкой.
 обязательный стереопункт.
 
 ## Что осталось по переносу
+
+Актуальная локальная очередь на 2026-12-03; build source `d40fc753`,
+implementation `95672e8f`. Итоговые статусы связаны с 13 реальными compiler/image/root triples
+и отдельно проверенной canonical-LF Stop suite.
+
+| Область | Подтверждённый локальный результат и граница |
+| --- | --- |
+| Production CYD и C3 | [Финальная матрица](../tests/results/cyd-production-final-20261203/README.md): 13/13 PASS (12 CYD + 1 C3), 12 CYD normal/RTC + отдельный RV32 C3 baseline. Actual app/ELF/config/OTA/dependency/compiler evidence связаны по каждой строке; семь full normal/C3 lint rows и шесть focused RTC TU rows не смешиваются. Geometry всех шести пар читается по их реальным ELF, без экстраполяции alignment. Это локальная валидация и hand-off artifacts, не публикация/прошивка. |
+| Local producer Stop | [Canonical-LF suite](../tests/results/cyd-stop-poll-20261203/README.md): 6/6 expected outcomes (2 positive PASS, 4 intended assertion rejections). Scoped blocked producer: ровно 50 waits по `pdMS_TO_TICKS(10)`; loop51/delay11 отклоняются intended assertion. Whole-service SDK HTTPD Stop/join и elapsed bound не заявляются; public `/api/native/stop` остаётся audio-only. |
+| Сохранённые runtime gates | Source956 три выхода TLS/HE-AAC/PCM/WebUI/Close и WS/WSS85 defined cases уже существовали; это отдельные finite OpenETH/QEMU workloads, без нового full-audio WSS cross-product и physical acceptance. Старые NONPASS и исходные R06 INCOMPLETE остаются. |
+| Плата, когда доступна | Wi-Fi/TLS/реальное аудио/WebUI/OTA/длительная нагрузка, реальные выходы, RAM margin и RTC timing/sleep-wake. Compiler frame limits не доказывают worst-case stack depth/high-water. |
+| Явно отложено | [Собственный расширенный Vorbis](CYD_VORBIS_EXTENDED_DEFERRED_20261028.md); AAC compact/private ABI/reset/owner-view и late-SBR/PS vendor limitations; [дополнительные FLAC target OOM/backpressure/semantic controls](CYD_FLAC_TARGET_ERRORS_DEFERRED_20261020.md). Эти scopes не возобновлять автоматически. |
+
+Прежняя [политика дат audio TLS fixture](../tests/results/cyd-pbuf-failure-probe-20261124/native/root-records/tls-date-policy-20261126.json)
+и отдельная свежая host-verified WSS test identity сохраняют свои границы.
+Аппаратно-специфичные дисплеи/выводы C3 не входят в перенос.
+
+## Исторический срез очереди на 26 ноября 2026 года
 
 Актуальная очередь на 26 ноября 2026 года, source `95672e8f`.
 Перенос выбранных публичных реализаций выполнен; [три диагностических
