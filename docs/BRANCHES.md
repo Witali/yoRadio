@@ -1,7 +1,7 @@
 # Branch catalog
 
-Snapshot: **2026-12-03 16:46:08 UTC**, read from the existing main worktree before this catalog commit.
-Scope: **112 local branches** (`refs/heads/`) and **28 remote-tracking refs** (`refs/remotes/`), **140 entries total**. Symbolic HEAD aliases are included in the remote count.
+Snapshot: **2026-12-03 16:50:31 UTC**, read from the existing main worktree before this catalog commit.
+Scope: **111 local branches** (`refs/heads/`) and **28 remote-tracking refs** (`refs/remotes/`), **139 entries total**. Symbolic HEAD aliases are included in the remote count.
 
 The last remote refresh was `git fetch origin` on 2026-12-03. Other remotes were not fetched; their tracking refs may be stale. This inventory does not authorize changes to remote refs. Tags, stash and other ref namespaces are outside the branch catalog.
 
@@ -9,9 +9,9 @@ Purpose clues below are actual tip subjects and are inference only unless explic
 
 ## Established context
 
-- `main` is the integration branch. Its pre-catalog tip is `3071606d04c0a3c87831af4139e804301f47891f`; this catalog commit advances it after the snapshot.
+- `main` is the integration branch. Its pre-catalog tip is `d4161921289981851e75a08e575fbc0bdd4d0d46`; this catalog commit advances it after the snapshot.
 - On 2026-12-03 all 84 known Small TV / Smart TV refs were integrated into main via the former `codex/small-tv-parity-20261103` / `244fa2781`. The user then authorized removal of the 45 local and 39 remote branches. Two retired worktrees were removed after all 6806 local files (740174972 bytes) were archived and verified on D:. See `Small_TV/SMART_TV.md` for scope and local recovery.
-- `codex/recover-runtime-observer-pre-amend` retains historical merge `4d2e95555`. Its amended replacement `8fecd9e12` is in main. Their trees differ only by removed conflict markers in `Small_TV/src/WORK_LOG.md`; no useful Small TV changes are missing from main.
+- On 2026-12-03, after explicit user authorization, the superseded `codex/recover-runtime-observer-pre-amend` / `4d2e95555` was also deleted. Its corrected equivalent `8fecd9e12` is in main; their trees differ only by removed conflict markers in `Small_TV/src/WORK_LOG.md`. The old commit is preserved in a verified local Git bundle alongside the Small TV recovery archive.
 - Earlier established CYD context: `codex/cyd-espressif-vorbis` is the CYD transfer direction documented in `docs/ESP32_CYD_C3_TRANSFER_PLAN.md`; `codex/esp32-cyd-c3-review` retains the earlier custom-arithmetic direction, with extended custom Vorbis deferred in `docs/CYD_VORBIS_EXTENDED_DEFERRED_20261028.md`. Current human activity was not audited.
 - Other branches retain their existing purposes as suggested by tip metadata. No branches or worktrees unrelated to Small TV were removed.
 
@@ -113,7 +113,6 @@ Names are relative to `refs/heads/`. Upstream is local configuration, not proof 
 | `codex/pdm-noise-reduction` | `bfde64d584401ffb6999ab02bf0db1659535b815` | Remove PDM low-pass filter | Activity unknown | Not configured |
 | `codex/persist-native-settings` | `801fea71937f59bbc3dcfab22c9b5cac3200fefd` | Persist native audio settings across restarts | Activity unknown | Not configured |
 | `codex/recover-cleanup-20261018-esp32c3-idf-upgrade-2c72475` | `2c72475ab46954d3fc977f440b9cae02955389bb` | Add experimental input-buffer reclamation for TLS | Activity unknown | Not configured |
-| `codex/recover-runtime-observer-pre-amend` | `4d2e9555549127fbe7a631205df33365ca5cab6c` | Integrate runtime observer with HTTP regression work | Retained historical pre-amend snapshot; corrected equivalent is in main | Not configured |
 | `codex/replace-low-rate-101` | `52858d9e17ef1792ae3c32fb655f9729662656b8` | Optimize 101.ru quality fallbacks | Activity unknown | Not configured |
 | `codex/reset-normalizer-on-station-change` | `9dd8363a452e1ededed916333cf90e3adb9ce0d1` | Document ESP32-C3 task scheduling | Activity unknown | `refs/remotes/origin/codex/reset-normalizer-on-station-change` |
 | `codex/restore-adaptive-vu` | `9260fda8424c9672d1866b4ad927516f7cd20b9d` | Restore adaptive VU meter scaling | Activity unknown | Not configured |
@@ -131,7 +130,7 @@ Names are relative to `refs/heads/`. Upstream is local configuration, not proof 
 | `codex/wifi-client-retries` | `c831def572d97edd264697cb293e7caf7605d92d` | Retry saved Wi-Fi networks before starting AP | Activity unknown | Not configured |
 | `feat/mp3-decoder-select` | `a0c55f4ca8ea934f4aaab37c79ed26a044c332a9` | Clear stale PDM DMA audio on underrun | Activity unknown | Not configured |
 | `fix/pdm-driver-conflict` | `a07b28f4696bdb1a20f774137e19f11f9285f1a1` | Silence PDM output until playback starts | Activity unknown | Not configured |
-| `main` | `3071606d04c0a3c87831af4139e804301f47891f` | Catalog completed Small TV integration | Integration branch; includes all known Small TV work; Worktree present; activity unknown | `refs/remotes/origin/main` |
+| `main` | `d4161921289981851e75a08e575fbc0bdd4d0d46` | Document Small TV branch and worktree cleanup | Integration branch; includes all known Small TV work; Worktree present; activity unknown | `refs/remotes/origin/main` |
 | `port/qemu-wasm-c3` | `15442d3b32e3fa65c6e53229507d6ca71e1b1c4e` | Preserve the WebUI host port for proxied radio controls | Activity unknown; Worktree present; activity unknown | Not configured |
 
 ## Remote-tracking refs
@@ -140,7 +139,7 @@ Names are relative to `refs/remotes/`. Upstream is local configuration, not proo
 
 | Branch / ref | Tip commit | Purpose clue from tip metadata | Known context / checkout | Upstream ref |
 | --- | --- | --- | --- | --- |
-| `origin/HEAD` | `3071606d04c0a3c87831af4139e804301f47891f` | Catalog completed Small TV integration | Symbolic alias to `refs/remotes/origin/main` | Not configured |
+| `origin/HEAD` | `d4161921289981851e75a08e575fbc0bdd4d0d46` | Document Small TV branch and worktree cleanup | Symbolic alias to `refs/remotes/origin/main` | Not configured |
 | `origin/codex/aac-storage18` | `6c21c8a96388cad611e72bff0d6e905c5ba12e1c` | Record physical RX packet pool sizing measurements | Activity unknown | Not configured |
 | `origin/codex/aac-symbolic-offsets` | `f23532356a4ebb93617388f8a976eb432fcf5d94` | Name verified AAC core and bitstream fields in decompilation | Activity unknown | Not configured |
 | `origin/codex/c3-codec-optimization-review-20261023` | `123490a13267d659342bfcee20dbc9afeff6320e` | docs(esp32c3): prioritize codec optimization experiments | Activity unknown | Not configured |
@@ -164,7 +163,7 @@ Names are relative to `refs/remotes/`. Upstream is local configuration, not proo
 | `origin/codex/esp8266audio-webradio` | `8b600bcf22c319afdf25f5b99fc5284cf8fed3fb` | docs: save physical RCPDM Simple unroll4 speed results and images | Activity unknown | Not configured |
 | `origin/codex/pdm-48k-upsampling` | `a3fe987256c2edae77104061700dd2b74ed1aac7` | Serialize WebSocket client broadcasts | Activity unknown | Not configured |
 | `origin/codex/reset-normalizer-on-station-change` | `9dd8363a452e1ededed916333cf90e3adb9ce0d1` | Document ESP32-C3 task scheduling | Activity unknown | Not configured |
-| `origin/main` | `3071606d04c0a3c87831af4139e804301f47891f` | Catalog completed Small TV integration | Activity unknown | Not configured |
+| `origin/main` | `d4161921289981851e75a08e575fbc0bdd4d0d46` | Document Small TV branch and worktree cleanup | Activity unknown | Not configured |
 | `upstream/HEAD` | `2fd3e388d528756f7db666b2261326a6ff234dc7` | Merge branch 'new' | Symbolic alias to `refs/remotes/upstream/main` | Not configured |
 | `upstream/main` | `2fd3e388d528756f7db666b2261326a6ff234dc7` | Merge branch 'new' | Activity unknown | Not configured |
 | `upstream/new` | `596b5c4077960b963badedc6c11586077dbb6878` | Merge branch 'test_ESP32-audioI2S' into new | Activity unknown | Not configured |
