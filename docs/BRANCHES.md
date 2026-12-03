@@ -1,7 +1,7 @@
 # Branch catalog
 
-Snapshot: **2026-12-03 16:33:20 UTC**, read from the existing main worktree before this catalog commit.
-Scope: **157 local branches** (`refs/heads/`) and **67 remote-tracking refs** (`refs/remotes/`), **224 entries total**. Symbolic HEAD aliases are included in the remote count.
+Snapshot: **2026-12-03 16:46:08 UTC**, read from the existing main worktree before this catalog commit.
+Scope: **112 local branches** (`refs/heads/`) and **28 remote-tracking refs** (`refs/remotes/`), **140 entries total**. Symbolic HEAD aliases are included in the remote count.
 
 The last remote refresh was `git fetch origin` on 2026-12-03. Other remotes were not fetched; their tracking refs may be stale. This inventory does not authorize changes to remote refs. Tags, stash and other ref namespaces are outside the branch catalog.
 
@@ -9,11 +9,11 @@ Purpose clues below are actual tip subjects and are inference only unless explic
 
 ## Established context
 
-- `main` is the integration branch. Its pre-catalog tip is `3e880b314851e6e08fe8fbfdcb38882300a8eec8`; this catalog commit advances it after the snapshot.
-- On 2026-12-03 the user authorized merging all Small TV changes into main and pushing main. All 84 known Small TV / Smart TV refs are contained in main via `codex/small-tv-parity-20261103` / `244fa2781`. See `Small_TV/SMART_TV.md` for scope and the duplicate local-file review.
+- `main` is the integration branch. Its pre-catalog tip is `3071606d04c0a3c87831af4139e804301f47891f`; this catalog commit advances it after the snapshot.
+- On 2026-12-03 all 84 known Small TV / Smart TV refs were integrated into main via the former `codex/small-tv-parity-20261103` / `244fa2781`. The user then authorized removal of the 45 local and 39 remote branches. Two retired worktrees were removed after all 6806 local files (740174972 bytes) were archived and verified on D:. See `Small_TV/SMART_TV.md` for scope and local recovery.
 - `codex/recover-runtime-observer-pre-amend` retains historical merge `4d2e95555`. Its amended replacement `8fecd9e12` is in main. Their trees differ only by removed conflict markers in `Small_TV/src/WORK_LOG.md`; no useful Small TV changes are missing from main.
 - Earlier established CYD context: `codex/cyd-espressif-vorbis` is the CYD transfer direction documented in `docs/ESP32_CYD_C3_TRANSFER_PLAN.md`; `codex/esp32-cyd-c3-review` retains the earlier custom-arithmetic direction, with extended custom Vorbis deferred in `docs/CYD_VORBIS_EXTENDED_DEFERRED_20261028.md`. Current human activity was not audited.
-- Other branches retain their existing purposes as suggested by tip metadata; no unrelated implementation was merged or branch deleted by this task.
+- Other branches retain their existing purposes as suggested by tip metadata. No branches or worktrees unrelated to Small TV were removed.
 
 ## Local branches
 
@@ -118,50 +118,6 @@ Names are relative to `refs/heads/`. Upstream is local configuration, not proof 
 | `codex/reset-normalizer-on-station-change` | `9dd8363a452e1ededed916333cf90e3adb9ce0d1` | Document ESP32-C3 task scheduling | Activity unknown | `refs/remotes/origin/codex/reset-normalizer-on-station-change` |
 | `codex/restore-adaptive-vu` | `9260fda8424c9672d1866b4ad927516f7cd20b9d` | Restore adaptive VU meter scaling | Activity unknown | Not configured |
 | `codex/show-aac-stream-rate` | `2bf31fc4b8dbaa87dab75a2387166f27805be162` | Add isolated setup for radio collector tools | Activity unknown | Not configured |
-| `codex/small-tv-ap-http-ready` | `9c8a6747b2e448bdde3c0ff068d2f6b8df835369` | Characterize factory AP-only netif with retained STA credentials | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-ap-http-ready` |
-| `codex/small-tv-ap-services` | `dc180f04df67afebe95051485f5b4ae7f62b6ba6` | Archive completed historical full regression without widening its scope | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-ap-services` |
-| `codex/small-tv-browser-controls-verify` | `409f433344017a907dac67495e87f9206a35ceac` | test(small-tv): preserve F1 browser photo and Wi-Fi results | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-browser-controls-verify` |
-| `codex/small-tv-browser-photo` | `21943e31206297b05dfaa19b7e38a583a80f8f92` | Verify real browser crop privacy and cold photo persistence | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-browser-photo` |
-| `codex/small-tv-browser-wifi` | `2c28b998c996abcd4da12e1dd2e252970a19c301` | Verify browser Wi-Fi setup and cold station persistence | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-browser-wifi` |
-| `codex/small-tv-bss-timer-range` | `1721ac918b39561851e58d587239deb8d3120af2` | Independently replay Wi-Fi timer correction evidence | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-bss-timer-range` |
-| `codex/small-tv-debug-logging` | `670eb147e43d98f26843c4295f64f106b3454143` | Validate quiet Small TV boot from linked guest state | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-debug-logging` |
-| `codex/small-tv-factory-audit` | `7ebe96846de910b57e866443d9463b818aec8431` | Reproduce inherited NVS record recovery defects | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `codex/small-tv-flash-full` | `4d7888165528650394b713fcd2787bee954a87ae` | Bind full report hashes to canonical Git bytes | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-flash-full` |
-| `codex/small-tv-h10-ap-services` | `9696e43386b6d8b9bd5f60fa4774ad76c125c049` | Record interrupted H10 and preserve frozen evidence | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-h10-ap-services` |
-| `codex/small-tv-h10-netif-roles` | `f0375b142d797b3ca102d48944faa7a0521d25df` | Freeze and launch full regression of Small TV role allocations | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `codex/small-tv-h10-uri` | `0fe92f1839451aec12f5d776cb0fa328a8ac5b5e` | Preserve SDK path dispatch for Small TV HTTP targets | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `codex/small-tv-h10-wifi` | `7f7dc110f51ff2021e7ec33b3e57186c029c6b46` | Merge verified Small TV Wi-Fi fallback correction | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `codex/small-tv-http-body-deadline` | `6c5360d42893353fb8077c4e6526902ffb6e1801` | Require concurrent-client regression evidence in full reports | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-http-body-deadline` |
-| `codex/small-tv-improvement-plan` | `c23365db395327a2e0e50422a71b6500f242e6db` | docs(small-tv): link TCP attribution and live controls | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-improvement-plan` |
-| `codex/small-tv-jpeg-headers` | `018a4b72df1b236c7467529597839b1d2dce920b` | Verify frozen workloads after separate display and network gates | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-jpeg-headers` |
-| `codex/small-tv-jpeg-inputs` | `28bfa63881bb7fcd48248a5f619e1d6b4d0ba175` | Test Small TV photo HTTP persistence and interrupted uploads | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-jpeg-inputs` |
-| `codex/small-tv-jpeg-library` | `b3fc801a033ca996253cf85b4332a045935bd19e` | test(small-tv): preserve exact integrity report bytes | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-jpeg-library` |
-| `codex/small-tv-jpeg-selectors` | `c8e56f932df2bd6f84f2f51df0db91e882907199` | test(small-tv): record resumed detached B50D runs | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-jpeg-selectors` |
-| `codex/small-tv-jpeg-uploads` | `cf13157569f20cbceb36533e22167ea0ad521b39` | Record host-forward repair and remaining acceptance work | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-jpeg-uploads` |
-| `codex/small-tv-manual-ssid` | `c72b4b454df832b92937772187e10e9c45d877f5` | Distinguish manual Wi-Fi entry from a real SSID | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-manual-ssid` |
-| `codex/small-tv-memory-retention` | `cdd3646f9f82ecc7a80879fac9d7a787b4c4d600` | test(small-tv): audit Wi-Fi timer dispatch and invalid IDs | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `codex/small-tv-netif-observer` | `53a3db108ce113572ebefec566f8dfb3174f6952` | Measure AP resource savings through real setup scans and HTTP | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-netif-observer` |
-| `codex/small-tv-netif-roles` | `fe592a8bdf9cae494218956551bbc008d921fd97` | Preserve replaced runtime prefix and bind the new frozen soak | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-netif-roles` |
-| `codex/small-tv-nvs-fixes` | `a3ebb45d0b05aefe36764ec6bb9cf044ec4e97bd` | Verify full NVS storage recovery and allocation failures | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `codex/small-tv-offline-clock` | `b10ccf4c4edaa4754e5966ebe48fd1933cf08612` | Skip ready Small TV startup waits | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-offline-clock` |
-| `codex/small-tv-parity-20261103` | `244fa278186bd39fb16176b450c908e2dc80ee25` | Verify Small TV Wi-Fi station object lifetime | Small TV checkpoint; contained in main as of snapshot; Worktree present; activity unknown | `refs/remotes/origin/codex/small-tv-parity-20261103` |
-| `codex/small-tv-photo-frames` | `aded56bfb4e70eaea524f439959ad64f855380e3` | Restart interrupted Small TV photo fades after theme initialization | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-photo-frames` |
-| `codex/small-tv-photo-settings` | `459b93bd721418c6cad95bd293be751b4f884f0c` | Preserve photo instruction evidence bytes on Windows checkout | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-photo-settings` |
-| `codex/small-tv-photo-upload-waits` | `de3e9dddd2caf94c5296975e2c2c9b63bd9f3f86` | Remove redundant Small TV photo upload waits | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `codex/small-tv-port-assistant` | `6b10c2006165b1292523d65f1b3cabf790db59f0` | Finish RISC-V control-flow review reports and CLI | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-port-assistant` |
-| `codex/small-tv-reset-display` | `6d8816d901c37a673aba595df95576dcdfc4f3ed` | test(small-tv): record completed 0592 reset subsystem suite | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-reset-display` |
-| `codex/small-tv-rssi-label` | `2e85ab8d87c5d1da4812e90f36d2ae8d68eda441` | Detect silent resets during Small TV memory soak | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-rssi-label` |
-| `codex/small-tv-runtime-analysis` | `91aa21637cf27480f5cb4b1f629eabae14aff2d4` | Merge verified Small TV Wi-Fi and runtime follow-ups | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-runtime-analysis` |
-| `codex/small-tv-runtime-launch` | `31cced9464d9e51730d40bfe2327b92608661db9` | Record detached Small TV soak start with verified process identities | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-runtime-launch` |
-| `codex/small-tv-runtime-observer` | `a3707eb5069897d3d03b579ea41fed23d7266f38` | Support bounded long-run memory observation and Wi-Fi outages | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-runtime-observer` |
-| `codex/small-tv-runtime-supervision` | `bc9aff584ab0975ae4aada0b0de5c924424a546e` | Preserve failed reset capture and live H10 checkpoint | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-runtime-supervision` |
-| `codex/small-tv-runtime-supervisor` | `8ab53a2702599ff9a368618ebf733dfd3b940445` | Supervise Small TV soak worker and UART guard processes | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-runtime-supervisor` |
-| `codex/small-tv-runtime-weather` | `ae148583049faee344e778c0fa49cd1252545b7d` | Verify parsed weather refreshes during Small TV runtime soak | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-runtime-weather` |
-| `codex/small-tv-setup-redirect` | `10557472dcd659b324f961382e6b62b81be9671b` | Restore factory blank-page target after Wi-Fi setup | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-setup-redirect` |
-| `codex/small-tv-storage-fixes` | `a2732f83e748f43ec1070417a1dec4889effee91` | Trace Wi-Fi producers and expose conditional BSS timer overflow | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-storage-fixes` |
-| `codex/small-tv-timer-bounds` | `d0c82d1272d98cc35886f76828c39add89f6870b` | test(small-tv): record normal preflight and diagnostic run ownership | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `codex/small-tv-uri-dispatch` | `0fe92f1839451aec12f5d776cb0fa328a8ac5b5e` | Preserve SDK path dispatch for Small TV HTTP targets | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `codex/small-tv-wifi-fallback` | `27f1b23e76a7d54047aa3bb5cc3e4ea779974377` | Preserve station mode until Wi-Fi retries fail | Small TV checkpoint; contained in main as of snapshot | `refs/remotes/origin/codex/small-tv-wifi-fallback` |
 | `codex/sort-playlist-by-site` | `27b130b5ad1d700ac4c7a0f286f5a33ec252f582` | Sort playlists by source and station | Activity unknown | Not configured |
 | `codex/stereo-vu` | `9702c9617c4f67c88fc5d0647e7da3f5e86f7bf1` | Show independent stereo VU levels | Activity unknown | Not configured |
 | `codex/tls-memory-optimization` | `30f0976f9443de074eb303bc388d7f0cd64e0973` | Record TLS memory optimization results | Activity unknown | Not configured |
@@ -175,9 +131,8 @@ Names are relative to `refs/heads/`. Upstream is local configuration, not proof 
 | `codex/wifi-client-retries` | `c831def572d97edd264697cb293e7caf7605d92d` | Retry saved Wi-Fi networks before starting AP | Activity unknown | Not configured |
 | `feat/mp3-decoder-select` | `a0c55f4ca8ea934f4aaab37c79ed26a044c332a9` | Clear stale PDM DMA audio on underrun | Activity unknown | Not configured |
 | `fix/pdm-driver-conflict` | `a07b28f4696bdb1a20f774137e19f11f9285f1a1` | Silence PDM output until playback starts | Activity unknown | Not configured |
-| `main` | `3e880b314851e6e08fe8fbfdcb38882300a8eec8` | Merge all Small TV development into main | Integration branch; includes all known Small TV work; Worktree present; activity unknown | `refs/remotes/origin/main` |
+| `main` | `3071606d04c0a3c87831af4139e804301f47891f` | Catalog completed Small TV integration | Integration branch; includes all known Small TV work; Worktree present; activity unknown | `refs/remotes/origin/main` |
 | `port/qemu-wasm-c3` | `15442d3b32e3fa65c6e53229507d6ca71e1b1c4e` | Preserve the WebUI host port for proxied radio controls | Activity unknown; Worktree present; activity unknown | Not configured |
-| `smart-tv` | `9124ecbe60e1c3e775bb29fcf578278e9c6ffb4c` | Document smart-tv integration and archived worktree cleanup | Small TV checkpoint; contained in main as of snapshot; Worktree present; activity unknown | `refs/remotes/origin/smart-tv` |
 
 ## Remote-tracking refs
 
@@ -185,7 +140,7 @@ Names are relative to `refs/remotes/`. Upstream is local configuration, not proo
 
 | Branch / ref | Tip commit | Purpose clue from tip metadata | Known context / checkout | Upstream ref |
 | --- | --- | --- | --- | --- |
-| `origin/HEAD` | `b2495e9d94784736c27f8b5008d9f184d947f7aa` | Record completed color magic-eye integration | Symbolic alias to `refs/remotes/origin/main` | Not configured |
+| `origin/HEAD` | `3071606d04c0a3c87831af4139e804301f47891f` | Catalog completed Small TV integration | Symbolic alias to `refs/remotes/origin/main` | Not configured |
 | `origin/codex/aac-storage18` | `6c21c8a96388cad611e72bff0d6e905c5ba12e1c` | Record physical RX packet pool sizing measurements | Activity unknown | Not configured |
 | `origin/codex/aac-symbolic-offsets` | `f23532356a4ebb93617388f8a976eb432fcf5d94` | Name verified AAC core and bitstream fields in decompilation | Activity unknown | Not configured |
 | `origin/codex/c3-codec-optimization-review-20261023` | `123490a13267d659342bfcee20dbc9afeff6320e` | docs(esp32c3): prioritize codec optimization experiments | Activity unknown | Not configured |
@@ -209,46 +164,7 @@ Names are relative to `refs/remotes/`. Upstream is local configuration, not proo
 | `origin/codex/esp8266audio-webradio` | `8b600bcf22c319afdf25f5b99fc5284cf8fed3fb` | docs: save physical RCPDM Simple unroll4 speed results and images | Activity unknown | Not configured |
 | `origin/codex/pdm-48k-upsampling` | `a3fe987256c2edae77104061700dd2b74ed1aac7` | Serialize WebSocket client broadcasts | Activity unknown | Not configured |
 | `origin/codex/reset-normalizer-on-station-change` | `9dd8363a452e1ededed916333cf90e3adb9ce0d1` | Document ESP32-C3 task scheduling | Activity unknown | Not configured |
-| `origin/codex/small-tv-ap-http-ready` | `9c8a6747b2e448bdde3c0ff068d2f6b8df835369` | Characterize factory AP-only netif with retained STA credentials | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-ap-services` | `dc180f04df67afebe95051485f5b4ae7f62b6ba6` | Archive completed historical full regression without widening its scope | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-browser-controls-verify` | `409f433344017a907dac67495e87f9206a35ceac` | test(small-tv): preserve F1 browser photo and Wi-Fi results | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-browser-photo` | `21943e31206297b05dfaa19b7e38a583a80f8f92` | Verify real browser crop privacy and cold photo persistence | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-browser-wifi` | `2c28b998c996abcd4da12e1dd2e252970a19c301` | Verify browser Wi-Fi setup and cold station persistence | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-bss-timer-range` | `0d0320861b9d63d8d2ff28f2e3d23263b8e353f8` | Fix full-range Wi-Fi keep-alive timer intervals | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-debug-logging` | `670eb147e43d98f26843c4295f64f106b3454143` | Validate quiet Small TV boot from linked guest state | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-flash-full` | `4d7888165528650394b713fcd2787bee954a87ae` | Bind full report hashes to canonical Git bytes | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-h10-ap-services` | `9696e43386b6d8b9bd5f60fa4774ad76c125c049` | Record interrupted H10 and preserve frozen evidence | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-h10-uri` | `0fe92f1839451aec12f5d776cb0fa328a8ac5b5e` | Preserve SDK path dispatch for Small TV HTTP targets | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-h10-wifi` | `7f7dc110f51ff2021e7ec33b3e57186c029c6b46` | Merge verified Small TV Wi-Fi fallback correction | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-http-body-deadline` | `6c5360d42893353fb8077c4e6526902ffb6e1801` | Require concurrent-client regression evidence in full reports | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-improvement-plan` | `78d2de90641991e00323f2bb23a9a0835d045d43` | analysis(small-tv): resolve missing Wi-Fi SDK functions | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-jpeg-headers` | `018a4b72df1b236c7467529597839b1d2dce920b` | Verify frozen workloads after separate display and network gates | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-jpeg-inputs` | `28bfa63881bb7fcd48248a5f619e1d6b4d0ba175` | Test Small TV photo HTTP persistence and interrupted uploads | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-jpeg-library` | `b3fc801a033ca996253cf85b4332a045935bd19e` | test(small-tv): preserve exact integrity report bytes | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-jpeg-selectors` | `c8e56f932df2bd6f84f2f51df0db91e882907199` | test(small-tv): record resumed detached B50D runs | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-jpeg-uploads` | `cf13157569f20cbceb36533e22167ea0ad521b39` | Record host-forward repair and remaining acceptance work | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-manual-ssid` | `c72b4b454df832b92937772187e10e9c45d877f5` | Distinguish manual Wi-Fi entry from a real SSID | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-netif-observer` | `53a3db108ce113572ebefec566f8dfb3174f6952` | Measure AP resource savings through real setup scans and HTTP | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-netif-roles` | `fe592a8bdf9cae494218956551bbc008d921fd97` | Preserve replaced runtime prefix and bind the new frozen soak | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-offline-clock` | `b10ccf4c4edaa4754e5966ebe48fd1933cf08612` | Skip ready Small TV startup waits | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-parity-20261103` | `244fa278186bd39fb16176b450c908e2dc80ee25` | Verify Small TV Wi-Fi station object lifetime | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-photo-frames` | `aded56bfb4e70eaea524f439959ad64f855380e3` | Restart interrupted Small TV photo fades after theme initialization | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-photo-settings` | `459b93bd721418c6cad95bd293be751b4f884f0c` | Preserve photo instruction evidence bytes on Windows checkout | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-port-assistant` | `6b10c2006165b1292523d65f1b3cabf790db59f0` | Finish RISC-V control-flow review reports and CLI | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-reset-display` | `6d8816d901c37a673aba595df95576dcdfc4f3ed` | test(small-tv): record completed 0592 reset subsystem suite | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-rssi-label` | `2e85ab8d87c5d1da4812e90f36d2ae8d68eda441` | Detect silent resets during Small TV memory soak | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-runtime-analysis` | `e0d276ac8ad811ffedba6c09f570d68b9653b2a4` | Audit complete Small TV runtime journals and heap trends | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-runtime-launch` | `31cced9464d9e51730d40bfe2327b92608661db9` | Record detached Small TV soak start with verified process identities | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-runtime-observer` | `a3707eb5069897d3d03b579ea41fed23d7266f38` | Support bounded long-run memory observation and Wi-Fi outages | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-runtime-supervision` | `bc9aff584ab0975ae4aada0b0de5c924424a546e` | Preserve failed reset capture and live H10 checkpoint | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-runtime-supervisor` | `8ab53a2702599ff9a368618ebf733dfd3b940445` | Supervise Small TV soak worker and UART guard processes | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-runtime-weather` | `ae148583049faee344e778c0fa49cd1252545b7d` | Verify parsed weather refreshes during Small TV runtime soak | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-setup-redirect` | `10557472dcd659b324f961382e6b62b81be9671b` | Restore factory blank-page target after Wi-Fi setup | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-storage-fixes` | `c8e672cf06a81da1b87d2c497974d591ac9648a6` | Verify complete factory and current Wi-Fi TIM handlers | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-uri-dispatch` | `0fe92f1839451aec12f5d776cb0fa328a8ac5b5e` | Preserve SDK path dispatch for Small TV HTTP targets | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/codex/small-tv-wifi-fallback` | `27f1b23e76a7d54047aa3bb5cc3e4ea779974377` | Preserve station mode until Wi-Fi retries fail | Small TV checkpoint; contained in main as of snapshot | Not configured |
-| `origin/main` | `b2495e9d94784736c27f8b5008d9f184d947f7aa` | Record completed color magic-eye integration | Activity unknown | Not configured |
-| `origin/smart-tv` | `9124ecbe60e1c3e775bb29fcf578278e9c6ffb4c` | Document smart-tv integration and archived worktree cleanup | Small TV checkpoint; contained in main as of snapshot | Not configured |
+| `origin/main` | `3071606d04c0a3c87831af4139e804301f47891f` | Catalog completed Small TV integration | Activity unknown | Not configured |
 | `upstream/HEAD` | `2fd3e388d528756f7db666b2261326a6ff234dc7` | Merge branch 'new' | Symbolic alias to `refs/remotes/upstream/main` | Not configured |
 | `upstream/main` | `2fd3e388d528756f7db666b2261326a6ff234dc7` | Merge branch 'new' | Activity unknown | Not configured |
 | `upstream/new` | `596b5c4077960b963badedc6c11586077dbb6878` | Merge branch 'test_ESP32-audioI2S' into new | Activity unknown | Not configured |
