@@ -63,6 +63,8 @@ def main():
         if name=='cyd':
             report['variants'][name]['complete_tu_matches_frozen_bytes']=(directory/'reboot-production.inc').read_bytes()==original_cyd
             assert report['variants'][name]['complete_tu_matches_frozen_bytes']
+            assert b'PASS cancellation-abort: 2 deterministic unlock interleavings;' in log,log
+            report['variants'][name]['cancellation_abort_unlock_interleavings']=2
         else:
             report['variants'][name]['complete_reboot_region_matches_frozen_bytes']=(directory/'reboot-production.inc').read_bytes()==text
             assert report['variants'][name]['complete_reboot_region_matches_frozen_bytes']
@@ -99,6 +101,23 @@ def main():
             assert b'AddressSanitizer' not in log and b'runtime error:' not in log,log
             report['negative_controls'][key]={'detected':True,'target':target,'exit_status':status,'expected_marker':marker}
             print('CONTROL '+key+': '+marker,flush=True)
+    source=variant_sources['cyd'].decode().replace('\r\n','\n')
+    start=source.index('esp_err_t web_reboot_cancel')
+    cancellation=source[start:source.index('\n}\n',start)+3]
+    controls=[
+        ('cancel-notify-after-abort','TaskHandle_t task = s_pending ? s_task : NULL;',
+         'TaskHandle_t task = s_task;','notify_requires_live_reboot_task'),
+        ('cancel-drop-pending-wake','if (task) xTaskNotifyGive(task);',
+         '(void)task;','cancel_pending_reboot_wakes_after_abort_refusal')]
+    for name,old,new,marker in controls:
+        assert cancellation.count(old)==1,(name,old)
+        mutant=source.replace(cancellation,cancellation.replace(old,new))
+        directory=out/name;binary=build(directory,out/'sources'/cyd.relative_to(ROOT),mutant)
+        status,log=execute(binary,['cancel-abort']);(directory/'test.log').write_bytes(log)
+        assert status==80 and ('SEMANTIC_FAILURE:'+marker+':').encode() in log,(name,status,log)
+        assert b'AddressSanitizer' not in log and b'runtime error:' not in log,log
+        report['negative_controls'][name]={'detected':True,'target':'cyd','exit_status':status,'expected_marker':marker}
+        print('CONTROL '+name+': '+marker,flush=True)
     report['passed']=True;report['scope']='Complete unchanged CYD reboot translation unit and unchanged C3 reboot/lease source slice; real pthread admission/request and AP/OTA reservation races, SDK-entry barriers, mutex critical sections. Deterministic RTOS notification/clock/restart seams. No hardware scheduler, RF eligibility, target ABI or reboot durability claim.'
     report['generated_sha256']={p.relative_to(out).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in out.rglob('*') if p.is_file() and p.name not in ['test','report.json'] and 'sources' not in p.relative_to(out).parts}
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')

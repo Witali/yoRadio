@@ -12,14 +12,16 @@ typedef void *TaskHandle_t;
 typedef pthread_mutex_t portMUX_TYPE;
 #define portMUX_INITIALIZER_UNLOCKED PTHREAD_MUTEX_INITIALIZER
 static _Thread_local unsigned critical_depth;
+static _Thread_local void (*critical_exit_observer)(void);
 #define portENTER_CRITICAL(p) do {assert(!pthread_mutex_lock(p));++critical_depth;} while(0)
-#define portEXIT_CRITICAL(p) do {assert(critical_depth);--critical_depth;assert(!pthread_mutex_unlock(p));} while(0)
+#define portEXIT_CRITICAL(p) do {assert(critical_depth);--critical_depth;assert(!pthread_mutex_unlock(p));if(critical_exit_observer)critical_exit_observer();} while(0)
 #define pdPASS 1
 #define pdTRUE 1
 #define pdMS_TO_TICKS(v) (v)
 #define portMAX_DELAY UINT32_MAX
 static uint32_t ticks;
-static unsigned allocations,notifications,cases,restarts;
+static unsigned allocations,notifications,cases,restarts,deletions;
+static bool reboot_task_live;
 static _Thread_local jmp_buf task_exit;
 static _Thread_local void (*restart_observer)(void);
 static void require(bool condition,const char *name) {
@@ -36,10 +38,10 @@ static unsigned ulTaskNotifyTake(int clear,TickType_t wait) {
     ticks+=wait;return 0;
 }
 static int xTaskCreate(void (*fn)(void *),const char *name,unsigned size,void *arg,unsigned priority,TaskHandle_t *task) {
-    (void)fn;assert(!strcmp(name,"web_reboot")&&size==2048&&!arg&&priority==2);++allocations;*task=(void *)1;return pdPASS;
+    (void)fn;assert(!strcmp(name,"web_reboot")&&size==2048&&!arg&&priority==2);++allocations;*task=(void *)1;reboot_task_live=true;return pdPASS;
 }
-static void xTaskNotifyGive(TaskHandle_t task) {assert(task==(void *)1);++notifications;}
-static void vTaskDelete(TaskHandle_t task) {assert(task==(void *)1);}
+static void xTaskNotifyGive(TaskHandle_t task) {require(task==(void *)1&&reboot_task_live,"notify_requires_live_reboot_task");++notifications;}
+static void vTaskDelete(TaskHandle_t task) {assert(task==(void *)1&&reboot_task_live);reboot_task_live=false;++deletions;}
 #ifdef TARGET_C3
 #include "websocket_service.h"
 #include "reboot-production.inc"
@@ -221,9 +223,45 @@ static void immediate_cases(void) {
     }
     puts("PASS reserved-immediate: 208 scenarios; 200 real AP/OTA admission races, 2 SDK-entry interleavings, outside-critical restart, stale/cancelled/zero/NULL/unavailable rejection, returning and nonreturning SDK seams");
 }
+#ifndef TARGET_C3
+static esp_err_t abort_at_cancel_unlock;
+static void abort_cancel_interleaving(void) {
+    // Execute a competing stop exactly after cancellation releases its portMUX,
+    // before any subsequent task notification. Disable the hook before abort.
+    critical_exit_observer=NULL;
+    require(!critical_depth&&!reserved,"cancel_interleaving_after_unlock");
+    abort_at_cancel_unlock=web_reboot_abort();
+}
+static void cancellation_abort_cases(void) {
+    reset();lease_t lease={0};assert(reserve(&lease)==ESP_OK);
+    unsigned notified=notifications,deleted=deletions,allocated=allocations;
+    critical_exit_observer=abort_cancel_interleaving;
+    require(cancel(&lease)==ESP_OK,"cancel_idle_lease_succeeds");
+    require(abort_at_cancel_unlock==ESP_OK&&!lease.epoch&&!reserved&&!pending&&
+            !web_reboot_ready()&&!s_task&&!reboot_task_live&&
+            notifications==notified&&deletions==deleted+1&&allocations==allocated,
+            "idle_cancel_allows_abort_without_notification");
+    ready();require(web_reboot_ready()&&reboot_task_live&&allocations==allocated+1,
+                    "service_restarts_after_cancel_abort_interleaving");
+
+    reset();assert(reserve(&lease)==ESP_OK);request(0);expect_task(1);
+    notified=notifications;deleted=deletions;allocated=allocations;
+    critical_exit_observer=abort_cancel_interleaving;
+    require(cancel(&lease)==ESP_OK,"cancel_pending_lease_succeeds");
+    require(abort_at_cancel_unlock==ESP_ERR_INVALID_STATE&&pending&&!reserved&&
+            !lease.epoch&&web_reboot_ready()&&reboot_task_live&&
+            notifications==notified+1&&deletions==deleted&&allocations==allocated,
+            "cancel_pending_reboot_wakes_after_abort_refusal");
+    expect_task(2);
+    puts("PASS cancellation-abort: 2 deterministic unlock interleavings; idle cancellation has no notification after deletion, pending cancellation wakes the pinned task, restart succeeds after idle abort");
+}
+#endif
 int main(int argc,char **argv) {
     if(argc==2&&!strcmp(argv[1],"immediate")){immediate_cases();return 0;}
     if(argc==2&&!strcmp(argv[1],"interleaving")){interleaved_immediate_cases();return 0;}
+#ifndef TARGET_C3
+    if(argc==2&&!strcmp(argv[1],"cancel-abort")){cancellation_abort_cases();return 0;}
+#endif
     lease_t lease={0},second={0};
     reset();unavailable();assert(reserve(&lease)==ESP_ERR_INVALID_STATE&&!lease.epoch);
     assert(reserve(NULL)==ESP_ERR_INVALID_ARG&&cancel(NULL)==ESP_ERR_INVALID_ARG&&commit(NULL,0)==ESP_ERR_INVALID_ARG);
@@ -264,5 +302,8 @@ int main(int argc,char **argv) {
     }
     printf("PASS reboot leases: %u scenarios; 200 real thread admission/request races, stale/duplicate tokens, pending rejection, deferred execution, commit allocation-free, tick wrap\n",cases);
     immediate_cases();
+#ifndef TARGET_C3
+    cancellation_abort_cases();
+#endif
     return 0;
 }

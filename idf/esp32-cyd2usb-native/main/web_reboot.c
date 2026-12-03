@@ -83,8 +83,11 @@ esp_err_t web_reboot_cancel(web_reboot_lease_t *lease) {
         return ESP_ERR_INVALID_STATE;
     }
     s_reserved_epoch = lease->epoch = 0;
+    // Only a deferred durable request needs waking. Pending also pins the task
+    // against abort while the notification runs outside the deadline lock.
+    TaskHandle_t task = s_pending ? s_task : NULL;
     portEXIT_CRITICAL(&s_deadline_lock);
-    xTaskNotifyGive(s_task);
+    if (task) xTaskNotifyGive(task);
     return ESP_OK;
 }
 
