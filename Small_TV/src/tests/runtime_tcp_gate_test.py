@@ -74,7 +74,8 @@ class GateTests(unittest.TestCase):
         # Independently reviewed linked addresses, not a check against the
         # decoder's own DWARF result or a compiler-suffix guess.
         expected = {QUALIFIED_ELF: 0x3FCB6850,
-                    '3bf88f53f31803386b055aa89e55aada48a30306a6f98201c27a3154d10fa002': 0x3FCB6848}
+                    '3bf88f53f31803386b055aa89e55aada48a30306a6f98201c27a3154d10fa002': 0x3FCB6848,
+                    'b8b831672455a13c7a74b56e2da5e1de05b064e8a17cd98ca84142d121749308': 0x3FCB6820}
         self.assertEqual(LAYOUT['symbols']['lwip_task']['address'], expected[LAYOUT['elf_sha256']])
 
     def test_quiet_requires_actual_receive_list_and_replays(self):

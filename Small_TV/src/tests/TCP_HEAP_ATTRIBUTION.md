@@ -17,6 +17,16 @@
 снова извлекаются из её DWARF, а не копируются по старым адресам. Это допуск
 наблюдателя, не доказательство причины прежнего дрейфа и не новая приёмка H10.
 
+Кандидат memory-fix с отложенным weather-буфером и `CONFIG_VFS_SUPPORT_SELECT=n`
+квалифицирован отдельно: ELF
+`b8b831672455a13c7a74b56e2da5e1de05b064e8a17cd98ca84142d121749308`.
+Семь связанных функций (`sys_thread_tcpip`, `tcpip_thread`, `mem_malloc`,
+`mem_free`, `memp_malloc`, `do_memp_malloc_pool`, `pbuf_alloc`) сравнены после
+нормализации релокаций; инструкции, регистры, скалярные значения и цели ветвей
+сохранены. Task pointer независимо сверён по assembly: `0x3fcb6820`.
+Новый post-link guard отдельно требует прямой tail jump `select` → `lwip_select`;
+модель единственного владельца TCP списков и checks mailbox не изменены.
+
 Цель — проверить, связаны ли прежние retained-loss warnings 12–220 байт с
 живыми TCP PCB/буферами, TIME_WAIT, ёмкостью allocator blocks или другой частью
 прошивки. Это продолжение [TLSF inventory](HEAP_TOPOLOGY.md), а не уже найденная

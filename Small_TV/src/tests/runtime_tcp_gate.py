@@ -12,7 +12,8 @@ QUALIFIED_ELF = '76b5ce3700d299b607774467a57bc95e07d3cd39f6385bc3a1befd0504c2dad
 # non-core-locking configuration and zero-prefix mem/memp/pbuf allocation paths.
 # See TCP_HEAP_ATTRIBUTION.md; unknown builds still fail before guest reads.
 QUALIFIED_ELFS = frozenset((QUALIFIED_ELF,
-    '3bf88f53f31803386b055aa89e55aada48a30306a6f98201c27a3154d10fa002'))
+    '3bf88f53f31803386b055aa89e55aada48a30306a6f98201c27a3154d10fa002',
+    'b8b831672455a13c7a74b56e2da5e1de05b064e8a17cd98ca84142d121749308'))
 FIELDS = {'sys_mbox_s': ('os_mbox',),
           'QueueDefinition': ('xTasksWaitingToReceive', 'uxMessagesWaiting'),
           'tskTaskControlBlock': ('xEventListItem',),

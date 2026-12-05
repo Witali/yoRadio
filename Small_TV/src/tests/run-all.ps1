@@ -51,6 +51,11 @@ Invoke-TestGroup "qemu_http_deadlines" {
     & $PythonPath (Join-Path $PSScriptRoot "qemu_http_test.py") --output $httpDeadlineReport
     if($LASTEXITCODE){throw "Guest/host HTTP deadline controls failed"}
 } $httpDeadlineReport
+$socketSelectReport=Join-Path $OutputDirectory "socket-select-linkage.json"
+Invoke-TestGroup "socket_select_linkage" {
+    & $PythonPath (Join-Path $PSScriptRoot "socket_select_linkage_test.py") --output $socketSelectReport
+    if($LASTEXITCODE){throw "Socket select linkage controls failed"}
+} $socketSelectReport
 $integrityReport=Join-Path $OutputDirectory "integrity.json"
 Invoke-TestGroup "integrity" {
     & $PythonPath (Join-Path $PSScriptRoot "artifact_test.py") --output $integrityReport

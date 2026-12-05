@@ -251,6 +251,7 @@ def main():
     compiled += [ROOT / 'tools/verify_wifi_timer_guard.py', ROOT / 'tools/reverse/elf_archive.py', ROOT / 'tools/reverse/rv32_link_match.py']
     compiled += [ROOT / 'tools/verify_wifi_keep_alive.py', ROOT / 'tools/reverse/timer_event11_match.py']
     compiled += [ROOT / 'tools/verify_wifi_bss.py', ROOT / 'tools/reverse/bss_assoc.py', ROOT / 'tools/reverse/wifi_producers.py']
+    compiled += [ROOT / 'tools/verify_socket_select.py']
     compiled += [ROOT / 'tools/verify_nothrow_linkage.py', ROOT / 'tools/reverse/nothrow_linkage.py']
     compiled += [ROOT / "CMakeLists.txt", ROOT / "app/CMakeLists.txt", ROOT / "sdkconfig.defaults", ROOT / "partitions.csv"]
     compiled += [ROOT / "cmake/debug_logging.cmake"]

@@ -83,6 +83,10 @@ try {
     & $python -B (Join-Path $PSScriptRoot 'tools/verify_nvs_storage.py') --elf (Join-Path $BuildDirectory 'small_tv_reconstructed.elf') --app (Join-Path $BuildDirectory 'small_tv_reconstructed.bin') --nvs (Join-Path $BuildDirectory 'esp-idf/nvs_flash/libnvs_flash.a') --component (Join-Path $idf 'components/nvs_flash') --overlay (Join-Path $BuildDirectory 'sdk/nvs') --overlay-report (Join-Path $BuildDirectory 'nvs-storage-overlay.json') --commands (Join-Path $BuildDirectory 'compile_commands.json') --output $smallTvStorageTemporary
     if ($LASTEXITCODE -ne 0) { throw 'NVS Storage source/linkage qualification failed' }
     Move-Item -LiteralPath $smallTvStorageTemporary -Destination (Join-Path $BuildDirectory 'nvs-storage-linkage.json') -Force
+    $smallTvSelectTemporary = Join-Path $BuildDirectory ('socket-select-linkage-' + [Guid]::NewGuid().ToString('N') + '.json')
+    & $python -B (Join-Path $PSScriptRoot 'tools/verify_socket_select.py') --elf (Join-Path $BuildDirectory 'small_tv_reconstructed.elf') --app (Join-Path $BuildDirectory 'small_tv_reconstructed.bin') --sdkconfig (Join-Path $BuildDirectory 'sdkconfig') --output $smallTvSelectTemporary
+    if ($LASTEXITCODE -ne 0) { throw 'Socket-only select linkage qualification failed' }
+    Move-Item -LiteralPath $smallTvSelectTemporary -Destination (Join-Path $BuildDirectory 'socket-select-linkage.json') -Force
 } finally {
     foreach ($key in $saved.Keys) { [Environment]::SetEnvironmentVariable($key,$saved[$key]) }
 }
@@ -101,6 +105,7 @@ if (!$NoArchive) {
     Copy-Item -LiteralPath (Join-Path $BuildDirectory 'wifi-keep-alive-linkage.json') -Destination (Join-Path $destination 'wifi-keep-alive-linkage.json')
     Copy-Item -LiteralPath (Join-Path $BuildDirectory 'wifi-bss-linkage.json') -Destination (Join-Path $destination 'wifi-bss-linkage.json')
     Copy-Item -LiteralPath (Join-Path $BuildDirectory 'nothrow-linkage.json') -Destination (Join-Path $destination 'nothrow-linkage.json')
+    Copy-Item -LiteralPath (Join-Path $BuildDirectory 'socket-select-linkage.json') -Destination (Join-Path $destination 'socket-select-linkage.json')
     foreach ($name in @('nvs-recovery.json','nvs-recovery-linkage.json','nvs-storage-overlay.json','nvs-storage-linkage.json')) {
         Copy-Item -LiteralPath (Join-Path $BuildDirectory $name) -Destination (Join-Path $destination $name)
     }
