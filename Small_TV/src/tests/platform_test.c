@@ -36,6 +36,34 @@ static unsigned checks;
             exit(1);                                                                               \
         }                                                                                          \
     } while (0)
+#undef calloc
+#undef free
+static bool weather_body_callback, weather_body_fail, weather_ignore_callback_error;
+static unsigned weather_body_attempts, weather_body_allocations, weather_body_frees;
+static void *weather_body_live;
+void *platform_calloc(size_t count, size_t size)
+{
+    bool body = count == 1 && size == 8193;
+    if (body)
+    {
+        CHECK(weather_body_callback && !weather_body_live);
+        ++weather_body_attempts;
+        if (weather_body_fail) return NULL;
+    }
+    void *pointer = calloc(count, size);
+    if (body && pointer) {weather_body_live = pointer; ++weather_body_allocations;}
+    return pointer;
+}
+void platform_free(void *pointer)
+{
+    if (pointer && pointer == weather_body_live)
+    {
+        weather_body_live = NULL;
+        ++weather_body_frees;
+    }
+    free(pointer);
+}
+
 static tv_settings_t preferences;
 static esp_err_t flush_result = ESP_OK, task_result = pdPASS;
 static unsigned flushes, restarts, connects, dns_started, delays, notifications;
@@ -569,8 +597,10 @@ esp_err_t esp_http_client_perform(esp_http_client_handle_t client)
             bytes = 17;
         esp_http_client_event_t event = {HTTP_EVENT_ON_DATA, (int)bytes, (void *)(http_body + i),
                                          http_config.user_data};
+        weather_body_callback = true;
         esp_err_t result = http_config.event_handler(&event);
-        if (result != ESP_OK)
+        weather_body_callback = false;
+        if (result != ESP_OK && !weather_ignore_callback_error)
             return result;
     }
     if (http_stale)
@@ -673,6 +703,55 @@ static void test_weather_worker(void)
     run_task("weather_http", weather_scenario);
     CHECK(http_calls == 9 && http_cleanups == 9 && !weather_request_active());
     CHECK(strstr(fetched_url, "appid=") != NULL);
+    CHECK(!weather_body_live && weather_body_allocations == weather_body_frees);
+}
+
+static unsigned weather_memory_step;
+static void weather_memory_scenario(void)
+{
+    /* The SDK may ignore an event's return value. Repeated fragments after OOM
+     * must not retry allocation or write through NULL; the next fetch recovers. */
+    weather_snapshot_t snapshot;
+    weather_snapshot(&snapshot);
+    CHECK(!weather_body_live && weather_body_allocations == weather_body_frees);
+    CHECK(!weather_request_active());
+    if (weather_memory_step == 0)
+    {
+        weather_body_fail = weather_ignore_callback_error = true;
+    }
+    else if (weather_memory_step == 1)
+    {
+        CHECK(!snapshot.valid && weather_body_attempts == 1 && !weather_body_allocations);
+        weather_body_fail = weather_ignore_callback_error = false;
+    }
+    else if (weather_memory_step == 2)
+    {
+        CHECK(snapshot.valid && weather_body_attempts == 2 && weather_body_allocations == 1);
+        http_length = 0;
+    }
+    else if (weather_memory_step == 3)
+    {
+        CHECK(snapshot.valid && weather_body_attempts == 2);
+        http_length = sizeof(weather_body) - 1;
+        http_init_failure = true;
+    }
+    else
+    {
+        CHECK(snapshot.valid && weather_body_attempts == 2 && http_calls == 3 && http_cleanups == 3);
+        longjmp(blocked, 1);
+    }
+    ++weather_memory_step;
+    weather_request_update();
+}
+static void test_weather_memory_worker(void)
+{
+    station_start(); got_ip();
+    strcpy(preferences.city, "Fixture");
+    strcpy(preferences.country, "CN");
+    strcpy(preferences.weather_key, "fixture-key");
+    weather_start();
+    run_task("weather_http", weather_memory_scenario);
+    CHECK(weather_body_attempts == 2 && weather_body_allocations == 1 && weather_body_frees == 1);
 }
 
 static unsigned sntp_inits, sntp_deinits, timezone_updates, time_step;
@@ -2331,6 +2410,7 @@ int main(int argc, char **argv)
                  {"wifi_station_allocation_failure", test_wifi_station_allocation_failure},
                  {"wifi_task_failure", test_wifi_task_failure},
                  {"weather_worker", test_weather_worker},
+                 {"weather_memory_worker", test_weather_memory_worker},
                  {"time_worker", test_time_worker},
                  {"time_zone_boundaries", test_time_zone_boundaries},
                  {"regional_time_worker", test_regional_time_worker},

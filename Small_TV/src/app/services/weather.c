@@ -27,7 +27,7 @@ typedef struct
 {
     char *body;
     size_t length;
-    bool overflow;
+    bool overflow, allocation_failed;
 } weather_response_t;
 
 void weather_snapshot(weather_snapshot_t *out)
@@ -61,10 +61,24 @@ static esp_err_t weather_http_event(esp_http_client_event_t *event)
     weather_response_t *response = event->user_data;
     if (event->event_id == HTTP_EVENT_ON_DATA && event->data_len > 0)
     {
+        if (response->allocation_failed)
+            return ESP_ERR_NO_MEM;
         if ((size_t)event->data_len > 8192 - response->length)
         {
             response->overflow = true;
             return ESP_ERR_INVALID_SIZE;
+        }
+        /* Create the large temporary body after the connection's longer-lived
+         * allocations. Otherwise a closing TCP PCB can pin a hole between
+         * this freed buffer and the rest of the heap on every weather update. */
+        if (!response->body)
+        {
+            response->body = calloc(1, 8193);
+            if (!response->body)
+            {
+                response->allocation_failed = true;
+                return ESP_ERR_NO_MEM;
+            }
         }
         memcpy(response->body + response->length, event->data, event->data_len);
         response->length += event->data_len;
@@ -110,9 +124,7 @@ static esp_err_t fetch_weather(const tv_settings_t *s, weather_snapshot_t *out)
     url_escape(s->weather_key, key);
     snprintf(url, sizeof(url), "http://api.openweathermap.org/data/2.5/weather?q=%s,%s&appid=%s",
              city, s->country, key);
-    weather_response_t response = {.body = calloc(1, 8193)};
-    if (!response.body)
-        return ESP_ERR_NO_MEM;
+    weather_response_t response = {0};
     esp_http_client_config_t config = {.url = url,
                                        .timeout_ms = 10000,
                                        .buffer_size = 1024,
@@ -122,11 +134,15 @@ static esp_err_t fetch_weather(const tv_settings_t *s, weather_snapshot_t *out)
                                        .user_data = &response};
     esp_http_client_handle_t client = esp_http_client_init(&config);
     esp_err_t result = client ? esp_http_client_perform(client) : ESP_ERR_NO_MEM;
+    /* The SDK does not propagate every event callback error from its parser. */
+    if (response.allocation_failed)
+        result = ESP_ERR_NO_MEM;
     if (client && (esp_http_client_get_status_code(client) != 200 || response.overflow))
         result = ESP_FAIL;
     if (client)
         esp_http_client_cleanup(client);
-    if (result == ESP_OK && !weather_parse_response(response.body, response.length, s, out))
+    if (result == ESP_OK && (!response.length ||
+        !weather_parse_response(response.body, response.length, s, out)))
         result = ESP_ERR_INVALID_RESPONSE;
     free(response.body);
     return result;
