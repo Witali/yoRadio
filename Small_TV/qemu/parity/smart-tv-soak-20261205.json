@@ -1,0 +1,362 @@
+{
+  "schema": "small-tv-soak-30min-v1",
+  "date": "2026-12-05",
+  "source_commit": "58fbd226e4f44f718f4276febd16e1ec0a7916ea",
+  "functional_workload_passed": true,
+  "memory_review_status": "retained_loss_requires_explanation",
+  "all_functionality_verified": false,
+  "h10_checks_passed": false,
+  "duration_requested_guest_seconds": 1800,
+  "duration_observed_guest_seconds": 1800.1403,
+  "duration_host_seconds": 2969.57601,
+  "candidate": {
+    "variant": "small-tv-esp32c2-advancedset",
+    "app_sha256": "88927726d7408c605dfb1f8eec416a602c6039ecf7f58b6f83ed3d9b58debf82",
+    "elf_sha256": "3bf88f53f31803386b055aa89e55aada48a30306a6f98201c27a3154d10fa002",
+    "qemu_sha256": "2df903276e66afe0095ad19afd6d8b7201bcca3fbda073f3edb958934aef0001",
+    "firmware_unchanged": true
+  },
+  "workload": {
+    "cycles": 246,
+    "themes": 4,
+    "gif_selections": 5,
+    "photo_uploads_completed": 61,
+    "http_requests": 1962,
+    "wifi_outages": 12,
+    "wifi_outage_guest_seconds": 1,
+    "interval_guest_seconds": 5,
+    "outage_every_cycles": 20,
+    "maximum_http_or_batch_guest_seconds": 4.1183909999999955,
+    "http_guest_limit_seconds": 6,
+    "http_host_watchdog_seconds": 120
+  },
+  "verification": {
+    "heap_topology_snapshots_verified": 247,
+    "inputs_verified": 38,
+    "readiness_record_verified": true,
+    "terminal_guard_verified": true,
+    "supervisor_complete": true,
+    "uart": {
+      "passed": true,
+      "bytes": 2642,
+      "rom_boots": 1,
+      "errors": []
+    },
+    "owned_process_cleanup_verified": true
+  },
+  "memory": {
+    "minimum_sampled_free_heap_bytes": 54792,
+    "sdk_sum_of_per_heap_historical_minima_bytes": 16796,
+    "sdk_minimum_is_not_simultaneous_global_minimum": true,
+    "sdk_minimum_first_observed_guest_seconds": 37.29114800000001,
+    "minimum_sampled_largest_free_capacity_bytes": 48028,
+    "stack_fill_minima_bytes": {
+      "IDLE": 1232,
+      "clock_display": 668,
+      "esp_timer": 3688,
+      "httpd": 3888,
+      "settings": 332,
+      "sys_evt": 2156,
+      "tcpip": 2672,
+      "time_sync": 1904,
+      "tv-photo": 5220,
+      "weather_http": 5304,
+      "wifi": 5344,
+      "wifi_fallback": 1432
+    },
+    "settings_stack_allocated_bytes": 2048,
+    "trend": {
+      "warmup_guest_seconds": 300,
+      "window_guest_seconds": 500,
+      "phase_period_cycles": 20,
+      "complete_windows": 3,
+      "free_heap_flags": [
+        {
+          "phase": 15,
+          "first_median": 70784,
+          "last_median": 70780,
+          "initial_variation_bytes": 12,
+          "retained_loss_bytes": 4,
+          "slope_bytes_per_guest_hour": -14.4,
+          "reasons": [
+            "every_steady_window_declines"
+          ]
+        },
+        {
+          "phase": 16,
+          "first_median": 70792,
+          "last_median": 70780,
+          "initial_variation_bytes": 132,
+          "retained_loss_bytes": 12,
+          "slope_bytes_per_guest_hour": -43.2,
+          "reasons": [
+            "every_steady_window_declines"
+          ]
+        }
+      ],
+      "largest_free_block_flags": [
+        {
+          "phase": 4,
+          "first_median": 65366,
+          "last_median": 54866,
+          "initial_variation_bytes": 12752,
+          "retained_loss_bytes": 10500,
+          "slope_bytes_per_guest_hour": -37800,
+          "reasons": [
+            "every_steady_window_declines"
+          ]
+        },
+        {
+          "phase": 5,
+          "first_median": 59202,
+          "last_median": 54704,
+          "initial_variation_bytes": 12752,
+          "retained_loss_bytes": 4498,
+          "slope_bytes_per_guest_hour": -16192.8,
+          "reasons": [
+            "every_steady_window_declines"
+          ]
+        },
+        {
+          "phase": 13,
+          "first_median": 54948,
+          "last_median": 54704,
+          "initial_variation_bytes": 456,
+          "retained_loss_bytes": 244,
+          "slope_bytes_per_guest_hour": -878.4,
+          "reasons": [
+            "every_steady_window_declines"
+          ]
+        }
+      ]
+    },
+    "interpretation": {
+      "free_heap_flags_preserved": [
+        {
+          "phase": 15,
+          "reasons": [
+            "every_steady_window_declines"
+          ]
+        },
+        {
+          "phase": 16,
+          "reasons": [
+            "every_steady_window_declines"
+          ]
+        }
+      ],
+      "largest_block_flags_preserved": [
+        {
+          "phase": 4,
+          "reasons": [
+            "every_steady_window_declines"
+          ]
+        },
+        {
+          "phase": 5,
+          "reasons": [
+            "every_steady_window_declines"
+          ]
+        },
+        {
+          "phase": 13,
+          "reasons": [
+            "every_steady_window_declines"
+          ]
+        }
+      ],
+      "phase4": {
+        "largest_free_median_loss_bytes": 10500,
+        "first_and_last_total_free_median_bytes": 70760,
+        "first_and_last_allocated_blocks_median": 343,
+        "first_and_last_allocated_consumed_median_bytes": 92488,
+        "conclusion": "Smaller contiguous extent with unchanged central total free/allocated capacity is fragmentation or placement, not 10500 bytes of retained total heap loss."
+      },
+      "remaining_uncertainty": "The 4/12-byte free-heap median declines remain flagged. Similar sample ranges and unchanged central block counts do not establish the owners or absence of a leak. No TCP ownership decoder was qualified for this ELF.",
+      "sdk_minimum_note": "16796 is the sum of per-heap historical minima, not a simultaneous sampled global minimum. It was first observed at guest second 37.291148 and did not fall again."
+    }
+  },
+  "interrupted_attempt": {
+    "terminal": false,
+    "observed_guest_seconds": 796.779844,
+    "complete_cycles_audited": 195,
+    "snapshots_verified": 196,
+    "cause": "Supervisor failed to replace its JSON state file on Windows (ACCESS_DENIED); the workload was stopped before its terminal footer. Reader/probe race reproduced on the old handler. No claim about the identity of the original reader.",
+    "uart": {
+      "passed": true,
+      "bytes": 2062,
+      "rom_boots": 1,
+      "errors": []
+    },
+    "preserved_unchanged": true
+  },
+  "supervisor_fix": {
+    "commit": "58fbd226e4f44f718f4276febd16e1ec0a7916ea",
+    "original_race_reproduced": true,
+    "original_error_category": "UnauthorizedAccessException",
+    "win32_error": 5,
+    "regression_checks": {
+      "repeated_reader_race_preserves_old_json": true,
+      "eventual_heartbeat_writes_new_json": true,
+      "readonly_denial_is_fatal": true,
+      "blocked_final_state_is_fatal": true,
+      "unblocked_final_state_is_written": true
+    },
+    "supervisor_control_cases": 10,
+    "supervisor_controls_passed": true,
+    "http_control_cases": 7,
+    "http_controls_passed": true
+  },
+  "limitations": [
+    "Only this 30-minute native QEMU workload is evaluated.",
+    "No physical device or radio test.",
+    "Stack fill watermarks and sampled heap do not measure every transient peak.",
+    "TCP allocation ownership is unavailable: decoder rejected this ELF before any VM launch.",
+    "Any phase/window memory decline remains a finding to explain, not an automatic pass.",
+    "Observed small retained-loss flags are not waived or promoted to a leak-free pass.",
+    "Largest-free-block medians reflect fragmentation/placement; they do not equal total heap loss.",
+    "No additional long run beyond the requested 30-minute scope was used to erase these findings."
+  ],
+  "evidence": [
+    {
+      "file": "diagnostic.json.gz",
+      "gzip_sha256": "73d1b5408e5829272ef6eff818eca14190acd4a0b3a78b3864cb21965bcb0216",
+      "expanded_sha256": "0ba7216c2a9b453d74d879cf459faca92b06a96cea7f75e95e5640cca99dd0ac",
+      "expanded_bytes": 86640,
+      "compressed_bytes": 8212
+    },
+    {
+      "file": "heap-review.json.gz",
+      "gzip_sha256": "fd89b0d663ecceecbb0b851be3d9fe96eca26f2efa9714be3c2e43d7f7bb1805",
+      "expanded_sha256": "68fb96b01ae5525d29d71280caf64c20287c4b8c8c6208c8c3586828cdf1c796",
+      "expanded_bytes": 27318,
+      "compressed_bytes": 2610
+    },
+    {
+      "file": "report.json.gz",
+      "gzip_sha256": "bbdbc673f9948cb9b518fc9bbcf13d30178b285b3c99499f5271e9cae9eb1688",
+      "expanded_sha256": "230d18289ce87f209556b121ae780e0dde6b53e5b59e3b86a43c6684f66932ac",
+      "expanded_bytes": 1668284,
+      "compressed_bytes": 107165
+    },
+    {
+      "file": "events.jsonl.gz",
+      "gzip_sha256": "67026d7ac41914aa511c95b076a1ed934afa52fdea019ab2ef04d4f600908206",
+      "expanded_sha256": "2bf13e9ea663fd8d2e41563f728185151a0c3268eb3162b34a6d7fc60b1ee7a7",
+      "expanded_bytes": 2142842,
+      "compressed_bytes": 62637
+    },
+    {
+      "file": "uptime-guard.json.gz",
+      "gzip_sha256": "717383e873defe45e73c1c0dc9e2dc92cd742eb5ed60b6d97ddacb4e9a21ad36",
+      "expanded_sha256": "d22c2d0663208122175091948c73714dde59e5ea0ff37e5956bbdde9921bbb01",
+      "expanded_bytes": 362,
+      "compressed_bytes": 247
+    },
+    {
+      "file": "supervisor.json.gz",
+      "gzip_sha256": "17f38340edcd9b26137b00f165604e564c8362feaf75fb54b4720d2e7e14e8fc",
+      "expanded_sha256": "55497666570eea65d49a168d340e0cd6e56d3e2c5e811bb08e21b941a999aa26",
+      "expanded_bytes": 1873,
+      "compressed_bytes": 802
+    },
+    {
+      "file": "ready-inputs.json.gz",
+      "gzip_sha256": "c26be6a73d92d0948ee091483dfaf6b91b0d5697d37754afb80be279f15192e4",
+      "expanded_sha256": "2b333102b66c6d5b216452ab0e84892063fa35fc07947f114b3335daf90c8d52",
+      "expanded_bytes": 7441,
+      "compressed_bytes": 2483
+    },
+    {
+      "file": "plan.json.gz",
+      "gzip_sha256": "583c9184f81d4a6487c6b771ddfe838928f9d47ebfe37c2e3ee30ce29b54be9e",
+      "expanded_sha256": "2ab1f148000dbd1b187c3001ffc8615002a6c6f313237216eefe4da58e07b488",
+      "expanded_bytes": 452,
+      "compressed_bytes": 279
+    },
+    {
+      "file": "interrupted-prefix-audit.json.gz",
+      "gzip_sha256": "7d712934a52141e8ee5a047156e341afbb62e83d9662578135e546f4198c8364",
+      "expanded_sha256": "7a3de8ecbd7669fb910f8746625b56a3a6ebe9f8400af8e3a94f14743abddf27",
+      "expanded_bytes": 30337,
+      "compressed_bytes": 3402
+    },
+    {
+      "file": "interrupted-report.json.gz",
+      "gzip_sha256": "b181131177b48e448e05d11fcd8d69c226aa2f23a4a31ea44fc137e9c192de40",
+      "expanded_sha256": "fbc37a432fe26303d3342348e1e345f781739823ef89741f02a00c55e1512b37",
+      "expanded_bytes": 1684534,
+      "compressed_bytes": 108126
+    },
+    {
+      "file": "interrupted-events.jsonl.gz",
+      "gzip_sha256": "2c43efae5b9c72ba728b40f1e7584d74dd7a6d6741512ae79ca8ba53bd90541c",
+      "expanded_sha256": "4f45687879a85a9ca2b9eea943e04ca296abfd9f3ae559fdde6af62a17282810",
+      "expanded_bytes": 1713117,
+      "compressed_bytes": 52311
+    },
+    {
+      "file": "interrupted-supervisor.json.gz",
+      "gzip_sha256": "d80a8134c5c6840ec5b4fa868b2e2fd5b470d8ddd4f2764bbc3ed2f751a57377",
+      "expanded_sha256": "edf05ceed306c31188ffb9827d49b16fa0c9a207663de70cada056017f95d5d2",
+      "expanded_bytes": 2000,
+      "compressed_bytes": 890
+    },
+    {
+      "file": "state-race-before.json.gz",
+      "gzip_sha256": "ed4fcceb5e720c5e656d5b84d2df3ff67fc4139dad89e7f4196b0f0ea836928f",
+      "expanded_sha256": "e7e494c84aabe356ec926221eac05ba864f3c306fc7e2358dd7faae6c0353681",
+      "expanded_bytes": 407,
+      "compressed_bytes": 299
+    },
+    {
+      "file": "state-race-after.json.gz",
+      "gzip_sha256": "3f36be3525cd04535b8ee335133564c8522c1b02bebfd91f62a99b04bab62bd0",
+      "expanded_sha256": "4b43b4f29490f726d876e8bd32080f5603febfac6dd2fa520b27cefb911966d1",
+      "expanded_bytes": 413,
+      "compressed_bytes": 246
+    },
+    {
+      "file": "supervisor-controls.json.gz",
+      "gzip_sha256": "9dfdad52b804da2cb99e406087fb3ff23f4f666d4686589fd83536dd1daeec61",
+      "expanded_sha256": "e77227e283b737202a8c164f785d9ad93a9b660dd04f66b0b04a0f78e7db85f5",
+      "expanded_bytes": 31151,
+      "compressed_bytes": 3959
+    },
+    {
+      "file": "http-controls.json.gz",
+      "gzip_sha256": "786785166c93febfb911abbae6b7bbbb08a6fb30c3ceeda91edb25a2d46ae2e1",
+      "expanded_sha256": "3f17bef48eeaa298c2c5a1e3e12fbcc3ae00d2369160c341847d70b31421c80a",
+      "expanded_bytes": 58,
+      "compressed_bytes": 67
+    },
+    {
+      "file": "process-cleanup.json.gz",
+      "gzip_sha256": "81b222b2191ce02fcdec80ae57bbb210f64354e386092399d624c39243d5d04c",
+      "expanded_sha256": "eb022a19a6faf10636cd65b2119113360f683ebd5f67ec80e493574a0a6e47e6",
+      "expanded_bytes": 808,
+      "compressed_bytes": 167
+    },
+    {
+      "file": "analyze_soak.py.gz",
+      "gzip_sha256": "3dbc5f9546b67cc3428e2bba60a0bb3c9a430bbf7d01332737769cb6b203dace",
+      "expanded_sha256": "806ba05c8a65da34007a060743b4d67a6553872628126730b5418d6cea44cd05",
+      "expanded_bytes": 4851,
+      "compressed_bytes": 1937
+    }
+  ],
+  "local_only_evidence": [
+    {
+      "file": ".build/smart-tv-soak-20261205/heap-run/vm/uart.log",
+      "bytes": 2062,
+      "sha256": "ea8c4ebea288f5ca14b11b6313d6c9a6bd4f93a0a0c705dc9bcd904dd53b6feb",
+      "reason": "Raw UART and flash/stack/HTTP payloads are not published. Full local run directories are preserved."
+    },
+    {
+      "file": ".build/smart-tv-soak-20261205/final-run/vm/uart.log",
+      "bytes": 2642,
+      "sha256": "d7c15004e448f9572087a500fc646f617915bd560a91c5f4a5f2879ab4d35082",
+      "reason": "Raw UART and flash/stack/HTTP payloads are not published. Full local run directories are preserved."
+    }
+  ]
+}
