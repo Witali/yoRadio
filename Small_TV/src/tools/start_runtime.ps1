@@ -14,7 +14,8 @@ param(
     [ValidateRange(0.1,60)][double]$IntervalSeconds = 15,
     [ValidateRange(0,100000)][int]$OutageEvery = 60,
     [switch]$HeapTopology,
-    [switch]$TcpTopology
+    [switch]$TcpTopology,
+    [switch]$AllocationOwners
 )
 $ErrorActionPreference='Stop'
 Import-Module (Join-Path $PSScriptRoot 'runtime_process.psm1') -Force
@@ -53,6 +54,7 @@ try {
     if ($QemuExecutable) {$arguments+=@('-QemuExecutable',[IO.Path]::GetFullPath($QemuExecutable))}
     if ($HeapTopology) {$arguments+=@('-HeapTopology')}
     if ($TcpTopology) {$arguments+=@('-TcpTopology')}
+    if ($AllocationOwners) {$arguments+=@('-AllocationOwners')}
     $state.process=Start-SmallTvDetachedProcess -FilePath (Get-Command pwsh).Source `
         -Arguments $arguments -WorkingDirectory $YoradioRoot
     $state.status='started_not_completed'

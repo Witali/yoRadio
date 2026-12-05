@@ -228,7 +228,7 @@ def audit_run(folder, repository_root, start_record=None, allow_progress=False, 
     """Bind final journal, UART guard, source files, image/ELF and elapsed guest time."""
     folder, repository_root = Path(folder).resolve(), Path(repository_root).resolve()
     report = decode((folder / 'report.json').read_bytes())
-    require(report['schema_version'] in (3, 4, 5, 6, 7), 'Unsupported runtime report schema')
+    require(report['schema_version'] in (3, 4, 5, 6, 7, 8), 'Unsupported runtime report schema')
     terminal = 'journal' in report and 'inputs_unchanged' in report
     require(terminal or allow_progress, 'Runtime workload has not finished')
     roots = (repository_root, *map(Path, extra_roots))
@@ -268,7 +268,7 @@ def audit_run(folder, repository_root, start_record=None, allow_progress=False, 
         topology = HeapTopology(named('esp32c2_rev200_rom.elf'), elf)
     tcp = None
     tcp_coverage = None
-    if report['schema_version'] == 7:
+    if report['schema_version'] >= 7:
         from runtime_tcp_snapshot import TcpSnapshot
         for source in ('runtime_tcp_snapshot.py', 'runtime_tcp_layout.py', 'runtime_tcp_allocations.py', 'runtime_tcp_gate.py'):
             named(source)
@@ -277,9 +277,33 @@ def audit_run(folder, repository_root, start_record=None, allow_progress=False, 
                 'TCP observation ABI differs from the actual ELF')
         from runtime_tcp_journal import TcpCoverage
         tcp_coverage = TcpCoverage(topology, tcp)
+    owners = None
+    owner_rows = []
+    if report['schema_version'] >= 8:
+        from runtime_allocation_owners import AllocationOwners, owner_layout
+        named('runtime_allocation_owners.py')
+        owners = AllocationOwners(owner_layout(elf))
+        require(report['allocation_owner_layout'] == owners.layout, 'Allocation owner ABI differs')
+        root = report['httpd_owner_root']
+        require(set(root) == {'entry_pc', 'data_pointer', 'task_pointer'} and
+                root['entry_pc'] == owners.layout['symbols']['httpd_thread']['address'],
+                'HTTPD owner root was not captured at the qualified task entry')
+        for key in ('data_pointer', 'task_pointer'):
+            owners.extent(root[key], 4)
+
+    def snapshot_check(row):
+        if tcp_coverage:
+            tcp_coverage(row)
+        elif topology:
+            topology.validate(row)
+        if owners:
+            require(row['allocation_owners']['httpd_root'] == report['httpd_owner_root'], 'HTTPD owner root changed')
+            owners.validate(row, topology)
+            owner_rows.append(row['allocation_owners'])
+
     evidence = journal_evidence(folder / 'events.jsonl', chunks, every, allow_partial=not terminal,
                                 require_weather=weather_required,
-                                snapshot_check=tcp_coverage if tcp_coverage else topology.validate if topology else None)
+                                snapshot_check=snapshot_check if topology else None)
     result = {'terminal': terminal, 'inputs_verified': len(inputs), 'evidence': evidence, 'report': report,
               'uart': inspect_uart((folder / 'vm/uart.log').read_bytes()), 'weather_evidence_verified': False}
     result['heap_topology_verified'] = topology is not None
@@ -287,6 +311,9 @@ def audit_run(folder, repository_root, start_record=None, allow_progress=False, 
         result['tcp_topology_verified'] = True
         result['tcp_coverage'] = evidence['tcp_coverage'] = tcp_coverage.summary()
         result['tcp_series'] = tcp_coverage.series
+    if owners:
+        result['allocation_owner_snapshots_verified'] = len(owner_rows)
+        result['allocation_owner_series'] = owner_rows
     require(result['uart']['passed'], 'UART contains a reset, panic or incomplete boot capture')
     if terminal:
         require(report['passed'] is True and report['inputs_unchanged'] is True and report['no_panic'] is True and

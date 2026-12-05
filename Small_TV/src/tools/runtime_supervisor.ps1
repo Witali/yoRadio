@@ -15,7 +15,8 @@ param(
     [ValidateRange(0.1,60)][double]$IntervalSeconds = 15,
     [ValidateRange(0,100000)][int]$OutageEvery = 60,
     [switch]$HeapTopology,
-    [switch]$TcpTopology
+    [switch]$TcpTopology,
+    [switch]$AllocationOwners
 )
 $ErrorActionPreference = 'Stop'
 $cleanupModule = Join-Path $PSScriptRoot 'runtime_cleanup.psm1'
@@ -77,6 +78,7 @@ try {
     if ($QemuExecutable) {$arguments += @('--qemu', [IO.Path]::GetFullPath($QemuExecutable))}
     if ($HeapTopology) {$arguments += @('--heap-topology')}
     if ($TcpTopology) {$arguments += @('--tcp-topology')}
+    if ($AllocationOwners) {$arguments += @('--allocation-owners')}
     $workload = Start-Child $arguments 'workload'
     $state.workload_pid=$workload.process.Id
     $state.workload_started_utc=$workload.process.StartTime.ToUniversalTime().ToString('o')

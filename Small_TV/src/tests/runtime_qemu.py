@@ -40,7 +40,11 @@ def main():
                         help='Read/replay allocator metadata in this owned diagnostic VM')
     parser.add_argument('--tcp-topology', action='store_true',
                         help='Observe quiet TCP lists and attribute their allocations; implies heap topology')
+    parser.add_argument('--allocation-owners', action='store_true',
+                        help='Observe typed lwIP timeout, NVS cache and HTTPD allocation owners; implies TCP topology')
     args = parser.parse_args()
+    if args.allocation_owners:
+        args.tcp_topology = True
     if args.tcp_topology:
         args.heap_topology = True
     if args.cycles is None and args.duration_seconds is None:
@@ -115,8 +119,19 @@ def main():
         tcp = TcpSnapshot(elf)
         files += [Path(__file__).with_name(name) for name in
                   ('runtime_tcp_snapshot.py', 'runtime_tcp_layout.py', 'runtime_tcp_allocations.py', 'runtime_tcp_gate.py')]
+    owners = None
+    if args.allocation_owners:
+        from runtime_allocation_owners import AllocationOwners, owner_layout
+        owners = AllocationOwners(owner_layout(elf))
+        files.append(Path(__file__).with_name('runtime_allocation_owners.py'))
+        files += [deps / '.idf/v6.1-9a97f6c54ec6' / name for name in (
+            'components/nvs_flash/src/nvs_platform.cpp', 'components/nvs_flash/src/nvs_partition_manager.hpp',
+            'components/nvs_flash/src/nvs_storage.hpp', 'components/nvs_flash/src/nvs_page.hpp',
+            'components/nvs_flash/src/nvs_item_hash_list.cpp', 'components/nvs_flash/src/nvs_item_hash_list.hpp',
+            'components/nvs_flash/src/intrusive_list.h', 'components/freertos/FreeRTOS-Kernel/queue.c',
+            'components/esp_http_server/src/httpd_main.c', 'components/esp_http_server/src/httpd_parse.c')]
     inputs = {str(path.resolve()): digest(path) for path in files}
-    result = {'schema_version': 7 if tcp else 6 if topology else 5, 'passed': False, 'all_functionality_verified': False,
+    result = {'schema_version': 8 if owners else 7 if tcp else 6 if topology else 5, 'passed': False, 'all_functionality_verified': False,
               'scope': __doc__, 'native_elf_sha256': layout['elf_sha256'],
               'app_sha256': digest(app), 'qemu_sha256': digest(executable),
               'qemu_executable': str(executable), 'cycles_requested': args.cycles,
@@ -131,6 +146,8 @@ def main():
     if tcp:
         result['tcp_layout'] = tcp.layout
         result['tcp_gate_layout'] = tcp.gate.layout
+    if owners:
+        result['allocation_owner_layout'] = owners.layout
     fixture = weather.WeatherFixture(['Shenzhen,CN', 'Fixture,CN'])
     fixture.set_response(200)
     with socket.socket() as reservation:
@@ -169,6 +186,15 @@ def main():
                 return guest_clock.update(raw) / 1000000
 
             clock.service(qmp, 1781265600, 0, False)
+            if owners:
+                # Capture the real task argument once at its reviewed entry.
+                # No stack contents, guest calls or register writes are needed.
+                entry = owners.layout['symbols']['httpd_thread']['address']
+                observer.breakpoint(entry)
+                observer.continue_to(entry)
+                result['httpd_owner_root'] = {'entry_pc': observer.register(32),
+                    'data_pointer': observer.register(10), 'task_pointer': reader.symbol('pxCurrentTCBs')}
+                observer.breakpoint(entry, False)
             observer.resume()
             url = session['web_urls']['station']
             wait_http(url, '/getclocktype')
@@ -194,6 +220,8 @@ def main():
                         row['heap_topology'] = topology.sample(reader, row['heap'])
                     if tcp:
                         row['tcp_topology'] = tcp.sample(reader.memory, row, topology)
+                    if owners:
+                        row['allocation_owners'] = owners.sample(reader.memory, row, topology, result['httpd_owner_root'])
                     journal.append('snapshot', row)
                     result['summary'] = journal.summary()
                     if row['heap']['minimum_free_bytes'] == 0 or any(
