@@ -1,0 +1,192 @@
+{
+  "schema": "small-tv-photo-http-deadlines-v1",
+  "date": "2026-12-05",
+  "passed": true,
+  "root_cause": "The photo test used a fixed 20-second host socket timeout while QEMU icount guest time ran slower. A normally progressing worker was mistaken for an HTTP timeout.",
+  "before": {
+    "request": "/finish_upload",
+    "host_timeout_seconds": 20.0,
+    "guest_seconds_at_timeout": 2.159236999999999,
+    "same_connection_late_status": 200,
+    "late_guest_seconds": 5.307245,
+    "late_wall_seconds_including_diagnostic": 42.71799999999985,
+    "guest_memory_or_register_writes": false,
+    "guest_function_calls": false,
+    "state_capture_complete": true,
+    "upload_finishing": 1,
+    "foreground_pending": 1,
+    "jobs_queued": 0,
+    "media_mutex_available": true,
+    "auxiliary_probe_error": "AssertionError",
+    "auxiliary_probe_note": "A second GDB connection was rejected after the late HTTP 200 had been received; no post-response typed state is claimed."
+  },
+  "policy": {
+    "photo_guest_seconds": 20,
+    "runtime_guest_seconds": 6,
+    "host_watchdog_seconds": 120,
+    "whole_response_covered": true,
+    "automatic_http_retries": false,
+    "io_cancelled_and_joined": true
+  },
+  "application": {
+    "app_sha256": "88927726d7408c605dfb1f8eec416a602c6039ecf7f58b6f83ed3d9b58debf82",
+    "elf_sha256": "3bf88f53f31803386b055aa89e55aada48a30306a6f98201c27a3154d10fa002",
+    "qemu_sha256": "2df903276e66afe0095ad19afd6d8b7201bcca3fbda073f3edb958934aef0001",
+    "same_before_and_after": true,
+    "firmware_rebuild_required": false
+  },
+  "fix_commit": "b21c90490b73f4ca169384741915457f0883de77",
+  "source_sha256": {
+    "qemu_http.py": "e16612989de4097da051393a3ea88597018ca02fab67d90ae948a8bc10baa8ab",
+    "qemu_http_test.py": "f0bc98989a4292664e601e0d77c1f63a880a90c4ab9dd600c1debb2f3dc7e1a3",
+    "photo_qemu.py": "5e6e8ebb57263d967a7d247afff4924b84c85fb4e523539098d64f161ebe9282",
+    "runtime_qemu.py": "2fa45498e670372c601fe46f1fd6845bf19507d9085074eff865c7260e29f5e0",
+    "run-all.ps1": "597ea863d9f1eb45f9c448db2b5dfe6d7a71099e52dde3906f1c3f2e21594902"
+  },
+  "controls": {
+    "passed": true,
+    "cases": 7,
+    "failures": 0,
+    "errors": 0
+  },
+  "photo": {
+    "passed": true,
+    "requests": 146,
+    "checks": {
+      "valid_gray_published": true,
+      "malformed_huffman_rejected": true,
+      "reserved_dht_rejected": true,
+      "header_fields_rejected": true,
+      "custom_component_ids_published": true,
+      "selector_uploads_valid": true,
+      "selector_missing_rejected": true,
+      "busy_and_retry_policy": true,
+      "valid_published": true,
+      "download_exact": true,
+      "first_boot_no_panic": true,
+      "owned_flash_changed": true,
+      "cold_boot_new_vm": true,
+      "cold_boot_metadata": true,
+      "cold_boot_download_exact": true,
+      "immediate_finish_cut_bounded": true,
+      "cold_boot_no_panic": true,
+      "immediate_finish_new_vm": true,
+      "immediate_finish_persisted": true,
+      "interrupted_slot_unpublished": true,
+      "interrupted_start_cut_bounded": true,
+      "immediate_finish_no_panic": true,
+      "interrupted_boot_new_vm": true,
+      "interrupted_photo_hidden": true,
+      "new_upload_after_interruption": true,
+      "interrupted_boot_no_panic": true
+    },
+    "maximum_guest_seconds": 8.162733000000003,
+    "maximum_host_seconds": 74.5,
+    "successful_requests_above_old_host_limit": [
+      {
+        "path": "/finish_upload",
+        "status": 200,
+        "guest_seconds": 4.610564999999999,
+        "wall_seconds": 20.40599999999995
+      },
+      {
+        "path": "/start_upload",
+        "status": 200,
+        "guest_seconds": 2.442451000000002,
+        "wall_seconds": 20.077999999999975
+      },
+      {
+        "path": "/start_upload",
+        "status": 200,
+        "guest_seconds": 2.4127410000000005,
+        "wall_seconds": 20.391000000000076
+      },
+      {
+        "path": "/start_upload",
+        "status": 200,
+        "guest_seconds": 2.4037310000000005,
+        "wall_seconds": 43.625
+      },
+      {
+        "path": "/start_upload",
+        "status": 200,
+        "guest_seconds": 2.4412650000000014,
+        "wall_seconds": 20.125
+      },
+      {
+        "path": "/start_upload",
+        "status": 200,
+        "guest_seconds": 2.6525450000000035,
+        "wall_seconds": 26.561999999999898
+      },
+      {
+        "path": "/start_upload",
+        "status": 200,
+        "guest_seconds": 2.673895999999999,
+        "wall_seconds": 24.25
+      },
+      {
+        "path": "/start_upload",
+        "status": 200,
+        "guest_seconds": 2.5039149999999992,
+        "wall_seconds": 22.639999999999873
+      },
+      {
+        "path": "/finish_upload",
+        "status": 200,
+        "guest_seconds": 8.162733000000003,
+        "wall_seconds": 74.5
+      },
+      {
+        "path": "/finish_upload",
+        "status": 200,
+        "guest_seconds": 7.093602000000001,
+        "wall_seconds": 36.9369999999999
+      }
+    ]
+  },
+  "runtime": {
+    "passed": true,
+    "cycles": 8,
+    "guest_seconds": 36.253554,
+    "http_requests": 64,
+    "wifi_outages": 2,
+    "no_panic": true,
+    "maximum_http_or_batch_guest_seconds": 4.231771999999999
+  },
+  "evidence": {
+    "before-timing": {
+      "file": "photo-http-deadlines-20261205/before-timing.json.gz",
+      "sha256": "decb97a200689baf80ed70afa2dc37ccc9b962a503f2f3088ba6d476199d1c0c",
+      "expanded_sha256": "33a7dafd0424e0494addd8eec29daf18ed8029d1f76b3b5fa9e5c78f9c8d1534"
+    },
+    "before-state": {
+      "file": "photo-http-deadlines-20261205/before-state.json.gz",
+      "sha256": "25c66a2805a642fd27232771f68228421666e584802a42899360e2a11238e680",
+      "expanded_sha256": "2daf8da4b76c82526a03e31f0bd51e2dbfd59bfb934269d993d1963f9e0a1a35"
+    },
+    "http-controls": {
+      "file": "photo-http-deadlines-20261205/http-controls.json.gz",
+      "sha256": "786785166c93febfb911abbae6b7bbbb08a6fb30c3ceeda91edb25a2d46ae2e1",
+      "expanded_sha256": "3f17bef48eeaa298c2c5a1e3e12fbcc3ae00d2369160c341847d70b31421c80a"
+    },
+    "photo-after": {
+      "file": "photo-http-deadlines-20261205/photo-after.json.gz",
+      "sha256": "8fb260020c91060b39bc2b169d60cdb45d870965cdf3f3ab68e201b956b3a982",
+      "expanded_sha256": "fc0f747288d49b7eef0bd600ca9f9fec431c9e4ca56268cfc61d57a7e55d0763"
+    },
+    "runtime-after": {
+      "file": "photo-http-deadlines-20261205/runtime-after.json.gz",
+      "sha256": "c917931d1e58104f6d550144d3a1d731281db4f4d96435e7820633f51ac7a8fc",
+      "expanded_sha256": "5c3fe60bb4f4e04e4825e5a85dbd9028a271ec4cff7d213040636d5fc1e07058"
+    }
+  },
+  "physical_board_tested": false,
+  "long_soak_tested": false,
+  "all_functionality_verified": false,
+  "notes": [
+    "The original main-validation-20261205 failed reports remain unchanged.",
+    "An intermediate six-guest-second photo trial was too strict; the final photo policy preserves its original numeric 20-second limit. Runtime retains six guest seconds.",
+    "This corrects the local test time basis; it does not claim a change in physical-device upload speed."
+  ]
+}
