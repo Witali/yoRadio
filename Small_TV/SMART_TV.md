@@ -174,6 +174,50 @@ ELF. SDK не изменён. Прошли 51 платформенный сце�
 [Отчёт и хеши](qemu/parity/memory-fix-soak-20261205.json),
 [разбор и исходные evidence](qemu/parity/memory-fix-soak-20261205/README.md).
 
+## Владельцы выделений и проверка утечек 5 декабря 2026 года
+
+Добавлена точная read-only атрибуция через реальные SDK references: очередь
+`sys_timeo` lwIP, NVS Storage/Page/HashList и HTTPD scratch. Типы и поля извлекаются
+из DWARF конкретной ELF; владельцы сопоставляются с живыми TLSF allocations.
+Unknown ELF, неверные pointers, циклы и поддельные owners отвергаются; busy не
+подменяется нулём. Новых подтверждённых ошибок production-прошивки не найдено.
+
+Тот же app `298e99a63851…` прошёл 1800.15999 guest seconds: 245 циклов,
+61 JPEG upload, 1957 HTTP requests и 12 Wi-Fi outages/reconnects. Максимум
+HTTP/batch — 4.092567 guest seconds при прежнем лимите 6. Воспроизведены все
+246 heap/TCP/owner snapshots, все owner actors доступны. Один ROM boot,
+без panic/watchdog/reset, процессы всех трёх собственных VM завершены.
+
+Отдельная 32-cycle трассировка подтвердила 1784 завершённых `free` и баланс
+1872 объектов. Таймеры: 7 + 1461 новых − 1461 освобождённый = 7;
+NVS cache: 1 + 4 − 3 = 2; HTTPD scratch: 0 + 399 − 399 = 0, включая освобождение
+при переносах `realloc`. Все девять оставшихся объектов имеют живые typed owners;
+unmatched frees и потерянных отслеженных allocations нет. В основном прогоне
+таймеров 6–8, cache blocks 1–3, накопления после outages не наблюдается.
+
+Флагов снижения total free heap нет. Отдельно прошли 18 проверок роста count,
+consumed/requested bytes и padding, включая consumed/count неатрибутированной
+памяти. Сохранены два largest-block flags: 424 bytes в фазе 10 и 1476 в фазе 16;
+медианы total free в этих фазах не изменились. Границы свободных участков удерживали
+конкретные `FIN_WAIT_2` TCP PCB на 208 bytes и NVS cache block на 128 bytes.
+Для каждого из восьми объектов центральных снимков позже найден реальный free
+interval по тому же адресу; в частности, cache из цикла 216 освобождён к циклу 219.
+Это фрагментация при живых объектах и изменении их расположения, без обнаруженной
+утечки в проверенном сценарии. Исходные flags и критерии не менялись.
+
+Sampled free minimum — 54968 bytes, largest block minimum — 47292,
+SDK sum of per-heap historical minima — 34684, `settings` stack fill — 332/2048.
+SDK sum не является одновременным глобальным минимумом. Дополнительные наблюдения
+и другое чередование задач меняют sampled minima на том же app; это не benchmark
+с идентичным timing. H10 и аппаратная приёмка остаются открытыми.
+
+Прошли 8 owner evidence controls, 8 arithmetic controls, независимые replay
+нового schema 8 и прежнего schema 7 preflight, а также 9 финальных artifact checks.
+Отчёт с сырыми metadata, SHA-256,
+конкретными владельцами и освобождениями:
+[allocation-owner-soak-20261205.json](qemu/parity/allocation-owner-soak-20261205.json),
+[описание evidence и пределы вывода](qemu/parity/allocation-owner-soak-20261205/README.md).
+
 ## Предыдущее объединение в smart-tv
 
 28 октября 2026 года ветка создана от `main` / `da103347f`. Проверены все 43

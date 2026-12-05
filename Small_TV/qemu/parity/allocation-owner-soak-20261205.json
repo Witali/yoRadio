@@ -1,0 +1,442 @@
+{
+  "schema": "small-tv-allocation-owner-soak-v1",
+  "date": "2026-12-05",
+  "application_source_commit": "8cff194af115653d0895094c3b5b312ebd636bf1",
+  "observer_commit": "a9a1d3e59fe7ba5967b264e1e152664cbdcd1fac",
+  "app_sha256": "298e99a63851dd57e66d6a4a2f3845a40a2931ae6022fd75a03707aa4f4dc929",
+  "elf_sha256": "b8b831672455a13c7a74b56e2da5e1de05b064e8a17cd98ca84142d121749308",
+  "qemu_sha256": "2df903276e66afe0095ad19afd6d8b7201bcca3fbda073f3edb958934aef0001",
+  "firmware_changed": false,
+  "functional_workload_passed": true,
+  "memory_review_status": "no_leak_observed_in_test_scope",
+  "all_flagged_allocations_attributed": true,
+  "strict_flags_changed_or_waived": false,
+  "all_functionality_verified": false,
+  "h10_checks_passed": false,
+  "duration_requested_guest_seconds": 1800,
+  "duration_observed_guest_seconds": 1800.15999,
+  "duration_host_seconds": 2932.528309,
+  "cycles": 245,
+  "photo_uploads": 61,
+  "summary": {
+    "events": 1970,
+    "snapshots": 246,
+    "http_requests": 1957,
+    "outages": 12,
+    "minimum_sampled_free_heap_bytes": 54968,
+    "minimum_sdk_sum_of_per_heap_minima_bytes": 34684,
+    "minimum_task_stack_fill_bytes_by_name": {
+      "IDLE": 1232,
+      "clock_display": 660,
+      "esp_timer": 3688,
+      "httpd": 3888,
+      "settings": 332,
+      "sys_evt": 2156,
+      "tcpip": 2608,
+      "time_sync": 1936,
+      "tv-photo": 5220,
+      "weather_http": 5336,
+      "wifi": 5344,
+      "wifi_fallback": 1432
+    },
+    "maximum_http_or_batch_guest_seconds": 4.092566999999995
+  },
+  "minimum_largest_free_capacity_bytes": 47292,
+  "verification": {
+    "verified_snapshots": 246,
+    "inputs_verified": 53,
+    "start_record_verified": true,
+    "guard_verified": true,
+    "uart": {
+      "passed": true,
+      "bytes": 2285,
+      "rom_boots": 1,
+      "errors": []
+    },
+    "tcp_coverage": {
+      "snapshots": 246,
+      "observed": 246,
+      "busy_reasons": {},
+      "maximum_pcbs": 4,
+      "maximum_segments": 0,
+      "maximum_pbufs": 0
+    },
+    "actor_coverage": {
+      "lwip": {
+        "tcpip-blocked-on-empty-mailbox": 246
+      },
+      "nvs": {
+        "nvs-mutex-unheld": 246
+      },
+      "httpd": {
+        "httpd-blocked-on-event": 246
+      }
+    }
+  },
+  "strict_free_heap_flags": [],
+  "strict_largest_block_flags": [
+    {
+      "phase": 10,
+      "reasons": [
+        "every_steady_window_declines"
+      ]
+    },
+    {
+      "phase": 16,
+      "reasons": [
+        "every_steady_window_declines"
+      ]
+    }
+  ],
+  "lifecycle_probe": {
+    "cycles": 32,
+    "completed_free_calls": 1784,
+    "token_count": 1872,
+    "groups": {
+      "lwip-timeout": {
+        "initial_objects": 7,
+        "observed_allocations": 1461,
+        "released_objects": 1461,
+        "retained_objects": 7
+      },
+      "nvs-hash-cache": {
+        "initial_objects": 1,
+        "observed_allocations": 4,
+        "released_objects": 3,
+        "retained_objects": 2
+      },
+      "httpd-parser-scratch": {
+        "initial_objects": 0,
+        "observed_allocations": 399,
+        "released_objects": 399,
+        "retained_objects": 0
+      }
+    },
+    "retained_tokens_all_reachable": true,
+    "orphaned_tracked_allocations": 0,
+    "unmatched_preexisting_free_calls": 0
+  },
+  "owner_controls": {
+    "passed": true,
+    "cases": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elf_sha256": "b8b831672455a13c7a74b56e2da5e1de05b064e8a17cd98ca84142d121749308",
+    "journal_sha256": "dbe0152374fad03ead87e5184d9a9477cbbd86db185857a2366c1bed165f0e83",
+    "test_source_sha256": "8c31284db22350ef3d2f22d877b4be55882f7715273fd3a30100d55178fde406",
+    "observer_source_sha256": "2c2b58ded36b7b9d1cb7fca50a7ae300edbcab042a255f732cab35420139e33f",
+    "real_snapshots": 9
+  },
+  "arithmetic_controls": {
+    "passed": true,
+    "cases": 8,
+    "failures": 0,
+    "errors": 0
+  },
+  "owned_process_cleanup_verified": true,
+  "previous_report": "memory-fix-soak-20261205.json",
+  "limitations": [
+    "Every original sample, phase, warmup, window and flag is retained.",
+    "Components use the identical original median observations; equal-free ties retain ranges.",
+    "Busy owners stay unknown; no zero inventory or replacement samples are invented.",
+    "Requested bytes are known for typed objects only; unclassified growth is not automatically called padding.",
+    "Thirty guest minutes cannot prove absence of every leak, 24-hour or hardware stability."
+  ],
+  "evidence": [
+    {
+      "file": "diagnostic.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak-analysis.json",
+      "gzip_sha256": "6a3da36fe89ea4e45077c5712280990bbcbfc79504290cfa65c25e28195acdc2",
+      "expanded_sha256": "dc12b2b5e7dd8d5abb4d355afcf43bbc0e3c7f9bb539bcb4abd62704981e453b",
+      "gzip_bytes": 22733,
+      "expanded_bytes": 990288
+    },
+    {
+      "file": "memory-review.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/memory-review.json",
+      "gzip_sha256": "9b6d7ac1565f16edea1408d6a9c64be9982c46b9b1d3fee735a8dbccf718ca33",
+      "expanded_sha256": "081e942dbed7545ab62f38103c6f33cd6d9fa1dd6d7c993324455b643936539b",
+      "gzip_bytes": 2076,
+      "expanded_bytes": 6210
+    },
+    {
+      "file": "largest-block-review.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/largest-block-review.json",
+      "gzip_sha256": "f001382dc32dbcba0b30234491af6190e7cdfa626ad83b48b564cf4853139c37",
+      "expanded_sha256": "9dd89cbdce5acc2088c3e776987f6eea7d8000b393fdca6193c00d2227859481",
+      "gzip_bytes": 1068,
+      "expanded_bytes": 7586
+    },
+    {
+      "file": "workload-report.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak/report.json",
+      "gzip_sha256": "10b1002b1f55db837590c72dded0a15658a6a0aef094103cc6704fb21b86014d",
+      "expanded_sha256": "329de3dcdde14ba1d24b92cc32c6277312df1d47a7387f4484de7d06d1495879",
+      "gzip_bytes": 248424,
+      "expanded_bytes": 2602826
+    },
+    {
+      "file": "workload-events.jsonl.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak/events.jsonl",
+      "gzip_sha256": "f3cdc404fb5b3d6a30d9faaa2d08f0098143c7184696295d7a6f8cffa7838078",
+      "expanded_sha256": "59b5a94f600254d24a1bf430f6bc2047d21d401a7f14d84a89bc9f8b1cd62d2b",
+      "gzip_bytes": 125335,
+      "expanded_bytes": 3876935
+    },
+    {
+      "file": "supervisor.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak-supervisor/supervisor.json",
+      "gzip_sha256": "20cb3311375165fbb0e19155d1ba3b8496785a20d23bb6341d154f229c217ac3",
+      "expanded_sha256": "84d4e806b410250be609ff3a59bd532dda4ad0c772aedc5fade7e300e605d266",
+      "gzip_bytes": 807,
+      "expanded_bytes": 1895
+    },
+    {
+      "file": "uptime-guard.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak/uptime-guard.json",
+      "gzip_sha256": "db96f12b177aa966ff0abf378c0ad2a1ce10750c6391a795d7f1803dfc473cdc",
+      "expanded_sha256": "75415e2ce2fcbf9f99fce039c7fe8bfa44cdc8c0c7e8a329dbfbafeb5ebb0d07",
+      "gzip_bytes": 249,
+      "expanded_bytes": 362
+    },
+    {
+      "file": "launch.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak-launch.json",
+      "gzip_sha256": "186607318857cb14f18a6a6bf9747501d785abcc5aee42eb93625da1f17c7968",
+      "expanded_sha256": "4969a598e3ff47e9f15041a896394051d70123a6f06e17e727afbba3b4ba6dbe",
+      "gzip_bytes": 839,
+      "expanded_bytes": 1880
+    },
+    {
+      "file": "readiness-inputs.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak-ready-inputs.json",
+      "gzip_sha256": "b41dedf28fe009e0d16c35d63932960ba22948ac2b202f5a949638721ed72ddf",
+      "expanded_sha256": "7bbab9bd3193486f3eee1830e4d00dab12cef82471601475336bde89e39c40d0",
+      "gzip_bytes": 3300,
+      "expanded_bytes": 10324
+    },
+    {
+      "file": "plan.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak-plan.json",
+      "gzip_sha256": "06fd652c778c39112fb8f877759a26055ba4e56218aab04cdd3378e196133334",
+      "expanded_sha256": "f78f04db2829427b830aa1142fbf6c866f1a5596e69f44c552adcd4c1329c9e9",
+      "gzip_bytes": 481,
+      "expanded_bytes": 825
+    },
+    {
+      "file": "process-cleanup.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/process-cleanup.json",
+      "gzip_sha256": "2c7cf52507a7010a6c1be8df6d45c8e420b495ea80f9e0675e3e3905b950fb4f",
+      "expanded_sha256": "1d3f3541c3c480fc9644108c83b67217a39e98244127b8dfba455c2abb23f604",
+      "gzip_bytes": 362,
+      "expanded_bytes": 651
+    },
+    {
+      "file": "verify-cleanup.py.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/verify_cleanup.py",
+      "gzip_sha256": "8b1b8c6d9bb6cf05e6b15648a490f10b86f479acbf6489a0d6752237a71cbec5",
+      "expanded_sha256": "370504c1f3548f5811a295486530bfaf487061e7aaa89663e09b69544d02ce0b",
+      "gzip_bytes": 919,
+      "expanded_bytes": 2024
+    },
+    {
+      "file": "lifecycle-probe.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/lifetimes/report.json",
+      "gzip_sha256": "61915c3bd08132f0e7d3831af5476a9827d74459b1a7a9a90416785454fba7dd",
+      "expanded_sha256": "3007af94cdbf1e85563c8c7ca227d38704ff1fb3d3b19ddfb7363cf5c1edbdb5",
+      "gzip_bytes": 43644,
+      "expanded_bytes": 1777533
+    },
+    {
+      "file": "lifecycle-audit.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/lifetime-audit.json",
+      "gzip_sha256": "96151a303306669e13a775beb4544d4663e445ba623e5613453006e80007a9dd",
+      "expanded_sha256": "f55b30e30e29c2716e8aaee389278421e8cc80c8e8c8f734605c4f0dff35e027",
+      "gzip_bytes": 870,
+      "expanded_bytes": 1804
+    },
+    {
+      "file": "trace-lifetimes.py.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/trace_lifetimes.py",
+      "gzip_sha256": "16d7a89b08ba27e00b2bc281810c418ed0dc0135efab2bb69b6aa58d8465d409",
+      "expanded_sha256": "3a61f14ea8c937e9f97af60636c4f2c61afbe1c5a9e341065f07c6e85e84e82b",
+      "gzip_bytes": 4542,
+      "expanded_bytes": 11890
+    },
+    {
+      "file": "verify-lifetimes.py.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/verify_lifetimes.py",
+      "gzip_sha256": "0cc3a6a79c8423912930241355898f519437d59b69e71d0279719c05cdef063f",
+      "expanded_sha256": "485a57afecf0803220bcba589c8cce493d2f3bc1d71971c57c0a3b1860968666",
+      "gzip_bytes": 2980,
+      "expanded_bytes": 7558
+    },
+    {
+      "file": "preflight-report.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/preflight1/report.json",
+      "gzip_sha256": "8c9c55b3b30288215e4651437d7b77ab577f507e9d00b671e714b71b94b8d8b9",
+      "expanded_sha256": "dee1f9f60daea05a7fe7309b86749ac258dfa2d59f022a061b4b8d61d47915c5",
+      "gzip_bytes": 129510,
+      "expanded_bytes": 963487
+    },
+    {
+      "file": "preflight-events.jsonl.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/preflight1/events.jsonl",
+      "gzip_sha256": "d1b10991388525c8ce3811d584b0c360607b78d40b23b12bc854591cbd963eb2",
+      "expanded_sha256": "dbe0152374fad03ead87e5184d9a9477cbbd86db185857a2366c1bed165f0e83",
+      "gzip_bytes": 8380,
+      "expanded_bytes": 134459
+    },
+    {
+      "file": "preflight-audit.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/owner-preflight-audit.json",
+      "gzip_sha256": "168694c341c0fe88cde94f839764616a097ff14e8ae08a349cfaf0760285d39a",
+      "expanded_sha256": "cc3c0c2f1121c7878b370928e7e74745712f183a3a136ad96f720c98ea407d1b",
+      "gzip_bytes": 51698,
+      "expanded_bytes": 754621
+    },
+    {
+      "file": "schema7-control-audit.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/schema7-control-audit.json",
+      "gzip_sha256": "4dbb538febd1a2918b2376029cc256ea963ff56bc3b2e62f4fb62f1794482344",
+      "expanded_sha256": "0f21cb658f429776078ab1e73a44fcb2611f1e7cf6e2b876aa7309091b6f0e98",
+      "gzip_bytes": 40916,
+      "expanded_bytes": 559918
+    },
+    {
+      "file": "owner-controls.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/owner-controls-final.json",
+      "gzip_sha256": "5e53e4acf23249e48406deeb102207f53c2c113df43354b9098eb07b0e87e2ee",
+      "expanded_sha256": "085d8294d4320d21bd08e7f63edaf96e8cbfb99d00bb1100848c8c806642ca1f",
+      "gzip_bytes": 305,
+      "expanded_bytes": 478
+    },
+    {
+      "file": "arithmetic-controls.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/owner-analysis-controls.json",
+      "gzip_sha256": "ce26b3951f87e1c64a1ce1052ccb03a3274088dfafa76ed0191c98db7ec79d2c",
+      "expanded_sha256": "52262bf7bc8a33949e2d3d4263dc1f015f34d7735d727ca6e6cd04647309ee6d",
+      "gzip_bytes": 74,
+      "expanded_bytes": 73
+    },
+    {
+      "file": "arithmetic-controls.py.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/test_owner_analysis.py",
+      "gzip_sha256": "2d903a74faae91f68e9a9fc57f1eba86f681952641ff9f88f2368250dacf079d",
+      "expanded_sha256": "9b2e4634592797641604f96d6d49b1d6de7a671fdc1422325cdec87d99f1dc6d",
+      "gzip_bytes": 1495,
+      "expanded_bytes": 3763
+    },
+    {
+      "file": "analyze-ownership.py.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/analyze_ownership.py",
+      "gzip_sha256": "668efa09a60e69985d204eb437e148a02ffd4f21935b84f753448da1de8e325b",
+      "expanded_sha256": "1c679e6363280640fc9bbe13ac0551092388fc82158cbd7f8fe82be812c87b77",
+      "gzip_bytes": 4233,
+      "expanded_bytes": 13567
+    },
+    {
+      "file": "inspect-largest.py.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/inspect_largest.py",
+      "gzip_sha256": "2531d3893b2fbd7f4bcb9becc0762bfb596be2f0850d78c4024ae20d366504b0",
+      "expanded_sha256": "d08a030a3bff6eece3f694b18957b6cb9fab1352ef1368e570b4ebb1ac5abbdb",
+      "gzip_bytes": 2429,
+      "expanded_bytes": 6330
+    },
+    {
+      "file": "save-evidence.py.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/save_evidence.py",
+      "gzip_sha256": "44e1b9fe0877ee0688d62988c7f942ed0750aa310529898baac3e74b6c9a6fb6",
+      "expanded_sha256": "b6de96fe0c1eee15fb78d48dc97466a1ec53cfefcd815381c95de7e99693a538",
+      "gzip_bytes": 1955,
+      "expanded_bytes": 5653
+    },
+    {
+      "file": "write-review.py.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/write_review.py",
+      "gzip_sha256": "7b0520b0b747ca4a612ca679b972a9d239ebf6fcf3b0f1f20a10cbcc3c73e182",
+      "expanded_sha256": "22c7acbd952517a5ebda3e3c08104b855ece32c72d68121d225e1403a66bd751",
+      "gzip_bytes": 3045,
+      "expanded_bytes": 7738
+    },
+    {
+      "file": "observed-runtime_allocation_owners.py.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak-fixture/Small_TV/src/tests/runtime_allocation_owners.py",
+      "gzip_sha256": "5f153d3ba1050be6fc9f50565ecf63f0e890318ae4e4e6f7732ca2a92f33346e",
+      "expanded_sha256": "2c2b58ded36b7b9d1cb7fca50a7ae300edbcab042a255f732cab35420139e33f",
+      "gzip_bytes": 4714,
+      "expanded_bytes": 15796
+    },
+    {
+      "file": "observed-runtime_qemu.py.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak-fixture/Small_TV/src/tests/runtime_qemu.py",
+      "gzip_sha256": "620780e1c020e559dbf7bd273604b7a3949ce8b7ee3d681973e2fe2a5774708c",
+      "expanded_sha256": "9c65cfb57854fa4a02a91d76f574a5262360a664c7817fde77c603d1cc9044d1",
+      "gzip_bytes": 6926,
+      "expanded_bytes": 23645
+    },
+    {
+      "file": "frozen-runtime_supervisor.ps1.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak-fixture/Small_TV/src/tools/runtime_supervisor.ps1",
+      "gzip_sha256": "3258c3a44e99e064760289147233093e517c2de1465076c73a476f6bb9a37fe7",
+      "expanded_sha256": "ef0ac88db6685d160453e5448955c260a021c4c5f38a551165ee5c6906d6f761",
+      "gzip_bytes": 2848,
+      "expanded_bytes": 7967
+    },
+    {
+      "file": "frozen-runtime_run_guard.py.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak-fixture/Small_TV/src/tools/runtime_run_guard.py",
+      "gzip_sha256": "74cf91be18d9aee1344bdc7ad1529eba857c883d1cd08757f75eed2fea8277f7",
+      "expanded_sha256": "df024edc6653e2dd4bdc4b92bc57c33994d866cb350d3588f51af90a4a59cbd9",
+      "gzip_bytes": 1493,
+      "expanded_bytes": 3278
+    },
+    {
+      "file": "frozen-runtime_evidence.py.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak-fixture/Small_TV/src/tools/runtime_evidence.py",
+      "gzip_sha256": "88a0853991088f3aadd4fc3e2ffb5890487ce3e82ec89a9ad773b824809246c5",
+      "expanded_sha256": "2661e0544a1a01ad82bdae63f2a34811997ff2b497653709ad0cf2c4b58eda14",
+      "gzip_bytes": 6402,
+      "expanded_bytes": 22495
+    },
+    {
+      "file": "frozen-runtime_trend.py.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak-fixture/Small_TV/src/tools/runtime_trend.py",
+      "gzip_sha256": "64b8a6a2f48f4071399de99dee6d6b71f595e41863ccf44da98b7c014954176b",
+      "expanded_sha256": "a3f9cde02016fa69d6a543caed8eb28d9f2a0daa469bbd3f1a6a9598b9b60302",
+      "gzip_bytes": 1392,
+      "expanded_bytes": 3638
+    },
+    {
+      "file": "frozen-start_runtime.ps1.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/soak-fixture/Small_TV/src/tools/start_runtime.ps1",
+      "gzip_sha256": "9f80deaabfe737d01382371cd0e3e91139c205e7333f5ab06a7f6530acc8f61d",
+      "expanded_sha256": "0dc1044a53844a915e24ff068e60b620432dd50f33ebc47a20e3fbea0cb515b9",
+      "gzip_bytes": 1603,
+      "expanded_bytes": 3708
+    },
+    {
+      "file": "allocation-owner-evidence-test.py.gz",
+      "source_relative_path": "Small_TV/src/tests/allocation_owner_evidence_test.py",
+      "gzip_sha256": "4c0ae59fb43063deab7d84e403d194fc1d53a04f9d7304aa01b3f7ec74b84d61",
+      "expanded_sha256": "8c31284db22350ef3d2f22d877b4be55882f7715273fd3a30100d55178fde406",
+      "gzip_bytes": 2269,
+      "expanded_bytes": 6930
+    },
+    {
+      "file": "artifact-controls-final.json.gz",
+      "source_relative_path": ".build/smart-tv-ownership-20261205/artifacts-final.json",
+      "gzip_sha256": "96acb4fbe9dd91ec87c4dd9c8599fdeadc2555d6506d9e2f56a5531e00281655",
+      "expanded_sha256": "e69ace95761258657c4712d32bcd9b5a377477933a2e4fb901ab5344c8d081ff",
+      "gzip_bytes": 237,
+      "expanded_bytes": 341
+    }
+  ],
+  "final_artifact_controls": {
+    "passed": true,
+    "cases": 9,
+    "report": "artifact-controls-final.json.gz",
+    "byte_identical_to_prior_archived_report": true
+  }
+}

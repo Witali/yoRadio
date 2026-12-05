@@ -5,7 +5,7 @@
   "debug_logging": false,
   "xtal_mhz": 26,
   "flash_bytes": 4194304,
-  "status": "compiled; 30-minute QEMU workload passed; residual memory flags retained and reviewed; hardware unverified",
+  "status": "compiled; 30-minute QEMU owner/leak review passed in observed scope; fragmentation flags retained; hardware unverified",
   "images": [
     {
       "file": "bootloader.bin",
@@ -45,6 +45,18 @@
     "duration_guest_seconds": 1800.2515130000002,
     "functional_workload_passed": true,
     "all_functionality_verified": false,
-    "h10_checks_passed": false
+    "h10_checks_passed": false,
+    "owner_review": {
+      "date": "2026-12-05",
+      "observer_commit": "a9a1d3e59fe7ba5967b264e1e152664cbdcd1fac",
+      "report": "Small_TV/qemu/parity/allocation-owner-soak-20261205.json",
+      "duration_guest_seconds": 1800.15999,
+      "firmware_changed": false,
+      "no_leak_observed_in_test_scope": true,
+      "all_flagged_allocations_attributed": true,
+      "strict_flags_changed_or_waived": false,
+      "all_functionality_verified": false,
+      "h10_checks_passed": false
+    }
   }
 }
