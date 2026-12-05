@@ -8,6 +8,11 @@ from runtime_memory import RAM, MemorySnapshot, size_of
 # This policy was checked against the linked sys_thread_tcpip implementation and
 # its build configuration. A new ELF must qualify its synchronization separately.
 QUALIFIED_ELF = '76b5ce3700d299b607774467a57bc95e07d3cd39f6385bc3a1befd0504c2dad8'
+# Advanced-settings build: separately reviewed linked sys_thread_tcpip/tcpip_thread,
+# non-core-locking configuration and zero-prefix mem/memp/pbuf allocation paths.
+# See TCP_HEAP_ATTRIBUTION.md; unknown builds still fail before guest reads.
+QUALIFIED_ELFS = frozenset((QUALIFIED_ELF,
+    '3bf88f53f31803386b055aa89e55aada48a30306a6f98201c27a3154d10fa002'))
 FIELDS = {'sys_mbox_s': ('os_mbox',),
           'QueueDefinition': ('xTasksWaitingToReceive', 'uxMessagesWaiting'),
           'tskTaskControlBlock': ('xEventListItem',),
@@ -20,7 +25,7 @@ def tcp_gate_layout(app):
     from elftools.elf.elffile import ELFFile
     app = Path(app)
     digest = hashlib.sha256(app.read_bytes()).hexdigest()
-    if digest != QUALIFIED_ELF:
+    if digest not in QUALIFIED_ELFS:
         raise ValueError('TCP synchronization is not qualified for this ELF')
     with app.open('rb') as stream:
         elf = ELFFile(stream)
@@ -71,7 +76,7 @@ class TcpMailboxGate:
     def __init__(self, layout):
         """Qualify every pointer, selected field and the exact synchronization policy."""
         self.layout = layout
-        if layout['elf_sha256'] != QUALIFIED_ELF or layout['synchronization'] != 'exclusive-tcpip-task-no-core-locking':
+        if layout['elf_sha256'] not in QUALIFIED_ELFS or layout['synchronization'] != 'exclusive-tcpip-task-no-core-locking':
             raise ValueError('Unqualified TCP mailbox synchronization policy')
         for row in layout['symbols'].values():
             self.extent(row['address'], row['size'])

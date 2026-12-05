@@ -68,10 +68,14 @@ class GateTests(unittest.TestCase):
         self.fixture = MailboxFixture()
 
     def test_native_abi_and_static_task_identity(self):
-        self.assertEqual(LAYOUT['elf_sha256'], QUALIFIED_ELF)
+        self.assertEqual(LAYOUT['elf_sha256'], hashlib.sha256(OPTIONS.elf.read_bytes()).hexdigest())
         self.assertEqual(LAYOUT['structures']['QueueDefinition']['size'], 84)
         self.assertEqual(LAYOUT['structures']['tskTaskControlBlock']['size'], 96)
-        self.assertEqual(LAYOUT['symbols']['lwip_task']['address'], 0x3FCB6850)
+        # Independently reviewed linked addresses, not a check against the
+        # decoder's own DWARF result or a compiler-suffix guess.
+        expected = {QUALIFIED_ELF: 0x3FCB6850,
+                    '3bf88f53f31803386b055aa89e55aada48a30306a6f98201c27a3154d10fa002': 0x3FCB6848}
+        self.assertEqual(LAYOUT['symbols']['lwip_task']['address'], expected[LAYOUT['elf_sha256']])
 
     def test_quiet_requires_actual_receive_list_and_replays(self):
         row = self.fixture.sample()

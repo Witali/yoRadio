@@ -3,7 +3,7 @@ import hashlib
 from pathlib import Path
 
 from runtime_memory import RAM, size_of
-from runtime_tcp_gate import QUALIFIED_ELF
+from runtime_tcp_gate import QUALIFIED_ELFS
 
 
 FIELDS = {
@@ -24,7 +24,7 @@ def tcp_layout(app):
     from elftools.elf.elffile import ELFFile
     app = Path(app)
     digest = hashlib.sha256(app.read_bytes()).hexdigest()
-    if digest != QUALIFIED_ELF:
+    if digest not in QUALIFIED_ELFS:
         raise ValueError('TCP allocation policy is not qualified for this ELF')
     with app.open('rb') as stream:
         elf = ELFFile(stream)
@@ -63,7 +63,7 @@ def tcp_layout(app):
 
 def validate_layout(layout):
     """Reject incomplete, overlapping or differently compiled pointer/scalar fields."""
-    if (layout['elf_sha256'] != QUALIFIED_ELF or layout['metadata_allocation_offset'] != 0 or
+    if (layout['elf_sha256'] not in QUALIFIED_ELFS or layout['metadata_allocation_offset'] != 0 or
             layout['pbuf_contiguous_flag'] != 0x80 or set(layout['states']) != set(STATES) or
             len(set(layout['states'].values())) != len(STATES) or
             any(type(value) is not int or not 0 <= value <= 255 for value in layout['states'].values())):
