@@ -43,6 +43,29 @@ SHA веток, полный инвентарь каждой копии и `pres
 веток Small TV. Другие устройства, общие SDK, три Git stash и прежний архив
 рабочих копий не затронуты.
 
+## Проверка main 5 декабря 2026 года
+
+Проверен актуальный архив `small-tv-esp32c2-advancedset` / `88927726d740…`,
+совпадающий с production-исходниками в `main`. Свежие результаты: 6313 native
+checks, 3727 privacy assertions, 26 allocation cases, 50 платформенных сценариев,
+frontend и 9 artifact cases. Исправлен устаревший платформенный стенд: include
+paths, адаптеры critical sections/готового media cache и проверка продолжения
+прокрутки текста во время photo upload.
+
+В QEMU прошли по 3 холодных старта factory/native с точным LCD frame, отдельный
+network-without-LCD reset, редактор настроек и Wi-Fi cancel/reconnect/restart.
+Короткий runtime: 8 циклов, 35.900373 guest seconds, 64 HTTP requests, 2 outages;
+минимальная sampled free heap — 54756 bytes, panic не наблюдался. Это не длительный
+soak или аппаратная приёмка; по решению пользователя тесты ограничены ПК/QEMU.
+
+Полный photo HTTP gate не прошёл: в двух прогонах были 20-секундные client
+timeouts на разных запросах. В изолированном прогоне 107 запросов завершились,
+затем timed out `/finish_upload` корректного цветного JPEG. QMP оставался
+`running`, контрольный `/getclocktype` вернул 200; причина таймаутов ещё не
+установлена. Сохранены оба failed reports и фактический LCD screenshot.
+Итог — 11 успешных selected gates и один неуспешный photo gate, без заявления
+о полной готовности: [отчёт и хеши evidence](qemu/parity/main-validation-20261205.json).
+
 ## Предыдущее объединение в smart-tv
 
 28 октября 2026 года ветка создана от `main` / `da103347f`. Проверены все 43

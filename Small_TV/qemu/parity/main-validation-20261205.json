@@ -1,0 +1,210 @@
+{
+  "schema": "smart-tv-main-validation-v1",
+  "date": "2026-12-05",
+  "firmware": {
+    "variant": "small-tv-esp32c2-advancedset",
+    "app_sha256": "88927726d7408c605dfb1f8eec416a602c6039ecf7f58b6f83ed3d9b58debf82",
+    "elf_sha256": "3bf88f53f31803386b055aa89e55aada48a30306a6f98201c27a3154d10fa002",
+    "source_sha256": "48efbe69942316cd3be7e16986ade6b16682ff918c5ab8e8395cbd1b609a57c7",
+    "production_bytes_changed": false
+  },
+  "firmware_source_commit": "095076dec6f67e98b7c3e38f98c3caa69100cfda",
+  "test_harness_commit": "3e21aa088ff9de97181e5c297fbc0c36c43ff173",
+  "qemu_sha256": "2df903276e66afe0095ad19afd6d8b7201bcca3fbda073f3edb958934aef0001",
+  "frozen_qemu_manifest_sha256": "ea8f1da48911069579843e04cc43ee469532d412e34a7554fcc107db26aae7b6",
+  "retained_local_harness_sha256": {
+    "prepare.py": "daf769e390beead29f4afb418580ee8ce6e6553d6a21f905a0342fcbfbfa3ba6",
+    "run_case.py": "f045669e1b5137a77d54f77a3d381c84d26d9547d8035f066953fed966f21cb1",
+    "collect.py": "910a3728218d42e4b44cdb7949452941d22118f78005bbfddf21569e1570b078"
+  },
+  "platform_executable_sha256": "3395385724287be9c2bb7cd0d56d4956bbbb891050a5a0eac3ea7511eeb8bb3e",
+  "selected_gates": {
+    "native": true,
+    "jpeg_privacy": true,
+    "nothrow": true,
+    "platform": true,
+    "frontend": true,
+    "artifact_integrity": true,
+    "network_without_lcd": true,
+    "cold_lcd": true,
+    "advanced_settings": true,
+    "wifi_lifecycle": true,
+    "bounded_runtime": true,
+    "photo_isolated": false
+  },
+  "all_selected_gates_passed": false,
+  "native_checks": 6313,
+  "privacy_assertions": 3727,
+  "nothrow_cases": 26,
+  "platform_scenarios": 50,
+  "artifact_cases": 9,
+  "cold_starts_per_firmware": 3,
+  "bounded_runtime": {
+    "cycles": 8,
+    "guest_seconds": 35.900373,
+    "http_requests": 64,
+    "wifi_outages": 2,
+    "minimum_sampled_free_heap_bytes": 54756,
+    "minimum_task_stack_fill_bytes_by_name": {
+      "IDLE": 1232,
+      "clock_display": 668,
+      "esp_timer": 3688,
+      "httpd": 3888,
+      "settings": 476,
+      "sys_evt": 2156,
+      "tcpip": 2672,
+      "time_sync": 1936,
+      "tv-photo": 5220,
+      "weather_http": 5368,
+      "wifi": 5296,
+      "wifi_fallback": 1432
+    },
+    "maximum_http_or_batch_guest_seconds": 4.059303,
+    "no_panic": true,
+    "weather_coverage_passed": true
+  },
+  "photo_attempts": [
+    {
+      "name": "photo_first_attempt",
+      "passed": false,
+      "error": "timed out",
+      "completed_requests": 26,
+      "checks": {
+        "valid_gray_published": true,
+        "malformed_huffman_rejected": true,
+        "reserved_dht_rejected": true
+      },
+      "diagnostics": null
+    },
+    {
+      "name": "photo_isolated",
+      "passed": false,
+      "error": "timed out",
+      "completed_requests": 107,
+      "checks": {
+        "valid_gray_published": true,
+        "malformed_huffman_rejected": true,
+        "reserved_dht_rejected": true,
+        "header_fields_rejected": true,
+        "custom_component_ids_published": true,
+        "selector_uploads_valid": true,
+        "selector_missing_rejected": true,
+        "busy_and_retry_policy": true
+      },
+      "diagnostics": {
+        "vm_status": {
+          "status": "running",
+          "running": true
+        },
+        "guest_seconds": 74.618439,
+        "screen": "failure-screen.png",
+        "http_health_status": 200,
+        "http_health_bytes": 1,
+        "http_health_wall_seconds": 0.45299999999997453
+      }
+    }
+  ],
+  "test_harness_repairs": [
+    "Add codec/storage include paths to the platform build",
+    "Adapt the serial platform scheduler to balanced critical sections and prewarmed media fixtures",
+    "Assert continued text scrolling during uploads, matching the existing requested production behavior"
+  ],
+  "evidence": {
+    "native": {
+      "file": "main-validation-20261205/native.json.gz",
+      "sha256": "7215ba34a2694f464986b4c8b40ba919fd28c3911f287c43afaa99365533ea67",
+      "expanded_sha256": "91f68479013f8c3fd9cee53ecd5677ade54356944ec84e706e0bfec41a16a94a",
+      "passed": true
+    },
+    "jpeg_privacy": {
+      "file": "main-validation-20261205/jpeg_privacy.json.gz",
+      "sha256": "8d439f0cd945e9981c9464110ec2b4abb83a96196c24d409ffe92a622388e4c3",
+      "expanded_sha256": "6ed4a8e7eda71c83ebd5adbe66b9eaf0b49d7af8280a1a8206079b93e9709341",
+      "passed": true
+    },
+    "nothrow": {
+      "file": "main-validation-20261205/nothrow.json.gz",
+      "sha256": "55728ca51f5fb7e1a3130365edc3142fc0124a4329e37dc1ea882399a3078042",
+      "expanded_sha256": "473d819edc63faf331ef819fb822012182e3e0d6de331cf2132ba320c30e6c72",
+      "passed": true
+    },
+    "platform": {
+      "file": "main-validation-20261205/platform.json.gz",
+      "sha256": "7edd62c8774683cda812c7ef93c5cde07659563915fbe2b81f48daabc9b701e2",
+      "expanded_sha256": "7e65fa029e656e1435185e8933f1d1a6f877ca98cafb6cc685dc37c414b66fdd",
+      "passed": true
+    },
+    "frontend": {
+      "file": "main-validation-20261205/frontend.json.gz",
+      "sha256": "5f431f793877edc2e9182edd812dc81eaed975abc29e3ab66eeb89f0c2240ff7",
+      "expanded_sha256": "dd25bf26d5521b867caa41fe52016918258f429720c71b55faecd7918a1aca3e",
+      "passed": true
+    },
+    "artifact_integrity": {
+      "file": "main-validation-20261205/artifact_integrity.json.gz",
+      "sha256": "01b2926c498da512d39cb437911deadd5267113c9de00c78447a537260646c79",
+      "expanded_sha256": "03c14b04d991b871b32376d6bb0c325710fde7698c6b0aed911324d2f258ff74",
+      "passed": true
+    },
+    "network_without_lcd": {
+      "file": "main-validation-20261205/network_without_lcd.json.gz",
+      "sha256": "c6aec1d5503f9f2e956059687acb603a4fd8a3f3e7fceadd66980f85cb291f6d",
+      "expanded_sha256": "1c36ece5c57a5b3d6d0290ee4392331208f232de2f73930f0fa9a79463f67722",
+      "passed": true
+    },
+    "cold_lcd": {
+      "file": "main-validation-20261205/cold_lcd.json.gz",
+      "sha256": "7ec06c6dfd7ddabfdb4c1cb894d6e4e0969d7c1c1ceecc1eaec51affa340cfce",
+      "expanded_sha256": "d0ffc5bab0c2a1016aed741be75a10e14787188b70642066cfed2eaa76696aca",
+      "passed": true
+    },
+    "advanced_settings": {
+      "file": "main-validation-20261205/advanced_settings.json.gz",
+      "sha256": "88ac0bb739cc27a26fc2fbb5af9f52254c4a5acda0b0b68adf1de915daa28cc5",
+      "expanded_sha256": "1d983cc2c90142cd4872580beb4c98075b34d85709e59babe78dec99d8b87d01",
+      "passed": true
+    },
+    "wifi_lifecycle": {
+      "file": "main-validation-20261205/wifi_lifecycle.json.gz",
+      "sha256": "6dfb2b98c138e4e4533895c8ac3f06b50a9b945ffb6422eff96cd4e6f0cebcd8",
+      "expanded_sha256": "8724962eef81c831d8d823b39b5ae5338f84b2ef04d7d628b0db80dad37ed4f6",
+      "passed": true
+    },
+    "bounded_runtime": {
+      "file": "main-validation-20261205/bounded_runtime.json.gz",
+      "sha256": "e7e3d92e71ce09ff29b93f291fc6c15ceecfc5db8c13b52b04c8ca8b0b818e0a",
+      "expanded_sha256": "bf2c7723c2566c966dcadde8d8fa655e48f59fd141ce98c4977e92627a8c9ee2",
+      "passed": true
+    },
+    "photo_first_attempt": {
+      "file": "main-validation-20261205/photo_first_attempt.json.gz",
+      "sha256": "de454cad20eb8277cd9693483273bbad668fe157b2185d4c6b2225517bcda14c",
+      "expanded_sha256": "f7d77afd47e589273231c5a67fd32e9ad82038fa8113efb36dc263fa945e636d",
+      "passed": false
+    },
+    "photo_isolated": {
+      "file": "main-validation-20261205/photo_isolated.json.gz",
+      "sha256": "00056d52222cb2fdf7308769f8ff259fc1984ccc1dcb3a5af9f162931fd1e6d0",
+      "expanded_sha256": "65480a39a55e491012b142ee619eae72bd1de81f096624ac0e5a2fb15c916645",
+      "passed": false
+    }
+  },
+  "diagnostic_images": [
+    {
+      "file": "main-validation-20261205/photo-failure-screen.png",
+      "sha256": "e567d7071eea10ea898467e1e8a67a7e3caffd0bbb3f559e89ab4e2a1562393d"
+    }
+  ],
+  "physical_board_tested": false,
+  "long_soak_tested": false,
+  "all_functionality_verified": false,
+  "limits": [
+    "Runtime covers only the bounded recorded guest duration, not a long memory soak.",
+    "Platform media adapters use prewarmed fixtures; real decoder/worker behavior is a separate native/QEMU gate.",
+    "QEMU does not establish physical RF, panel wiring, power, PWM or Internet weather operation.",
+    "Initial sandbox and incomplete snapshot setup failures are kept in the local validation directory; neither was a passing firmware gate.",
+    "The two photo HTTP timeouts occurred at different requests; the isolated failure was at finish_upload for the valid color fixture. The independent health request returned HTTP 200 and QMP reported running. The cause is not established by these observations.",
+    "The retained local diagnostic launcher is its final version; per-gate source scripts and production/QEMU inputs are pinned in their reports.",
+    "Source dumps, owner configuration and VM flash files are excluded from committed evidence."
+  ]
+}
