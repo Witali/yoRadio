@@ -29,6 +29,10 @@ namespace SmallTv {
 '@
     }
     foreach ($path in @($Temporary,$Target)) {
+        # DELETE access alone does not detect the read-only attribute, which
+        # also prevents replacement. Never defer that permanent write denial.
+        if ([IO.File]::Exists($path) -and
+                ([IO.File]::GetAttributes($path) -band [IO.FileAttributes]::ReadOnly)) {return 5}
         $code = [SmallTv.RuntimeStateFile]::DeleteAccessError($path)
         if ($code -notin @(0,2)) {return $code}
     }
@@ -49,17 +53,12 @@ function Write-SmallTvRuntimeState($State, [string]$Control, [switch]$Final) {
         if (!$Final -and $IsWindows) {
             if ($code -eq 5) {
                 # Windows can report ACCESS_DENIED for a reader denying rename.
-                # If the reader already closed, one immediate retry is sufficient.
+                # A reader can close between each failed rename and this probe.
+                # A second immediate retry has the same race, so retry at the
+                # next heartbeat once both paths allow replacement again.
                 $code = Get-SmallTvRuntimeStateSharingError $temporary $target
-                if ($code -eq 0) {
-                    try {[IO.File]::Move($temporary, $target, $true); return} catch {
-                        $failure = $_
-                        $code = $failure.Exception.GetBaseException().HResult -band 0xffff
-                        if ($code -eq 5) {$code = Get-SmallTvRuntimeStateSharingError $temporary $target}
-                    }
-                }
             }
-            if ($code -in @(32,33)) {
+            if ($code -in @(0,32,33)) {
                 $State.deferred_state_writes++
                 return
             }
