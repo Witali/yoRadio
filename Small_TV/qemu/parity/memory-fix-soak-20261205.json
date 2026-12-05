@@ -1,0 +1,418 @@
+{
+  "schema": "small-tv-memory-fix-soak-30min-v1",
+  "date": "2026-12-05",
+  "source_commit": "8cff194af115653d0895094c3b5b312ebd636bf1",
+  "functional_workload_passed": true,
+  "memory_review_status": "fragmentation_reduced; strict_flags_retained_with_block_level_diagnosis",
+  "original_strict_analysis_status": "findings_require_explanation",
+  "strict_flags_changed_or_waived": false,
+  "all_functionality_verified": false,
+  "h10_checks_passed": false,
+  "duration_requested_guest_seconds": 1800,
+  "duration_observed_guest_seconds": 1800.2515130000002,
+  "duration_host_seconds": 2895.266794,
+  "candidate": {
+    "variant": "small-tv-esp32c2-memory",
+    "app_sha256": "298e99a63851dd57e66d6a4a2f3845a40a2931ae6022fd75a03707aa4f4dc929",
+    "elf_sha256": "b8b831672455a13c7a74b56e2da5e1de05b064e8a17cd98ca84142d121749308",
+    "qemu_sha256": "2df903276e66afe0095ad19afd6d8b7201bcca3fbda073f3edb958934aef0001"
+  },
+  "fixes": [
+    {
+      "commit": "d378710948c0a488f2a30b721b200d9bfed2505f",
+      "change": "Allocate the bounded weather body on first HTTP data, after transport creation; preserve OOM, overflow and cleanup checks."
+    },
+    {
+      "commit": "8cff194af115653d0895094c3b5b312ebd636bf1",
+      "change": "Select only lwIP sockets through the SDK direct wrapper, avoiding generic VFS per-call allocation; verify linked RV32 code."
+    }
+  ],
+  "workload": {
+    "cycles": 243,
+    "themes": 4,
+    "gif_selections": 5,
+    "photo_uploads_completed": 61,
+    "http_requests": 1947,
+    "wifi_outages": 12,
+    "interval_guest_seconds": 5,
+    "outage_every_cycles": 20,
+    "wifi_outage_guest_seconds": 1,
+    "http_guest_limit_seconds": 6,
+    "http_host_watchdog_seconds": 120
+  },
+  "verification": {
+    "verified_snapshots": 244,
+    "inputs_verified": 42,
+    "independent_guard_verified": true,
+    "readiness_inputs_verified": true,
+    "tcp_coverage": {
+      "snapshots": 244,
+      "observed": 244,
+      "busy_reasons": {},
+      "maximum_pcbs": 4,
+      "maximum_segments": 0,
+      "maximum_pbufs": 0
+    },
+    "uart": {
+      "passed": true,
+      "bytes": 2878,
+      "rom_boots": 1,
+      "errors": []
+    },
+    "owned_process_cleanup_verified": true
+  },
+  "memory": {
+    "minimum_sampled_free_heap_bytes": 62600,
+    "sdk_sum_of_per_heap_historical_minima_bytes": 34628,
+    "sdk_minimum_is_not_simultaneous_global_minimum": true,
+    "minimum_sampled_largest_free_capacity_bytes": 55440,
+    "stack_fill_minima_bytes": {
+      "IDLE": 1232,
+      "clock_display": 660,
+      "esp_timer": 3688,
+      "httpd": 3888,
+      "settings": 332,
+      "sys_evt": 2156,
+      "tcpip": 2672,
+      "time_sync": 1936,
+      "tv-photo": 5220,
+      "weather_http": 5336,
+      "wifi": 5296,
+      "wifi_fallback": 1432
+    },
+    "settings_stack_allocated_bytes": 2048,
+    "trend": {
+      "warmup_guest_seconds": 300,
+      "window_guest_seconds": 500,
+      "phase_period_cycles": 20,
+      "free_heap_status": "retained_loss_requires_explanation",
+      "free_heap_flags": [
+        {
+          "phase": 2,
+          "reasons": [
+            "retained_loss_exceeds_initial_phase_variation"
+          ]
+        },
+        {
+          "phase": 11,
+          "reasons": [
+            "every_steady_window_declines"
+          ]
+        },
+        {
+          "phase": 12,
+          "reasons": [
+            "every_steady_window_declines"
+          ]
+        }
+      ],
+      "largest_free_block_status": "retained_loss_requires_explanation",
+      "largest_free_block_flags": [
+        {
+          "phase": 18,
+          "reasons": [
+            "every_steady_window_declines"
+          ]
+        }
+      ],
+      "tcp_attribution_status": "complete_for_original_usable_windows"
+    }
+  },
+  "residual_review": {
+    "report": "residual-review.json.gz",
+    "historical_non_tcp_caller_attribution": "partial",
+    "capacity_deltas_and_recoveries_verified": true,
+    "allocation_padding_reproduced_in_same_app": true,
+    "cumulative_leak_absence_proved": false
+  },
+  "before_report": "smart-tv-soak-20261205.json",
+  "limitations": [
+    "1800 guest seconds only, not 24-hour H10 or physical hardware acceptance.",
+    "No change to HTTP limits, warmup, window sizes, phases or strict decline flags.",
+    "Before used heap topology; after adds TCP metadata at the same SDK stop. Host timing/interleaving is not identical.",
+    "SDK sum of per-heap historical minima is not a simultaneous global minimum.",
+    "Observed phase/window medians and stack fill do not establish every possible execution peak or absence of every leak."
+  ],
+  "evidence": [
+    {
+      "file": "diagnostic.json.gz",
+      "gzip_sha256": "b7fb95c0f83d959b19889fcf2baeb9f904dfd6fd0b6246699707075a8c5953c0",
+      "gzip_bytes": 15521,
+      "expanded_sha256": "749df270f5587dadb9e2e999f476570ef56075b783ee1a740cf9a439bb175bc4",
+      "expanded_bytes": 258485
+    },
+    {
+      "file": "residual-review.json.gz",
+      "gzip_sha256": "4d0549cd04e5164015a906f3405afda3d626ae0957ffca73b80ad6c0b33d47f3",
+      "gzip_bytes": 1869,
+      "expanded_sha256": "18dca6811c0b2032e27499d68514d263ff1aa80045ce7379958474ff36753727",
+      "expanded_bytes": 5934
+    },
+    {
+      "file": "residual-blocks.json.gz",
+      "gzip_sha256": "8c027926ca09b95a3f5d961bb6e0b3c878dedc1823851d3dc4c998cd7fab1cba",
+      "gzip_bytes": 1991,
+      "expanded_sha256": "b643867484e9cb2ff6ecfd0387fd4406884a5f61cd86d135b0dc3534f56f8244",
+      "expanded_bytes": 55988
+    },
+    {
+      "file": "inspect-residual.py.gz",
+      "gzip_sha256": "2d1b979ab494ca9b9770019ea04caffa07a51dd4b5ebdb6f8b3827978959fe00",
+      "gzip_bytes": 1329,
+      "expanded_sha256": "d9427866fb4843a47c3a61a97aee68f42cd60e90fe2b815964195f9c88b6036d",
+      "expanded_bytes": 2882
+    },
+    {
+      "file": "review-residual.py.gz",
+      "gzip_sha256": "0ef9b70b59d55b4bd69d47f54d4c9c194496c1fc069467b4aca69239d06cac80",
+      "gzip_bytes": 2942,
+      "expanded_sha256": "10b5309d91d55b2e590550ff2ba7fac952f88c23f9e0fa2a8f5089101cf05928",
+      "expanded_bytes": 7185
+    },
+    {
+      "file": "padding-probe.json.gz",
+      "gzip_sha256": "aa605dd42f71ce13a549d2a7751f16f56f710c605d88ec85723e449961489ee9",
+      "gzip_bytes": 35639,
+      "expanded_sha256": "4f4b04854fe094c0a4dc1e1ede083023b8bf3b0718597afeb041003b8af6a0cd",
+      "expanded_bytes": 1004986
+    },
+    {
+      "file": "trace-residual.py.gz",
+      "gzip_sha256": "808e9a1e3009181a31e05b9d60924d5635c4e2bf8b298f85da80f1d809fe973f",
+      "gzip_bytes": 3555,
+      "expanded_sha256": "82937b1d4566529098691ef1a88b5131a610dcaf5ea437ecb25c3c640e760c59",
+      "expanded_bytes": 8209
+    },
+    {
+      "file": "probe-prelaunch-rejection.json.gz",
+      "gzip_sha256": "9fc5ccea1269bbbf485330b48b0bff9a2f557b06940b788717931a934d334288",
+      "gzip_bytes": 231,
+      "expanded_sha256": "7ac7bf5f4883e96b586cc6c0865b7b27bc23dfbf487139438220742d068b06e8",
+      "expanded_bytes": 291
+    },
+    {
+      "file": "probe-before-callsite-correction.py.gz",
+      "gzip_sha256": "0cb9e4691d810a7839f2fc35eb1c901c3e760a4a8dea9eef39e1a880eaf4d14a",
+      "gzip_bytes": 3554,
+      "expanded_sha256": "a4fd06ddad08465d389c568b7560b864782580871588d0a73b655d978780b302",
+      "expanded_bytes": 8208
+    },
+    {
+      "file": "workload-report.json.gz",
+      "gzip_sha256": "713d8cd695c6a6f1bc3428d4ada97733aa53bbbef7348f1c6203c290fb30cff2",
+      "gzip_bytes": 142719,
+      "expanded_sha256": "5b12b9a5a83c0ae9a8d74076cda36ad663a13355537574e48bfc99a575ac793b",
+      "expanded_bytes": 1934159
+    },
+    {
+      "file": "workload-events.jsonl.gz",
+      "gzip_sha256": "cdf0524c2f2225105853b51db160d41af84a7db8da2bd795cf55b17cbe5b82d0",
+      "gzip_bytes": 105362,
+      "expanded_sha256": "d3ba1540f6c28598126e1bf3a2dcb5f6faecd7067b61463ffca04723b98a2915",
+      "expanded_bytes": 2872781
+    },
+    {
+      "file": "uptime-guard.json.gz",
+      "gzip_sha256": "c850dd73532affbbb5c0ab8bd12a2e0baa131ea361406ea08d3bb2e87157b81a",
+      "gzip_bytes": 248,
+      "expanded_sha256": "454402576684c8e1f612f245a423ff6de69ae99b1e274a0777ca5519bf753cc7",
+      "expanded_bytes": 362
+    },
+    {
+      "file": "supervisor.json.gz",
+      "gzip_sha256": "75b096e431cc472c3ae25723f2c22dba8135cf979a136267b5e08bb4d6652659",
+      "gzip_bytes": 808,
+      "expanded_sha256": "5bb280a7142ef9fddfc650bfde3b13285289d440773c936270e661c5b017a9f6",
+      "expanded_bytes": 1925
+    },
+    {
+      "file": "readiness-inputs.json.gz",
+      "gzip_sha256": "fce7ca92c0eb844822624f7eba588b15eb8f94a8ac8e620e862c88a6e7e1a243",
+      "gzip_bytes": 2677,
+      "expanded_sha256": "90c9a6c27af866d9577f1e6283c6f1253e46264937d3a890b1ed0286261cff85",
+      "expanded_bytes": 8456
+    },
+    {
+      "file": "plan.json.gz",
+      "gzip_sha256": "b1c140cfdcb3da21df538582e4c65d3a8a830ab0cefb69e39690b98102e6efb2",
+      "gzip_bytes": 284,
+      "expanded_sha256": "ea4162978ecc49e1b6490552c552b0ef8e67b26faa61e2396088962096756afd",
+      "expanded_bytes": 480
+    },
+    {
+      "file": "process-cleanup.json.gz",
+      "gzip_sha256": "4abd2d6802b7da92d867882625ea9dc2b98d0271398469414a5602882afdb94d",
+      "gzip_bytes": 442,
+      "expanded_sha256": "06161f38ddb1c1fdb789164e5db11ecf4ec1a21ddfa0f9e7022346fbc33154de",
+      "expanded_bytes": 987
+    },
+    {
+      "file": "verify-cleanup.py.gz",
+      "gzip_sha256": "8b1b8c6d9bb6cf05e6b15648a490f10b86f479acbf6489a0d6752237a71cbec5",
+      "gzip_bytes": 919,
+      "expanded_sha256": "370504c1f3548f5811a295486530bfaf487061e7aaa89663e09b69544d02ce0b",
+      "expanded_bytes": 2024
+    },
+    {
+      "file": "allocation-trace.json.gz",
+      "gzip_sha256": "764e112b6cc97707746a67972fecbd6e7706bef498427a7195ccdcdffdeaae5a",
+      "gzip_bytes": 84747,
+      "expanded_sha256": "b6d611f8c6d29da9c2c74323cf25f8c1fa39da92c066bf669437c5d00f09a958",
+      "expanded_bytes": 3999164
+    },
+    {
+      "file": "allocation-order-proof.json.gz",
+      "gzip_sha256": "74ed3da58ec2e07d45b57b036b7e0eaa9dc57661b6490e30dca89d5154e6c7a8",
+      "gzip_bytes": 423,
+      "expanded_sha256": "5e37441871aaff80ac34d7430dcdcff31a82ad183604278fe6674400f2d2e4b9",
+      "expanded_bytes": 2085
+    },
+    {
+      "file": "trace-allocations.py.gz",
+      "gzip_sha256": "88b5929d9a12124ee6137e4019550a9bbc44b03f00930d4918761d44ce142028",
+      "gzip_bytes": 3849,
+      "expanded_sha256": "b8e549ade5b80efd29b7ce613d16ae746568f3afdc333fd3c040af1c36c07358",
+      "expanded_bytes": 10611
+    },
+    {
+      "file": "analyze-soak.py.gz",
+      "gzip_sha256": "4d7ffb62174fd0c8e3f2bcde963405f615d530e364004b216e6a99ca52314bb1",
+      "gzip_bytes": 2318,
+      "expanded_sha256": "22a045b8fa3d50256cede70decb291dd535fd956731d32ed5829e1a469b37e7d",
+      "expanded_bytes": 6376
+    },
+    {
+      "file": "package-evidence.py.gz",
+      "gzip_sha256": "658583d836adac65a7b24fc52719f6d74161266a0761ff407824c9079abc85d6",
+      "gzip_bytes": 2501,
+      "expanded_sha256": "5ebe98956bd5cfd61fe5e17a92feb9be3379d291b546ee576d21934a9755bf01",
+      "expanded_bytes": 7490
+    },
+    {
+      "file": "baseline-tcp-report.json.gz",
+      "gzip_sha256": "9132cac98501e53fe6afc2920495e4031ea127c4d8f8d90f25dba17465e27d45",
+      "gzip_bytes": 144078,
+      "expanded_sha256": "bc3697c63f30dfea4d95b6e26de889ec53fdcf0eb29640d8ed38cc887d0edc40",
+      "expanded_bytes": 1949540
+    },
+    {
+      "file": "baseline-tcp-events.jsonl.gz",
+      "gzip_sha256": "a433809fac7a74a8295dc478eac371880e07631875a6717acc1d68c493e25a1c",
+      "gzip_bytes": 21851,
+      "expanded_sha256": "c7607b1a67283cf941dfd55613cc802190e1d60b1053728b780779d8ad2552c0",
+      "expanded_bytes": 482292
+    },
+    {
+      "file": "baseline-tcp-audit.json.gz",
+      "gzip_sha256": "c6b6fbef0a34f2f006f706d44aa9387e001f6a60dba6d7809ff6ea2bd8d1ddfe",
+      "gzip_bytes": 1425,
+      "expanded_sha256": "609884d0c9f2b4929eafa8f9cefb59d0f799050031d26bd94ab4307518b123dd",
+      "expanded_bytes": 17081
+    },
+    {
+      "file": "candidate-preflight-report.json.gz",
+      "gzip_sha256": "d87a5c2d3478a8b2b3901bb01bbb9a5955c1228c39f820815be9b49e181fdf91",
+      "gzip_bytes": 45048,
+      "expanded_sha256": "660afdd58bae64fe4720805fc3a44746234401b0f4742444b781490094441379",
+      "expanded_bytes": 572194
+    },
+    {
+      "file": "candidate-preflight-events.jsonl.gz",
+      "gzip_sha256": "c1e32b8ac47116ade77e71ba3a19e5bffec2e4d871d908c55680f9d6149363eb",
+      "gzip_bytes": 7158,
+      "expanded_sha256": "3eac99692c44057bcd5a596aa8cd10b9ca302c80cf2e500df111be39a92a709d",
+      "expanded_bytes": 100440
+    },
+    {
+      "file": "candidate-preflight-audit.json.gz",
+      "gzip_sha256": "fe084c8ca7296c928a612db4a8133c4878ea2e5e5a3648a6fef01fe31bccdc42",
+      "gzip_bytes": 1050,
+      "expanded_sha256": "75cdecfb04dc3c20dcd316f79fafb55bb1a8b49cec25dd730182d8ca4d9900f1",
+      "expanded_bytes": 5096
+    },
+    {
+      "file": "platform-after.json.gz",
+      "gzip_sha256": "dcddbef86cd69379cc481b622535f9176f768e3cf710665423511f0139c72f23",
+      "gzip_bytes": 766,
+      "expanded_sha256": "0938285ad8432662a0f2948de131a1a746aa3ea62986bd8ce46e790a7a7b5ff9",
+      "expanded_bytes": 5232
+    },
+    {
+      "file": "weather-before-control.json.gz",
+      "gzip_sha256": "3f9ca915480777537f243cdb9c995a4743f951666e492fa707cfdccf1233fac2",
+      "gzip_bytes": 188,
+      "expanded_sha256": "4c948fda858c5d0ba4e70848c0728c7bd724860eb4017a3817490cd126972b8f",
+      "expanded_bytes": 223
+    },
+    {
+      "file": "weather-before-control.log.gz",
+      "gzip_sha256": "2124a37e979c8afcaaee0d19335a19375a86ec90856dd9ea470f3d696ca1a957",
+      "gzip_bytes": 110,
+      "expanded_sha256": "03201032ca316e778602f49381a1a0c9557bc7bc3f5b3d387ceff2c05e691c52",
+      "expanded_bytes": 105
+    },
+    {
+      "file": "socket-select-controls.json.gz",
+      "gzip_sha256": "f6d66a7630cda1cffa3e6fbbf3b39ac303fd2ce1d9318a9aa3a5d63bfd38dd48",
+      "gzip_bytes": 67,
+      "expanded_sha256": "492bb5ddd249e008b768532b6e14ac85299c73c869ed850373cfbf8f6ef3fe0b",
+      "expanded_bytes": 58
+    },
+    {
+      "file": "socket-select-negative-controls.json.gz",
+      "gzip_sha256": "e2b28abb81bb83982d6ea29489bc9fedb954cd8ca6e8a42bbe8dfb00fc81a7e0",
+      "gzip_bytes": 188,
+      "expanded_sha256": "500e79acf09ee3340e8739a6be9b09609015150d55fb9e6bb199461e12e91f1f",
+      "expanded_bytes": 336
+    },
+    {
+      "file": "mailbox-gate-controls.json.gz",
+      "gzip_sha256": "33bd5f42ef5c1522c24ddb310460a954a8ec86a75e404d743ddff889fe438b9e",
+      "gzip_bytes": 911,
+      "expanded_sha256": "ff666122dbe56484a6c4116dc89db941a5328b0a6546e9d2e5b87f69214e02b2",
+      "expanded_bytes": 2722
+    },
+    {
+      "file": "tcp-allocator-controls.json.gz",
+      "gzip_sha256": "c43ffb4b8f417948030b62385ac928f62ee345c1002e63d776e7188ea2631afe",
+      "gzip_bytes": 1526,
+      "expanded_sha256": "4011c061831978a7482d00293d6dfc290f86ad71c6092fa29768f3ef641f99f7",
+      "expanded_bytes": 5380
+    },
+    {
+      "file": "tcp-before-qualification.json.gz",
+      "gzip_sha256": "77bb51357fe6c943797f23917f56b84ab4a499c6fa123db2e4714d8198e4cd00",
+      "gzip_bytes": 751,
+      "expanded_sha256": "de388c4173af150e22edf7e60a165237cf71e532e1814578021a356457809ec4",
+      "expanded_bytes": 1753
+    },
+    {
+      "file": "tcp-after-qualification.json.gz",
+      "gzip_sha256": "1165d323cbc38f4a3579401ba3dcfb6d6370b02582089f35420494c8a4256455",
+      "gzip_bytes": 607,
+      "expanded_sha256": "2f1fe2db72679560903ca01fd45d0cf1d152d4cf3b024d85e3ba69a1016ad477",
+      "expanded_bytes": 2710
+    },
+    {
+      "file": "qualify-candidate.py.gz",
+      "gzip_sha256": "feac88a368a846b8345bac157a3ceffd44e028d49b80afdc0fef2972b9d17a4f",
+      "gzip_bytes": 1721,
+      "expanded_sha256": "cede9bfb6d932274f6f1e676c47cb98be804fe68ff8897a44a2193541fa840ab",
+      "expanded_bytes": 3697
+    },
+    {
+      "file": "artifact-controls.json.gz",
+      "gzip_sha256": "96acb4fbe9dd91ec87c4dd9c8599fdeadc2555d6506d9e2f56a5531e00281655",
+      "gzip_bytes": 237,
+      "expanded_sha256": "e69ace95761258657c4712d32bcd9b5a377477933a2e4fb901ab5344c8d081ff",
+      "expanded_bytes": 341
+    },
+    {
+      "file": "firmware-image-comparison.json.gz",
+      "gzip_sha256": "6f5250e90fb6bf2ec3eef21625321f3f25d811c351c39c1c7a4317e18a0ab428",
+      "gzip_bytes": 125,
+      "expanded_sha256": "c948c0ae4917e265585144671bfc2c553ae6442c96c84aff0e1d63d2d4603be8",
+      "expanded_bytes": 275
+    }
+  ]
+}
