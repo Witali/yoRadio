@@ -56,6 +56,18 @@ static time_t fake_time = 1791885600;
 static struct tm fake_local = {
     .tm_year = 126, .tm_mon = 9, .tm_mday = 13, .tm_wday = 2, .tm_hour = 12};
 
+void native_port_enter(portMUX_TYPE *lock)
+{
+    /* This harness runs tasks/ISR callbacks serially; reject unbalanced or nested use. */
+    assert(lock && *lock == portMUX_INITIALIZER_UNLOCKED);
+    *lock = 1;
+}
+void native_port_exit(portMUX_TYPE *lock)
+{
+    assert(lock && *lock == 1);
+    *lock = portMUX_INITIALIZER_UNLOCKED;
+}
+
 void settings_snapshot(tv_settings_t *out)
 {
     *out = preferences;
@@ -1145,6 +1157,30 @@ esp_err_t media_draw_photo(unsigned slot)
     last_photo_slot = slot;
     return ESP_OK;
 }
+esp_err_t media_draw_photo_cached(unsigned slot)
+{
+    /* UI fixtures are already decoded. Real worker/cache behavior is tested in native_test. */
+    return media_draw_photo(slot);
+}
+void media_request_photo(unsigned slot)
+{
+    assert(slot < 5 && preferences.photo_size[slot]);
+}
+uint32_t media_photo_ready_mask(void)
+{
+    uint32_t ready = 0;
+    for (unsigned slot = 0; slot < 5; ++slot)
+        if (preferences.photo_size[slot]) ready |= 1u << slot;
+    return ready;
+}
+uint32_t media_photo_failed_mask(void)
+{
+    return 0;
+}
+bool media_photo_idle(void)
+{
+    return !uploading;
+}
 static void test_ui_transitions(void)
 {
     /* Test incremental/full redraw consistency and media dispatch; decoding is tested separately.
@@ -1871,7 +1907,7 @@ static void test_clock_animation_selection(void)
 static uint16_t clock_first_frame[240*240];
 static void clock_text_scenario(void)
 {
-    /* Follow actual display-loop motion, upload suspension and theme re-entry. */
+    /* Follow display-loop motion during photo uploads and after theme re-entry. */
     ++clock_step;
     if (clock_step == 1) memcpy(clock_first_frame,panel,sizeof(panel));
     if (clock_step == 15) CHECK(!memcmp(clock_first_frame,panel,sizeof(panel)));
@@ -1883,7 +1919,7 @@ static void clock_text_scenario(void)
         memcpy(clock_first_frame,panel,sizeof(panel));
     }
     if (clock_step > 20 && clock_step <= 25)
-        CHECK(transfers == blocked_transfers && !memcmp(clock_first_frame,panel,sizeof(panel)));
+        CHECK(transfers > blocked_transfers && memcmp(clock_first_frame,panel,sizeof(panel)) != 0);
     if (clock_step == 25) uploading = false;
     if (clock_step == 26) CHECK(memcmp(clock_first_frame,panel,sizeof(panel)) != 0);
     if (clock_step == 35) {preferences.theme=1; ++preferences_generation;}
