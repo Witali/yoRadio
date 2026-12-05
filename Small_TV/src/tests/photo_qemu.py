@@ -1,6 +1,5 @@
 """Exercise actual native photo HTTP writes, safe publication, download and cold boot."""
 import argparse
-import http.client
 import json
 from pathlib import Path
 import sys
@@ -24,6 +23,7 @@ from jpeg_test_fixtures import gray_huffman_fixture
 from jpeg_header_fixtures import cases as header_cases, flat_jpeg
 from jpeg_header_http_contract import NAMES as HEADER_CASES
 from jpeg_selector_fixtures import upload_cases
+from qemu_http import guest_http, GUEST_HTTP_LIMIT, HOST_WATCHDOG_LIMIT
 
 weather.vm = vm
 weather.wait_for = wait_for
@@ -56,6 +56,7 @@ custom_component_ids = flat_jpeg(component_ids=(0, 17, 255), width=240, height=2
 image = archive / 'app.bin'
 elf = args.yoradio / '.build/small-tv-esp32c2/small_tv_reconstructed.elf'
 paths = [Path(__file__), Path(__file__).with_name('jpeg_test_fixtures.py'),
+         Path(__file__).with_name('qemu_http.py'),
          Path(__file__).with_name('jpeg_header_fixtures.py'), Path(__file__).with_name('jpeg_header_http_contract.py'),
          Path(__file__).with_name('jpeg_selector_fixtures.py'),
          Path(__file__).with_name('weather_qemu.py'), good_path]
@@ -66,7 +67,9 @@ helpers = {name: vm.digest((args.qemu_root / 'tools' / name).read_bytes()) for n
 result = {'passed': False, 'scope': __doc__, 'checks': {}, 'requests': [], 'test_inputs': inputs,
           'app_sha256': vm.digest(image.read_bytes()), 'native_elf_sha256': vm.digest(elf.read_bytes()),
           'qemu_sha256': vm.digest(Path(options.qemu).read_bytes()), 'profile_sha256': vm.digest(profile.read_bytes()),
-          'helper_sha256': helpers, 'valid_jpeg_sha256': vm.digest(good), 'invalid_jpeg_sha256': vm.digest(bad)}
+          'helper_sha256': helpers, 'valid_jpeg_sha256': vm.digest(good), 'invalid_jpeg_sha256': vm.digest(bad),
+          'http_deadlines': {'guest_seconds': GUEST_HTTP_LIMIT, 'host_watchdog_seconds': HOST_WATCHDOG_LIMIT,
+                             'retries': False}}
 if image.read_bytes()[176:208] != bytes.fromhex(result['native_elf_sha256']):
     raise ValueError('App/ELF mismatch')
 
@@ -77,21 +80,11 @@ def request(path, payload=None, content_type='application/json'):
     if endpoint.hostname != '127.0.0.1':
         raise ValueError('Only loopback is allowed')
     body = json.dumps(payload, separators=(',', ':')).encode() if isinstance(payload, dict) else payload
-    started = weather.virtual_seconds(qmp)
-    connection = http.client.HTTPConnection(endpoint.hostname, endpoint.port, timeout=20)
-    try:
-        connection.request('GET' if payload is None else 'POST', path, body,
-                           {'Origin': url, 'Content-Type': content_type, 'Connection': 'close'})
-        response = connection.getresponse()
-        data = response.read(262145)
-        if len(data) > 262144:
-            raise ValueError('Oversized guest response')
-        result['requests'].append({'path': path, 'status': response.status,
-                                   'guest_seconds': weather.virtual_seconds(qmp) - started,
-                                   'response_bytes': len(data)})
-        return response.status, data
-    finally:
-        connection.close()
+    status, data, timing = guest_http(url, path, body, lambda: weather.virtual_seconds(qmp),
+                                    content_type=content_type)
+    result['requests'].append({'path': path, 'status': status,
+                               **timing, 'response_bytes': len(data)})
+    return status, data
 
 
 def metadata():

@@ -46,6 +46,11 @@ Invoke-TestGroup "frontend" {
     & $PythonPath (Join-Path $PSScriptRoot "frontend_test.py") --output $frontendReport
     if($LASTEXITCODE){throw "Frontend JavaScript tests failed"}
 } $frontendReport
+$httpDeadlineReport=Join-Path $OutputDirectory "qemu-http-deadlines.json"
+Invoke-TestGroup "qemu_http_deadlines" {
+    & $PythonPath (Join-Path $PSScriptRoot "qemu_http_test.py") --output $httpDeadlineReport
+    if($LASTEXITCODE){throw "Guest/host HTTP deadline controls failed"}
+} $httpDeadlineReport
 $integrityReport=Join-Path $OutputDirectory "integrity.json"
 Invoke-TestGroup "integrity" {
     & $PythonPath (Join-Path $PSScriptRoot "artifact_test.py") --output $integrityReport

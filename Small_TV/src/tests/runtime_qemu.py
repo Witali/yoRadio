@@ -8,14 +8,12 @@ read-only RSP inspect SDK counters; no guest functions are called by the host.
 import argparse
 import concurrent.futures
 import hashlib
-import http.client
 import json
 import math
 from pathlib import Path
 import socket
 import sys
 from types import SimpleNamespace
-from urllib.parse import urlsplit
 
 from runtime_memory import MemorySnapshot, native_layout
 from runtime_state import GuestMicroseconds, RuntimeJournal
@@ -63,6 +61,7 @@ def main():
                    str(args.qemu_root / 'tools')]
     import small_tv_vm as vm
     from small_tv_http_test import http as guest_http, wait_http, wait_for, clean_uart
+    from qemu_http import guest_http as timed_http
     from gdb_observer import Observer
     import weather_qemu as weather
     import time_qemu as clock
@@ -85,6 +84,7 @@ def main():
     if app.read_bytes()[176:208] != bytes.fromhex(layout['elf_sha256']):
         raise ValueError('Archived app and inspected ELF do not match')
     files = [Path(__file__), Path(__file__).with_name('runtime_memory.py'),
+             Path(__file__).with_name('qemu_http.py'),
              Path(__file__).with_name('runtime_heap_rom.py'), Path(__file__).with_name('runtime_state.py'),
              Path(__file__).with_name('runtime_weather.py'),
              Path(__file__).with_name('runtime_failure_capture.py'),
@@ -206,22 +206,9 @@ def main():
             def request(path, payload=None, content_type='application/json'):
                 """Record only method/path/status/timing, never HTTP contents."""
                 failure.operation = {'kind': 'http', 'path': path}
-                started = guest_seconds()
-                if isinstance(payload, bytes):
-                    endpoint = urlsplit(url)
-                    if endpoint.hostname != '127.0.0.1':
-                        raise ValueError('Only owned loopback endpoints are allowed')
-                    connection = http.client.HTTPConnection(endpoint.hostname, endpoint.port, timeout=20)
-                    try:
-                        connection.request('POST', path, payload, {'Origin': url, 'Content-Type': content_type,
-                                                                  'Connection': 'close'})
-                        response = connection.getresponse()
-                        status, body = response.status, response.read(262145)
-                    finally:
-                        connection.close()
-                else:
-                    status, body = guest_http(url, path, payload, 20, url)
-                elapsed = guest_seconds() - started
+                status, body, timing = timed_http(url, path, payload, guest_seconds,
+                                                content_type=content_type, guest_limit=6)
+                elapsed = timing['guest_seconds']
                 journal.append('http', {'path': path, 'status': status, 'guest_seconds': elapsed})
                 if status != 200 or len(body) > 262144 or elapsed > 6:
                     raise AssertionError('HTTP status, size or unchanged six-second latency bound failed')
