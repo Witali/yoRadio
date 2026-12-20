@@ -46,6 +46,9 @@ def prepare(source: Path, folder: Path) -> None:
     start = sketch.index("  // mono / stereo indicator")
     end = sketch.index("\n}", start)
     sketch = sketch[:start] + "  bgRect(189, 32, 43, 8);" + sketch[end:]
+    # Align the two live LEDs with their labels inside the button faces.
+    sketch = sketch.replace("led(147, 70,", "led(147, 72,")
+    sketch = sketch.replace("led(188, 70,", "led(188, 72,")
     sketch = "// CYD2USB variant. The following comment describes the upstream sketch.\n" + sketch
 
     folder.mkdir(exist_ok=True, parents=True)

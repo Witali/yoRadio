@@ -98,8 +98,35 @@ class Panel {
         bevel(4, y + 10, 232, h - 13, ink, edge);
     }
 
-    void triangle(int x, int y, int direction) {
-        for (int i = 0; i < 5; ++i) rect(x + i * direction, y + i, 1, 9 - 2 * i, dark);
+    void triangle(int x, int y, bool leftward) {
+        // Six columns, with two identical middle rows for an even height.
+        static const uint8_t widths[] = {1, 3, 4, 6};
+        for (int i = 0; i < 4; ++i) {
+            int w = widths[i];
+            int start = leftward ? x + 6 - w : x;
+            rect(start, y + i, w, 1, dark);
+            rect(start, y + 7 - i, w, 1, dark);
+        }
+    }
+
+    void transport() {
+        // Measure from the centre lines between pixels on the even-sized keys.
+        constexpr int x = 13, y = 66, w = 20, h = 14;
+        constexpr int cx = x + w / 2, cy = y + h / 2, iconY = cy - 4;
+        for (int i = 0; i < 5; ++i) button(x + w * i, y, w, h);
+        rect(cx - 5, iconY, 2, 8, dark);
+        triangle(cx - 1, iconY, true);
+        triangle(cx + w - 3, iconY, false);
+        rect(cx + 2 * w - 5, iconY, 3, 8, dark);
+        rect(cx + 2 * w + 2, iconY, 3, 8, dark);
+        rect(cx + 3 * w - 4, iconY, 8, 8, dark);
+        triangle(cx + 4 * w - 5, iconY, false);
+        rect(cx + 4 * w + 3, iconY, 2, 8, dark);
+
+        constexpr int eject = 128;
+        button(eject - w / 2, cy - 6, w, 12);
+        for (int i = 1; i <= 5; ++i) rect(eject - i, iconY + i - 1, 2 * i, 1, dark);
+        rect(eject - 5, iconY + 6, 10, 2, dark);
     }
 
     void player(int channels) {
@@ -122,23 +149,16 @@ class Panel {
         rect(15, 55, 217, 9, shadow);
         bevel(15, 55, 217, 9, ink, edge);
         if (bottom <= 66) return;
-        for (int i = 0; i < 5; ++i) button(13 + 20 * i, 66, 20, 14);
-        rect(19, 69, 2, 9, dark);
-        triangle(26, 69, -1);
-        triangle(41, 69, 1);
-        rect(59, 69, 3, 9, dark);
-        rect(65, 69, 3, 9, dark);
-        rect(79, 69, 8, 8, dark);
-        triangle(99, 69, 1);
-        rect(105, 69, 2, 9, dark);
-        button(118, 67, 20, 12);
-        for (int i = 0; i < 4; ++i) rect(127 - i, 69 + i, 1 + 2 * i, 1, dark);
-        rect(123, 74, 9, 2, dark);
+        transport();
         button(144, 68, 39, 11);
         text(153, 71, "SHUFFLE", dark);
         button(184, 68, 25, 11);
-        bevel(194, 71, 10, 5, dark, dark);
-        rect(198, 70, 2, 3, dark);
+        rect(194, 71, 9, 1, dark);
+        rect(194, 72, 1, 3, dark);
+        rect(201, 70, 1, 3, dark);
+        rect(196, 75, 9, 1, dark);
+        rect(204, 72, 1, 3, dark);
+        rect(197, 74, 1, 3, dark);
         for (int i = 0; i < 5; ++i) {
             rect(224 - i, 67 + i, 6, 1, gold);
             rect(225 - i, 73 + i, 5, 1, amber);

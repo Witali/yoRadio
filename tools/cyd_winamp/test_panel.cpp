@@ -5,10 +5,35 @@
 
 using namespace winamp;
 
+static void checkTransport(const std::vector<uint16_t> &frame) {
+    auto icon = [&](int x, int y) { return frame[y * width + x] == 0x39e9; };
+    for (int i = 0; i < 6; ++i) {
+        const int x = i == 5 ? 118 : 13 + i * 20;
+        const int y = i == 5 ? 67 : 66;
+        const int h = i == 5 ? 12 : 14;
+        int l = 20, r = -1, t = h, b = -1;
+        for (int dy = 0; dy < h; ++dy) {
+            for (int dx = 0; dx < 20; ++dx) {
+                if (!icon(x + dx, y + dy)) continue;
+                if (dx < l) l = dx;
+                if (dx > r) r = dx;
+                if (dy < t) t = dy;
+                if (dy > b) b = dy;
+            }
+        }
+        assert(l <= r && l == 19 - r && t == h - 1 - b);
+        assert(l >= 2 && t >= 2 && b - t + 1 == 8);
+    }
+    for (int y = 66; y < 80; ++y)
+        for (int x = 0; x < 20; ++x)
+            assert(icon(13 + x, y) == icon(112 - x, y));
+}
+
 int main() {
     std::vector<uint16_t> frame(width * height);
     for (int channels = 0; channels <= 2; ++channels) {
         Panel(frame.data(), 0, 0, width, height).draw(channels);
+        checkTransport(frame);
         auto check = [&](int x, int y, int w, int h) {
             std::vector<uint16_t> buf(w * h + 2, 0xdead);
             Panel(buf.data() + 1, x, y, w, h).draw(channels);
