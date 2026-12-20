@@ -6,7 +6,10 @@
 using namespace winamp;
 
 static void checkTransport(const std::vector<uint16_t> &frame) {
-    auto icon = [&](int x, int y) { return frame[y * width + x] == 0x39e9; };
+    auto icon = [&](int x, int y) {
+        const auto pixel = frame[y * width + x];
+        return pixel == 0x5b6f || pixel == 0x9d36;
+    };
     for (int i = 0; i < 6; ++i) {
         const int x = i == 5 ? 118 : 13 + i * 20;
         const int y = i == 5 ? 67 : 66;
@@ -43,6 +46,9 @@ int main() {
                                frame.data() + (row + y) * width + x, w * 2));
         };
         for (int y = 0; y < height; y += 4) check(0, y, width, 4);
+        check(3, 1, 233, 9);
+        check(11, 65, 129, 17);
+        check(79, 89, 91, 11);
         for (int cx : bands) check(cx - 6, 114, 13, 52);
         check(94, 44, 58, 9);
         check(154, 44, 35, 9);

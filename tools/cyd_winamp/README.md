@@ -5,8 +5,8 @@ the ST7789 in portrait orientation, XPT2046 touch and the mono DAC on
 GPIO26. Installing it would replace the yoRadio application. The player
 has no network radio, WebUI or OTA service.
 
-`winamp_panel.h` paints the background from rectangles, bevels and a
-small 3×5 font. Its only output is a caller-owned RGB565 buffer. The
+`winamp_panel.h` draws a dithered gradient, beveled controls, 3×5 labels
+and variable-width title lettering. Its output is a caller-owned RGB565 buffer. The
 adapter renders four rows at a time (1,920 bytes) and repaints just the
 requested rectangle for changing controls. The archive's `bg.h` and
 `mkbg.py` are unnecessary. The original player handles audio, EQ, file
@@ -42,7 +42,8 @@ g++ -std=c++11 -Wall -Wextra -Werror tools/cyd_winamp/test_panel.cpp -o .build/t
 
 The test compares a full frame against four-row strips and all partial
 restores, including the EQ bars and the playlist scrollbar, for stopped,
-mono and stereo states.
+mono and stereo states. It checks the centering of all six transport
+icons and the mirrored shapes of the previous and next icons.
 
 ## Reuse in yoRadio
 

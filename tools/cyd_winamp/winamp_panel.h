@@ -15,8 +15,8 @@ class Panel {
     int left, top, stride, bottom;
     enum : uint16_t {
         ink = 0x10A3, shadow = 0x18C5, edge = 0x528D, face = 0x31AA,
-        steel = 0x9D36, silver = 0xC65A, white = 0xE77E, dark = 0x39E9,
-        brass = 0x9C6A, gold = 0xEF35, amber = 0xFCA0, muted = 0x4229
+        silver = 0xC65A, white = 0xE77E, dark = 0x39E9,
+        brass = 0xA4AC, gold = 0xEF35, muted = 0x4229
     };
 
     void rect(int x, int y, int w, int h, uint16_t color) {
@@ -39,7 +39,7 @@ class Panel {
     }
 
     // Five octal digits encode five rows of three pixels each.
-    void text(int x, int y, const char *s, uint16_t color, int scale = 1) {
+    void text(int x, int y, const char *s, uint16_t color) {
         if (y >= bottom || y + 5 <= top) return;
         static const uint16_t latin[] = {
             025755,065656,034443,065556,074647,074644,034553,055755,072227,
@@ -49,27 +49,14 @@ class Panel {
         static const uint16_t digits[] = {
             075557,026227,061247,061216,055711,074616,034652,071222,025252,025316
         };
-        for (; *s; ++s, x += 4 * scale) {
-            // Wide headings need distinct diagonals for W, N and M.
-            if (scale == 2 && (*s == 'W' || *s == 'N' || *s == 'M')) {
-                static const uint8_t shapes[][5] = {
-                    {0x21, 0x33, 0x2D, 0x21, 0x21}, // M
-                    {0x31, 0x39, 0x2D, 0x27, 0x23}, // N
-                    {0x21, 0x21, 0x2D, 0x2D, 0x12}  // W
-                };
-                const auto &rows = shapes[*s == 'M' ? 0 : *s == 'N' ? 1 : 2];
-                for (int j = 0; j < 5; ++j)
-                    for (int i = 0; i < 6; ++i)
-                        if (rows[j] & (32 >> i)) rect(x + i, y + j, 1, 1, color);
-                continue;
-            }
+        for (; *s; ++s, x += 4) {
             uint16_t glyph = 0;
             if (*s >= 'A' && *s <= 'Z') glyph = latin[*s - 'A'];
             if (*s >= '0' && *s <= '9') glyph = digits[*s - '0'];
             if (*s == '+') glyph = 002720;
             if (*s == '-') glyph = 000700;
             for (int j = 0; j < 15; ++j)
-                if (glyph & (1 << (14 - j))) rect(x + j % 3 * scale, y + j / 3, scale, 1, color);
+                if (glyph & (1 << (14 - j))) rect(x + j % 3, y + j / 3, 1, 1, color);
         }
     }
 
@@ -80,32 +67,124 @@ class Panel {
         bevel(x + 1, y + 1, w - 2, h - 2, 0xD6DC, 0x738F);
     }
 
-    void panel(int y, int h, const char *title, int scale) {
-        rect(0, y, width, h, face);
+    // Variable-width five-row capitals for the two short title bars.
+    void caption(int x, int y, const char *s) {
+        struct Letter { char ch; uint8_t width, row[5]; };
+        static const Letter letters[] = {
+            {'W',7,{0x63,0x6B,0x6B,0x3E,0x36}}, {'I',2,{3,3,3,3,3}},
+            {'N',5,{0x19,0x1D,0x17,0x13,0x11}}, {'A',5,{14,27,31,27,27}},
+            {'M',5,{17,27,31,21,17}},           {'P',5,{30,27,30,24,24}},
+            {'E',4,{15,12,14,12,15}},           {'Q',5,{14,27,27,29,15}},
+            {'U',4,{9,9,9,9,6}},                {'L',4,{12,12,12,12,15}},
+            {'Z',4,{15,3,6,12,15}},             {'R',5,{30,27,30,26,27}}
+        };
+        if (y >= bottom || y + 5 <= top) return;
+        for (; *s; ++s) {
+            if (*s == ' ') { x += 2; continue; }
+            for (const auto &letter : letters) {
+                if (letter.ch != *s) continue;
+                for (int row = 0; row < 5; ++row)
+                    for (int col = 0; col < letter.width; ++col)
+                        if (letter.row[row] & (1 << (letter.width - 1 - col)))
+                            rect(x + col, y + row, 1, 1, row == 4 ? 0xB59A : white);
+                x += letter.width + 1;
+                break;
+            }
+        }
+    }
+
+    void rail(int x, int y, int w) {
+        rect(x - 1, y - 1, w + 2, 6, 0x1082);
+        rect(x, y, w, 1, 0xFFFC);
+        rect(x, y + 1, w, 1, 0x7B6A);
+        rect(x, y + 2, w, 1, 0xC5D1);
+        rect(x, y + 3, w, 1, brass);
+    }
+
+    void titleBar(int y, bool main) {
+        if (y >= bottom || y + 10 <= top) return;
+        rect(2, y + 1, 236, 9, ink);
+        int barY = y + (main ? 4 : 3);
+        if (main) {
+            // The menu mark forms two opposing peaks across a horizontal line.
+            rect(4, y + 5, 9, 1, brass);
+            for (int i = 0; i < 3; ++i) {
+                rect(4 + i, y + 5 - i, 1, 1, 0xD60F);
+                rect(11 - i, y + 6 + i, 1, 1, brass);
+            }
+            rect(7, y + 3, 1, 3, gold);
+            rect(8, y + 5, 1, 3, 0xD60F);
+            rail(17, barY, 82);
+            rail(142, barY, 69);
+            rect(214, barY - 1, 6, 6, 0x2965);
+            rect(214, barY + 2, 6, 1, 0x9C94);
+            rect(215, barY + 3, 4, 2, 0xE75B);
+        } else {
+            rail(6, barY, 72);
+            rail(169, barY, 51);
+        }
+        rect(main ? 100 : 80, barY - 1, main ? 41 : 87, 7, 0x2949);
+        caption(main ? 103 : 83, barY, main ? "WINAMP" : "WINAMP EQUALIZER");
+        rect(223, barY - 1, 6, 5, 0x4228);
+        rect(224, barY - 1, 4, 1, 0xC639);
+        rect(223, barY, 6, 1, 0x9CD4);
+        rect(231, barY - 1, 7, 6, 0x2965);
+        for (int i = 0; i < 5; ++i) {
+            rect(232 + i, barY - 1 + i, 1, 1, 0xEED6);
+            rect(236 - i, barY - 1 + i, 1, 1, 0xEED6);
+        }
+    }
+
+    void panel(int y, int h) {
+        // Anchor the dither to the screen so partial repaints stay seamless.
+        static const uint8_t dither[2][2] = {{0, 4}, {6, 2}};
+        const int start = top > y ? top : y;
+        const int end = bottom < y + h ? bottom : y + h;
+        for (int x = left; x < left + stride; ++x) {
+            const int distance = x < 132 ? 132 - x : x - 132;
+            const int light = 32 - distance * 32 / 132;
+            for (int row = start; row < end; ++row) {
+                const int t = dither[row & 1][x & 1];
+                const int r = 3 + (light + t) / 8;
+                const int g = 6 + (light * 2 + t) / 8;
+                const int b = 5 + (light * 3 + t * 2) / 16;
+                pixels[(row - top) * stride + x - left] = (r << 11) | (g << 5) | b;
+            }
+        }
         bevel(0, y, width, h, edge, 0);
         bevel(2, y + 1, 236, h - 3, ink, edge);
-        rect(3, y + 2, 234, 8, shadow);
-        rect(5, y + 4, 216, 4, brass);
-        rect(5, y + 4, 216, 1, gold);
-        rect(5, y + 7, 216, 1, 0x5A88);
-        int size = (4 * int(strlen(title)) - 1) * scale;
-        rect(120 - size / 2 - 4, y + 2, size + 8, 8, face);
-        text(120 - size / 2, y + 3, title, white, scale);
-        button(223, y + 3, 6, 6);
-        rect(224, y + 6, 3, 1, dark);
-        button(231, y + 3, 6, 6);
-        text(232, y + 3, "X", dark);
+        titleBar(y, y == 0);
         bevel(4, y + 10, 232, h - 13, ink, edge);
+        rect(6, y + 11, 228, 1, edge);
+        if (y == 0) rect(6, y + h - 5, 228, 1, ink);
+    }
+
+    enum : uint16_t { cut = 0x5B6F, inset = 0x9D36, glint = 0xEFBF };
+
+    void key(int x, int y, int h) {
+        rect(x + 1, y + 1, 18, h - 2, 0xC65B);
+        bevel(x + 1, y + 1, 18, h - 2, 0xE75D, 0x9495);
+        bevel(x + 2, y + 2, 16, h - 4, 0xDEFE, 0xB5F9);
+        rect(x + 2, y + h - 1, 17, 1, 0x4A8C);
+        rect(x + 19, y + 2, 1, h - 3, 0x420B);
+    }
+
+    void engravedBar(int x, int y, int w, int h) {
+        rect(x + 1, y + 1, w, h, glint);
+        rect(x, y, w, h, inset);
+        rect(x, y, 1, h, cut);
+        rect(x, y, w, 1, cut);
     }
 
     void triangle(int x, int y, bool leftward) {
-        // Six columns, with two identical middle rows for an even height.
-        static const uint8_t widths[] = {1, 3, 4, 6};
-        for (int i = 0; i < 4; ++i) {
-            int w = widths[i];
-            int start = leftward ? x + 6 - w : x;
-            rect(start, y + i, w, 1, dark);
-            rect(start, y + 7 - i, w, 1, dark);
+        for (int i = 0; i < 8; ++i) {
+            int w = 2 * (i < 4 ? i + 1 : 8 - i);
+            int start = leftward ? x + 8 - w : x;
+            rect(start, y + i, w, 1, inset);
+            if (!leftward || i < 4) rect(start, y + i, leftward ? 2 : 1, 1, cut);
+            if (!leftward && i < 4) rect(start + w - 2, y + i, 2, 1, cut);
+            rect(start + w, y + i, !leftward && i >= 4 ? 2 : 1, 1, glint);
+            if (leftward && i >= 4) rect(start, y + i + 1, 2, 1, glint);
         }
     }
 
@@ -113,24 +192,29 @@ class Panel {
         // Measure from the centre lines between pixels on the even-sized keys.
         constexpr int x = 13, y = 66, w = 20, h = 14;
         constexpr int cx = x + w / 2, cy = y + h / 2, iconY = cy - 4;
-        for (int i = 0; i < 5; ++i) button(x + w * i, y, w, h);
-        rect(cx - 5, iconY, 2, 8, dark);
-        triangle(cx - 1, iconY, true);
-        triangle(cx + w - 3, iconY, false);
-        rect(cx + 2 * w - 5, iconY, 3, 8, dark);
-        rect(cx + 2 * w + 2, iconY, 3, 8, dark);
-        rect(cx + 3 * w - 4, iconY, 8, 8, dark);
-        triangle(cx + 4 * w - 5, iconY, false);
-        rect(cx + 4 * w + 3, iconY, 2, 8, dark);
+        for (int i = 0; i < 5; ++i) key(x + w * i, y, h);
+        engravedBar(cx - 6, iconY, 2, 8);
+        triangle(cx - 2, iconY, true);
+        triangle(cx + w - 4, iconY, false);
+        engravedBar(cx + 2 * w - 5, iconY, 3, 8);
+        engravedBar(cx + 2 * w + 2, iconY, 3, 8);
+        engravedBar(cx + 3 * w - 4, iconY, 8, 8);
+        triangle(cx + 4 * w - 6, iconY, false);
+        engravedBar(cx + 4 * w + 4, iconY, 2, 8);
 
         constexpr int eject = 128;
-        button(eject - w / 2, cy - 6, w, 12);
-        for (int i = 1; i <= 5; ++i) rect(eject - i, iconY + i - 1, 2 * i, 1, dark);
-        rect(eject - 5, iconY + 6, 10, 2, dark);
+        key(eject - w / 2, cy - 6, 12);
+        for (int i = 1; i <= 5; ++i) {
+            rect(eject - i, iconY + i - 1, 2 * i, 1, inset);
+            rect(eject - i, iconY + i - 1, 1, 1, cut);
+            rect(eject + i - 1, iconY + i - 1, 1, 1, cut);
+        }
+        rect(eject - 5, iconY + 5, 10, 1, glint);
+        engravedBar(eject - 5, iconY + 6, 10, 2);
     }
 
     void player(int channels) {
-        panel(0, 89, "WINAMP", 2);
+        panel(0, 89);
         rect(9, 16, 82, 35, 0);
         bevel(8, 15, 84, 37, ink, edge);
         for (int i = 0; i < 5; ++i) rect(12, 20 + i * 6, 3, 3, 0x1924);
@@ -159,15 +243,25 @@ class Panel {
         rect(196, 75, 9, 1, dark);
         rect(204, 72, 1, 3, dark);
         rect(197, 74, 1, 3, dark);
-        for (int i = 0; i < 5; ++i) {
-            rect(224 - i, 67 + i, 6, 1, gold);
-            rect(225 - i, 73 + i, 5, 1, amber);
+        // Silver diamond behind the two strokes of the lightning bolt.
+        for (int i = 0; i < 6; ++i) {
+            rect(224 - i, 68 + i, 2 + 2 * i, 1, silver);
+            rect(224 - i, 79 - i, 2 + 2 * i, 1, 0x9495);
         }
-        rect(219, 72, 11, 1, gold);
+        for (int i = 0; i < 6; ++i) {
+            const int w = i < 2 ? 2 + 2 * i : 6;
+            const int x = 231 - i - w;
+            rect(x, 68 + i, w, 1, 0x6324);
+            rect(219 + i, 79 - i, w, 1, 0x6324);
+            if (w > 2) {
+                rect(x + 1, 68 + i, w - 2, 1, 0xE5CF);
+                rect(220 + i, 79 - i, w - 2, 1, 0xC469);
+            }
+        }
     }
 
     void equalizer() {
-        panel(89, 85, "WINAMP EQUALIZER", 2);
+        panel(89, 85);
         button(11, 101, 23, 10);
         button(35, 101, 28, 10);
         button(189, 101, 39, 10);
