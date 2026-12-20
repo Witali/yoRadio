@@ -111,6 +111,12 @@ class Panel {
         rect(x, y + 3, w, 1, brass);
     }
 
+    void windowButton(int x, int y, bool minimize) {
+        rect(x, y, 6, 5, 0x4228);
+        rect(x + 1, y + (minimize ? 4 : 0), 4, 1, 0xC639);
+        rect(x, y + (minimize ? 3 : 1), 6, 1, 0x9CD4);
+    }
+
     void titleBar(int y, bool main) {
         if (y >= bottom || y + 10 <= top) return;
         rect(2, y + 1, 236, 9, ink);
@@ -126,23 +132,14 @@ class Panel {
             rect(8, y + 5, 1, 3, 0xD60F);
             rail(17, barY, 82);
             rail(142, barY, 69);
-            // The minimize button has a warm bevel, a one-pixel dash and a cool shadow.
-            static const uint16_t rim[]  = {0x3187, 0x4A29, 0x528A, 0x8C51, 0x94F4, 0x31C9};
-            static const uint16_t core[] = {0x39E8, 0x5288, 0x6B29, 0xB5B4, 0xE75B, 0x636F};
-            rect(213, barY, 8, 4, 0x39C8);
-            for (int i = 0; i < 6; ++i) {
-                rect(214, barY - 1 + i, 6, 1, rim[i]);
-                rect(215, barY - 1 + i, 4, 1, core[i]);
-            }
+            windowButton(214, barY - 1, true);
         } else {
             rail(6, barY, 72);
             rail(169, barY, 51);
         }
         rect(main ? 100 : 80, barY - 1, main ? 41 : 87, 7, 0x2949);
         caption(main ? 103 : 83, barY, main ? "WINAMP" : "WINAMP EQUALIZER");
-        rect(223, barY - 1, 6, 5, 0x4228);
-        rect(224, barY - 1, 4, 1, 0xC639);
-        rect(223, barY, 6, 1, 0x9CD4);
+        windowButton(223, barY - 1, false);
         rect(231, barY - 1, 7, 6, 0x2965);
         for (int i = 0; i < 5; ++i) {
             rect(232 + i, barY - 1 + i, 1, 1, 0xEED6);

@@ -78,6 +78,11 @@ int main() {
             panel.drawSliders(60, defaultBrightness, eq);
         };
         render(Panel(frame.data(), 0, 0, width, height));
+        // The main window buttons share a face with opposite highlight positions.
+        for (int y = 0; y < 5; ++y)
+            for (int x = 0; x < 6; ++x)
+                assert(frame[(3 + y) * width + 214 + x] == frame[(7 - y) * width + 223 + x]);
+        assert(frame[7 * width + 215] == 0xC639);
         checkTransport(frame);
         auto check = [&](int x, int y, int w, int h) {
             std::vector<uint16_t> buf(w * h + 2, 0xdead);
