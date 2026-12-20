@@ -1,0 +1,64 @@
+"""Prepare the tested CYD Winamp sketch in an isolated Arduino sketch folder."""
+
+import argparse
+import hashlib
+from pathlib import Path
+import shutil
+from zipfile import ZipFile
+
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE_SHA256 = "9c441fed574447fe0c98beca88166642fe689c98780859c2f89035638c39715e"
+
+DRAW = """static uint16_t strip[winamp::width * 4];
+void bgRect(int x, int y, int w, int h) {
+  const int channels = curTrack >= 0 && info.ok ? (info.mono ? 1 : 2) : 0;
+  while (h > 0) {
+    const int rows = h > 4 ? 4 : h;
+    winamp::Panel(strip, x, y, w, rows).draw(channels);
+    tft.pushImage(x, y, w, rows, strip);
+    y += rows;
+    h -= rows;
+  }
+}
+
+"""
+
+
+def prepare(source: Path, folder: Path) -> None:
+    if hashlib.sha256(source.read_bytes()).hexdigest() != SOURCE_SHA256:
+        raise ValueError("This adapter requires the reviewed cyd_winamp.zip revision")
+    with ZipFile(source) as archive:
+        sketch = archive.read("cyd_winamp/cyd_winamp.ino").decode().replace("\r\n", "\n")
+        setup = archive.read("cyd_winamp/User_Setup.h").decode().replace("\r\n", "\n")
+
+    # TFT_eSPI includes <User_Setup.h>. The sketch directory takes precedence.
+    setup = setup.replace("#define ILI9341_2_DRIVER", "#define ST7789_DRIVER")
+    setup = setup.replace("//#define TFT_INVERSION_OFF", "#define TFT_INVERSION_OFF")
+    sketch = sketch.replace('#include "bg.h"', '#include "winamp_panel.h"')
+    start = sketch.index("uint16_t lineBuf[")
+    end = sketch.index("// 7-segment digit", start)
+    sketch = sketch[:start] + DRAW + sketch[end:]
+    start = sketch.index("const int EQ_CX[")
+    end = sketch.index("\n", start)
+    sketch = sketch[:start] + "const auto& EQ_CX = winamp::bands;" + sketch[end:]
+    # The stock 6x8 font spills beyond the right edge at 240 pixels.
+    start = sketch.index("  // mono / stereo indicator")
+    end = sketch.index("\n}", start)
+    sketch = sketch[:start] + "  bgRect(189, 32, 43, 8);" + sketch[end:]
+    sketch = "// CYD2USB variant. The following comment describes the upstream sketch.\n" + sketch
+
+    folder.mkdir(exist_ok=True, parents=True)
+    (folder / "cyd_winamp.ino").write_text(sketch, encoding="utf-8", newline="\n")
+    (folder / "User_Setup.h").write_text(setup, encoding="utf-8", newline="\n")
+    shutil.copyfile(Path(__file__).with_name("winamp_panel.h"), folder / "winamp_panel.h")
+    shutil.copyfile(ROOT / "yoRadio/partitions.csv", folder / "partitions.csv")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    args = parser.parse_args()
+    target = ROOT / ".build/cyd-winamp/cyd_winamp"
+    prepare(args.archive, target)
+    print(target)
