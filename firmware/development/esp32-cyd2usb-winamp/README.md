@@ -7,9 +7,9 @@ It does not include the yoRadio network services. No board was flashed.
 
 | Build detail | Value |
 | --- | --- |
-| Adapter and renderer | `f7e7b7cf3` |
-| Application | 619,808 bytes |
-| SHA-256 | `9b14f97274277aae2dccd1572c444cb831f4aa77ef131d4985724b0160ac4b39` |
+| Adapter and renderer | `d8417b205` |
+| Application | 620,144 bytes |
+| SHA-256 | `651605eb4aa75ac62103e31cf927c7ad569803ee31d6917387a946771f8d93d4` |
 | Partition table | Identical to the Arduino yoRadio build, 1,769,472 bytes per slot |
 | Static RAM reported by the CLI | 29,708 bytes |
 | Background scratch buffer | 1,920 bytes |
@@ -33,5 +33,10 @@ two synthetic eight-second MP3s from a 16 MiB FAT16 image. The captured
 mono DAC output contained the stereo file's 440 Hz tone followed by the
 mono file's 880 Hz tone. This checks playback and track changes, without
 establishing audio fidelity, physical touch accuracy or PWM brightness.
+
+A second 45-second QEMU run exercised the Rock preset, all eleven EQ
+sliders, volume and brightness. The right track stayed green at both
+ends and had 11 lit pixels on each side of its handle at the 50% default.
+The volume and EQ tracks changed color along their full length.
 
 ![Emulated player during stereo playback at twice native size](qemu.png)
