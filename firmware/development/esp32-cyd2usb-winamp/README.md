@@ -7,9 +7,9 @@ It does not include the yoRadio network services. No board was flashed.
 
 | Build detail | Value |
 | --- | --- |
-| Adapter and renderer | `d40e107a5` |
-| Application | 620,208 bytes |
-| SHA-256 | `61f79151aff4b0f9597aa057c5d70a6a8207eb26cc9ba3149ad8f42bc9eb9df7` |
+| Adapter and renderer | `0b54506d2` |
+| Application | 620,112 bytes |
+| SHA-256 | `5bc6814927db7d15613fbaa61c4f2bb6c0a1bb1cc35e8aa4898b5925221d5cc5` |
 | Partition table | Identical to the Arduino yoRadio build, 1,769,472 bytes per slot |
 | Static RAM reported by the CLI | 29,708 bytes |
 | Background scratch buffer | 1,920 bytes |
