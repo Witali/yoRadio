@@ -50,6 +50,19 @@ class Panel {
             075557,026227,061247,061216,055711,074616,034652,071222,025252,025316
         };
         for (; *s; ++s, x += 4 * scale) {
+            // Wide headings need distinct diagonals for W, N and M.
+            if (scale == 2 && (*s == 'W' || *s == 'N' || *s == 'M')) {
+                static const uint8_t shapes[][5] = {
+                    {0x21, 0x33, 0x2D, 0x21, 0x21}, // M
+                    {0x31, 0x39, 0x2D, 0x27, 0x23}, // N
+                    {0x21, 0x21, 0x2D, 0x2D, 0x12}  // W
+                };
+                const auto &rows = shapes[*s == 'M' ? 0 : *s == 'N' ? 1 : 2];
+                for (int j = 0; j < 5; ++j)
+                    for (int i = 0; i < 6; ++i)
+                        if (rows[j] & (32 >> i)) rect(x + i, y + j, 1, 1, color);
+                continue;
+            }
             uint16_t glyph = 0;
             if (*s >= 'A' && *s <= 'Z') glyph = latin[*s - 'A'];
             if (*s >= '0' && *s <= '9') glyph = digits[*s - '0'];
