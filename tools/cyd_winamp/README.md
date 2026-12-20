@@ -6,12 +6,19 @@ GPIO26. Installing it would replace the yoRadio application. The player
 has no network radio, WebUI or OTA service.
 
 `winamp_panel.h` draws a dithered gradient, beveled controls, 3×5 labels
-and variable-width title lettering. Its output is a caller-owned RGB565 buffer. The
-adapter renders four rows at a time (1,920 bytes) and repaints just the
+and variable-width title lettering. It writes to a caller-owned RGB565
+buffer. The adapter renders four rows at a time (1,920 bytes) and repaints just the
 requested rectangle for changing controls. The archive's `bg.h` and
 `mkbg.py` are unnecessary. The original player handles audio, EQ, file
 scanning, gestures and dynamic graphics. The adapter also fits the mono
 and stereo labels into the available width.
+
+`Panel::drawSliders` overlays the controls in the same buffer before each
+transfer. Volume, preamp and EQ tracks change from green through yellow
+to red across their entire length. The EQ curve uses the same colors.
+The right slider keeps a green track and controls brightness on this
+mono player. Its handle starts centered at 50% on a fresh configuration.
+Saved brightness settings still take precedence.
 
 ## Build without connecting a board
 
@@ -43,7 +50,9 @@ g++ -std=c++11 -Wall -Wextra -Werror tools/cyd_winamp/test_panel.cpp -o .build/t
 The test compares a full frame against four-row strips and all partial
 restores, including the EQ bars and the playlist scrollbar, for stopped,
 mono and stereo states. It checks the centering of all six transport
-icons and the mirrored shapes of the previous and next icons.
+icons and the mirrored shapes of the previous and next icons. It also
+checks the default handle position, horizontal track colors and all
+25 gain settings on each EQ slider.
 
 ## Reuse in yoRadio
 

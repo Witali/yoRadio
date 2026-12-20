@@ -5,6 +5,42 @@
 
 using namespace winamp;
 
+static void checkSliders() {
+    int8_t eq[11] = {};
+    uint16_t row[width];
+    Panel strip(row, 0, 48, width, 1);
+    strip.drawSliders(50, defaultBrightness, eq);
+    for (int x = 156; x < 187; ++x)
+        assert((row[x] == 0x2ea0) == (x < 167 || x > 175));
+
+    assert(levelColor(0) == 0x26e3);
+    assert(levelColor(50) == 0xfee3);
+    assert(levelColor(100) == 0xf8a3);
+    for (int v = 0; v <= 100; ++v) {
+        const int brightness = v < 5 ? 5 : v;
+        strip.drawSliders(v, brightness, eq);
+        int green = 0, colored = 0;
+        for (int x = 156; x < 187; ++x) green += row[x] == 0x2ea0;
+        for (int x = 96; x < 150; ++x) colored += row[x] == levelColor(v);
+        // At the ends a handle overhangs the rail by up to two pixels.
+        assert(green >= 22 && green <= 24);
+        assert(colored >= 45 && colored <= 47);
+    }
+
+    std::vector<uint16_t> buf(48 * width);
+    for (int db = -12; db <= 12; ++db) {
+        for (auto &gain : eq) gain = db;
+        Panel(buf.data(), 0, 116, width, 48).drawSliders(60, defaultBrightness, eq);
+        for (int x : bands) {
+            int y = 140 - db * 20 / 12;
+            for (int j = 117; j < 163; ++j) {
+                const bool lit = j < y - 4 || j >= y + 4;
+                assert((buf[(j - 116) * width + x] == levelColor((db + 12) * 100 / 24)) == lit);
+            }
+        }
+    }
+}
+
 static void checkTransport(const std::vector<uint16_t> &frame) {
     auto icon = [&](int x, int y) {
         const auto pixel = frame[y * width + x];
@@ -33,13 +69,19 @@ static void checkTransport(const std::vector<uint16_t> &frame) {
 }
 
 int main() {
+    checkSliders();
     std::vector<uint16_t> frame(width * height);
+    const int8_t eq[] = {-12, -9, -5, -3, -1, 0, 2, 5, 8, 10, 12};
     for (int channels = 0; channels <= 2; ++channels) {
-        Panel(frame.data(), 0, 0, width, height).draw(channels);
+        auto render = [&](Panel panel) {
+            panel.draw(channels);
+            panel.drawSliders(60, defaultBrightness, eq);
+        };
+        render(Panel(frame.data(), 0, 0, width, height));
         checkTransport(frame);
         auto check = [&](int x, int y, int w, int h) {
             std::vector<uint16_t> buf(w * h + 2, 0xdead);
-            Panel(buf.data() + 1, x, y, w, h).draw(channels);
+            render(Panel(buf.data() + 1, x, y, w, h));
             assert(buf.front() == 0xdead && buf.back() == 0xdead);
             for (int row = 0; row < h; ++row)
                 assert(!memcmp(buf.data() + 1 + row * w,
@@ -49,6 +91,7 @@ int main() {
         check(3, 1, 233, 9);
         check(11, 65, 129, 17);
         check(79, 89, 91, 11);
+        check(77, 103, 95, 11);
         for (int cx : bands) check(cx - 6, 114, 13, 52);
         check(94, 44, 58, 9);
         check(154, 44, 35, 9);

@@ -15,7 +15,9 @@ void bgRect(int x, int y, int w, int h) {
   const int channels = curTrack >= 0 && info.ok ? (info.mono ? 1 : 2) : 0;
   while (h > 0) {
     const int rows = h > 4 ? 4 : h;
-    winamp::Panel(strip, x, y, w, rows).draw(channels);
+    winamp::Panel panel(strip, x, y, w, rows);
+    panel.draw(channels);
+    panel.drawSliders(S.vol, S.bright, S.eq);
     tft.pushImage(x, y, w, rows, strip);
     y += rows;
     h -= rows;
@@ -36,6 +38,7 @@ def prepare(source: Path, folder: Path) -> None:
     setup = setup.replace("#define ILI9341_2_DRIVER", "#define ST7789_DRIVER")
     setup = setup.replace("//#define TFT_INVERSION_OFF", "#define TFT_INVERSION_OFF")
     sketch = sketch.replace('#include "bg.h"', '#include "winamp_panel.h"')
+    sketch = sketch.replace("S.bright = 80;", "S.bright = winamp::defaultBrightness;")
     start = sketch.index("uint16_t lineBuf[")
     end = sketch.index("// 7-segment digit", start)
     sketch = sketch[:start] + DRAW + sketch[end:]
@@ -46,6 +49,29 @@ def prepare(source: Path, folder: Path) -> None:
     start = sketch.index("  // mono / stereo indicator")
     end = sketch.index("\n}", start)
     sketch = sketch[:start] + "  bgRect(189, 32, 43, 8);" + sketch[end:]
+    # Paint the rails and handles together in the strip buffer on every restore.
+    start = sketch.index("void drawVol()")
+    end = sketch.index("uint32_t posMs()", start)
+    sketch = sketch[:start] + """void drawVol() { bgRect(94, 44, 58, 9); }
+void drawBri() { bgRect(154, 44, 35, 9); }
+
+""" + sketch[end:]
+    start = sketch.index("void drawEqSlider(int i)")
+    end = sketch.index("String toast;", start)
+    sketch = sketch[:start] + """void drawEqSlider(int i) {
+  bgRect(EQ_CX[i] - 6, 114, 13, 52);
+}
+""" + sketch[end:]
+    start = sketch.index("  fillR(", sketch.index("void drawEqCurve()"))
+    end = sketch.index("    tft.setTextFont", start)
+    sketch = sketch[:start] + """  if (millis() < toastUntil) {
+    fillR(77, 103, 95, 11, C_BLACK);
+""" + sketch[end:]
+    start = sketch.index("  int px = 0, py = 0;", start)
+    end = sketch.index("\n}", start)
+    sketch = sketch[:start] + "  bgRect(77, 103, 95, 11);" + sketch[end:]
+    sketch = sketch.replace("drawKbps(); drawVol(); drawBri(); drawSeek(); drawEqAll();",
+                            "drawKbps(); drawSeek(); drawLeds();")
     # Align the two live LEDs with their labels inside the button faces.
     sketch = sketch.replace("led(147, 70,", "led(147, 72,")
     sketch = sketch.replace("led(188, 70,", "led(188, 72,")

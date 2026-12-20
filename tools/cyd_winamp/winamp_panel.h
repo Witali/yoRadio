@@ -9,6 +9,16 @@ namespace winamp {
 
 constexpr int width = 240, height = 320;
 constexpr int bands[] = {24, 74, 89, 105, 120, 136, 152, 168, 183, 199, 215};
+constexpr int defaultBrightness = 50;
+
+// The whole rail changes hue, with yellow at half volume or 0 dB.
+inline uint16_t levelColor(int percent) {
+    if (percent < 0) percent = 0;
+    if (percent > 100) percent = 100;
+    const int red = percent < 50 ? 4 + (27 * percent + 25) / 50 : 31;
+    const int green = percent <= 50 ? 55 : 55 - (percent - 50);
+    return (red << 11) | (green << 5) | 3;
+}
 
 class Panel {
     uint16_t *pixels;
@@ -282,6 +292,45 @@ class Panel {
             text(bands[i] - 2 * int(strlen(names[i])), 166, names[i], silver);
     }
 
+    static uint16_t dim(uint16_t color) {
+        return (color & 0xF7DE) >> 1;
+    }
+
+    void horizontalSlider(int x, int w, int center, uint16_t color) {
+        rect(x - 1, 45, w + 2, 7, ink);
+        rect(x, 46, w, 5, dim(color));
+        rect(x, 47, w, 3, color);
+        button(center - 4, 44, 9, 9);
+        for (int i = -2; i <= 2; i += 2) rect(center + i, 47, 1, 4, dark);
+    }
+
+    void eqSlider(int x, int db) {
+        const int y = 140 - db * 20 / 12;
+        const uint16_t color = levelColor((db + 12) * 100 / 24);
+        rect(x - 3, 116, 7, 48, ink);
+        rect(x - 2, 117, 5, 46, dim(color));
+        rect(x - 1, 117, 3, 46, color);
+        button(x - 4, y - 4, 9, 8);
+        rect(x - 2, y - 1, 4, 1, dark);
+        rect(x - 2, y + 1, 4, 1, dark);
+    }
+
+    void eqCurve(const int8_t *eq) {
+        // The preamp affects every band equally, so the graph starts at band 1.
+        for (int i = 0; i < 10; ++i) {
+            const int x = 79 + i * 91 / 9;
+            rect(x, 104, 1, 9, dark);
+            if (!i) continue;
+            const int prev = 79 + (i - 1) * 91 / 9;
+            for (int j = prev; j <= x; ++j) {
+                const int gain = (x - j) * eq[i] + (j - prev) * eq[i + 1];
+                const int percent = 50 + gain * 50 / (12 * (x - prev));
+                const int y = 112 - (percent * 8 + 50) / 100;
+                rect(j, y, 1, 1, levelColor(percent));
+            }
+        }
+    }
+
     void playlist() {
         rect(0, 174, 240, 146, face);
         bevel(0, 174, 240, 146, edge, ink);
@@ -312,6 +361,20 @@ public:
         if (top < 89) player(channels);
         if (top < 174 && bottom > 89) equalizer();
         if (bottom > 174) playlist();
+    }
+
+    void drawSliders(int volume, int brightness, const int8_t (&eq)[11]) {
+        if (top < 53 && bottom > 44) {
+            horizontalSlider(96, 54, 99 + volume * 48 / 100, levelColor(volume));
+            // The balance-style control sets brightness (5..100) on the CYD.
+            horizontalSlider(156, 31, 159 + ((brightness - 5) * 25 + 47) / 95, 0x2EA0);
+        }
+        if (top < 114 && bottom > 103) eqCurve(eq);
+        if (top < 164 && bottom > 116) {
+            for (int i = 0; i < 11; ++i)
+                if (bands[i] + 4 >= left && bands[i] - 4 < left + stride)
+                    eqSlider(bands[i], eq[i]);
+        }
     }
 };
 } // namespace winamp
